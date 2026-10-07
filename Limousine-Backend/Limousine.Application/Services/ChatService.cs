@@ -108,10 +108,7 @@ namespace Limousine.Application.Services
         }
 
         private static string NormalizeLanguage(string? language) =>
-            string.Equals(language?.Trim(), "fr", StringComparison.OrdinalIgnoreCase)
-            || (language?.Trim().StartsWith("fr", StringComparison.OrdinalIgnoreCase) ?? false)
-                ? "fr"
-                : "en";
+            language?.Trim().StartsWith("fr", StringComparison.OrdinalIgnoreCase) == true ? "fr" : "en";
 
         // ---------- Hand-off ----------
 

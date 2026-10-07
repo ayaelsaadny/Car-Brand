@@ -12,6 +12,7 @@ builder.Services.AddSwaggerDocumentation();
 
 builder.Services.AddDbContextServices(builder.Configuration);
 builder.Services.AddServices(builder.Configuration);
+builder.Services.AddChatModule(builder.Configuration, builder.Environment);
 
 var app = builder.Build();
 
@@ -50,6 +51,7 @@ app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllers();
 
