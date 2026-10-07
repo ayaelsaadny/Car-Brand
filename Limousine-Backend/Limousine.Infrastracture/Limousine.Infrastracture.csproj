@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Limousine.Core\Limousine.Core.csproj" />
+    <ProjectReference Include="..\Limousine.Application\Limousine.Application.csproj" />
   </ItemGroup>
 
 </Project>
