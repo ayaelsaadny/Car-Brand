@@ -25,6 +25,7 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddDbContextServices(builder.Configuration);
 builder.Services.AddServices(builder.Configuration);
+builder.Services.AddChatModule(builder.Configuration, builder.Environment);
 
 var app = builder.Build();
 
@@ -68,6 +69,7 @@ app.UseCors("AllowFrontend");
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllers();
 

@@ -1,0 +1,60 @@
+{
+  "faq": [
+    {
+      "category": "booking",
+      "questionEn": "How do I book a ride?",
+      "questionFr": "Comment réserver une course ?",
+      "answerEn": "Open the booking form on our website, choose your service and enter your trip details (pickup, drop-off, date, time, passengers and luggage). Your booking is a request: the driver reviews it and approves or declines it. You do not need an account.",
+      "answerFr": "Ouvrez le formulaire de réservation sur notre site, choisissez votre service et indiquez les détails de votre trajet (départ, destination, date, heure, passagers et bagages). Votre réservation est une demande : le chauffeur l'examine, puis l'accepte ou la refuse. Aucun compte n'est nécessaire."
+    },
+    {
+      "category": "booking",
+      "questionEn": "Is my booking confirmed immediately?",
+      "questionFr": "Ma réservation est-elle confirmée immédiatement ?",
+      "answerEn": "No. Every booking is a request that the driver reviews first. A ride is only confirmed once the driver approves it.",
+      "answerFr": "Non. Chaque réservation est une demande que le chauffeur examine d'abord. La course n'est confirmée qu'une fois approuvée par le chauffeur."
+    },
+    {
+      "category": "booking",
+      "questionEn": "Do I need an account to book?",
+      "questionFr": "Ai-je besoin d'un compte pour réserver ?",
+      "answerEn": "No. You can send a booking request as a guest with your name, email and phone number. You can also create an account to save your details for next time.",
+      "answerFr": "Non. Vous pouvez envoyer une demande de réservation en tant qu'invité avec votre nom, votre courriel et votre numéro de téléphone. Vous pouvez aussi créer un compte pour enregistrer vos informations."
+    },
+    {
+      "category": "pricing",
+      "questionEn": "How much does a ride cost?",
+      "questionFr": "Combien coûte une course ?",
+      "answerEn": "We do not publish fixed prices. The driver sets the price for each request based on the distance and the locations, after reviewing your booking request.",
+      "answerFr": "Nous ne publions pas de prix fixes. Le chauffeur établit le prix de chaque demande selon la distance et les lieux, après avoir examiné votre demande de réservation."
+    },
+    {
+      "category": "payment",
+      "questionEn": "How do I pay?",
+      "questionFr": "Comment payer ?",
+      "answerEn": "Payment is not made on the website. After the driver approves your request, the driver sends you a payment link.",
+      "answerFr": "Le paiement ne se fait pas sur le site. Une fois votre demande approuvée, le chauffeur vous envoie un lien de paiement."
+    },
+    {
+      "category": "services",
+      "questionEn": "Which areas do you serve?",
+      "questionFr": "Quels secteurs desservez-vous ?",
+      "answerEn": "We currently serve Montreal only.",
+      "answerFr": "Nous desservons actuellement Montréal uniquement."
+    },
+    {
+      "category": "services",
+      "questionEn": "What kind of trips do you offer?",
+      "questionFr": "Quels types de trajets offrez-vous ?",
+      "answerEn": "We offer private rides in Montreal: airport transfers (for example between the airport and downtown), city tours of about two hours, and private trips such as business meetings or hospital visits. See the Services section for the current list.",
+      "answerFr": "Nous offrons des courses privées à Montréal : transferts vers et depuis l'aéroport (par exemple entre l'aéroport et le centre-ville), visites guidées de la ville d'environ deux heures, et trajets privés comme les réunions d'affaires ou les rendez-vous à l'hôpital. Consultez la section Services pour la liste à jour."
+    },
+    {
+      "category": "general",
+      "questionEn": "Am I talking to a person or an AI?",
+      "questionFr": "Est-ce que je parle à une personne ou à une IA ?",
+      "answerEn": "You are talking to an automated AI assistant. For anything it cannot answer, it will give you the driver's contact details.",
+      "answerFr": "Vous parlez à un assistant automatisé (IA). Pour toute question à laquelle il ne peut pas répondre, il vous donnera les coordonnées du chauffeur."
+    }
+  ]
+}
