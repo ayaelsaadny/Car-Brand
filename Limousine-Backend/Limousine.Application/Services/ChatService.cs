@@ -9,6 +9,9 @@ namespace Limousine.Application.Services
     {
         private const int MaxAssistantMessageLength = 3000;
 
+        // Longer than this next to the marker means the model gave a real answer (see AskAsync).
+        private const int MaxHandoffTextLength = 160;
+
         private static readonly Regex HandoffMarker = new(
             @"\[" + ChatTexts.HandoffMarkerName + @"(?::(en|fr))?\]",
             RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -55,17 +58,18 @@ namespace Limousine.Application.Services
             var match = HandoffMarker.Match(raw);
             if (match.Success)
             {
+                var textWithoutMarker = HandoffMarker.Replace(raw, string.Empty).Trim();
+
+                // The model really answered and added the marker by mistake: keep the answer, do not hand off.
+                if (textWithoutMarker.Length > MaxHandoffTextLength)
+                    return new ChatReplyDto { Reply = textWithoutMarker, HandOff = false };
+
+                // Otherwise the marker means "I can't answer": show our own fixed message + the driver's contact.
                 var replyLanguage = match.Groups[1].Success
                     ? match.Groups[1].Value.ToLowerInvariant()
                     : siteLanguage;
 
-                var intro = HandoffMarker.Replace(raw, string.Empty).Trim();
-                if (string.IsNullOrWhiteSpace(intro))
-                    intro = ChatTexts.Handoff(replyLanguage);
-                else
-                    intro = $"{intro}\n{ChatTexts.Handoff(replyLanguage)}";
-
-                return BuildHandoff(replyLanguage, intro, contact);
+                return BuildHandoff(replyLanguage, ChatTexts.Handoff(replyLanguage), contact);
             }
 
             return new ChatReplyDto { Reply = raw.Trim(), HandOff = false };
