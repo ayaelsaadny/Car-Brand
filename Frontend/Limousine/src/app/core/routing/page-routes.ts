@@ -6,7 +6,7 @@ export type ViewName =
   | 'airportPickup' | 'airportDropoff' |'montreal' | 'ottawa'
   | 'quebec' | 'toronto' | 'tremblant'| 'cityOther'|  'weddings' | 'graduations' | 'events'
   | 'shopping' | 'hourly' | 'bizOverview' | 'bizCorporations' | 'bizAgencies'
-  | 'bizPartners' | 'help'
+  | 'bizPartners' | 'help'| 'billing'
 
 export type PageView = Exclude<ViewName, 'home'>;
 
@@ -34,7 +34,8 @@ export const PAGE_SLUGS: Record<PageView, Record<SupportedLanguage, string>> = {
   bizCorporations: { en: "business/corporations", fr: "entreprises/societes" },
   bizAgencies:     { en: "business/agencies", fr: "entreprises/agences" },
   bizPartners:     { en: "business/partners", fr: "entreprises/partenaires" },
-  help: { en: "help", fr: "aide" }
+  help: { en: "help", fr: "aide" },
+  billing: { en: "billing", fr: "facturation" }
 };
 
 /** Old links (bookmarks, Google) that still work: they redirect to the new address */

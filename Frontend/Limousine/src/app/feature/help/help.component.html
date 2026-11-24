@@ -25,8 +25,66 @@
   </div>
 </section>
 
+<!-- Trust strip: only things the site already says -->
+<ul class="help-trust">
+  @for (k of trust; track k) {
+    <li>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
+      {{ 'help.trust.' + k | transloco }}
+    </li>
+  }
+</ul>
+
 <section class="help-body">
   <div class="help-container">
+
+    <!-- Quick cards: situations, not departments -->
+    @if (!searching()) {
+      <div class="qk-grid">
+        @for (c of quick; track c.id) {
+          @switch (c.action) {
+            @case ('faq') {
+              <button type="button" class="qk" (click)="openQuestion(c.tab ?? 'booking', c.target ?? '')">
+                <ng-container *ngTemplateOutlet="qkInner; context: { $implicit: c }"></ng-container>
+              </button>
+            }
+            @case ('whatsapp') {
+              @if (whatsappUrl()) {
+                <a class="qk" [href]="waLink(('help.quick.' + c.id + '.message' | transloco))" target="_blank" rel="noopener">
+                  <ng-container *ngTemplateOutlet="qkInner; context: { $implicit: c }"></ng-container>
+                </a>
+              }
+            }
+            @case ('link') {
+              @if (billingLink()) {
+                <a class="qk" [routerLink]="billingLink()">
+                  <ng-container *ngTemplateOutlet="qkInner; context: { $implicit: c }"></ng-container>
+                </a>
+              }
+            }
+          }
+        }
+      </div>
+    }
+
+    <ng-template #qkInner let-c>
+      <span class="qk-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          @switch (c.id) {
+            @case ('delayed') { <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /> }
+            @case ('change') { <rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /> }
+            @case ('pay') { <rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /> }
+            @default { <path d="M21 12a8 8 0 0 1-11.6 7.1L3 20l1-4.6A8 8 0 1 1 21 12z" /> }
+          }
+        </svg>
+      </span>
+      <span class="qk-text">
+        <strong>{{ 'help.quick.' + c.id + '.title' | transloco }}</strong>
+        <small>{{ 'help.quick.' + c.id + '.text' | transloco }}</small>
+      </span>
+    </ng-template>
 
     <!-- Tabs -->
     <div class="help-tabs" role="tablist" [attr.aria-label]="'help.tabsLabel' | transloco">
@@ -75,16 +133,64 @@
             </button>
           </h3>
           <div class="faq-a-wrap" [id]="'faq-a-' + it.id" role="region" [attr.aria-labelledby]="'faq-q-' + it.id">
-            <div class="faq-a"><p>{{ it.a }}</p></div>
+            <div class="faq-a">
+              <p>{{ it.a }}</p>
+
+              <div class="faq-extra">
+                <!-- WhatsApp buttons with a ready-made message -->
+                @if (whatsappUrl() && it.ctas.length) {
+                  <div class="faq-ctas">
+                    @for (k of it.ctas; track k) {
+                      <a class="faq-cta" [href]="waLink(('help.cta.' + k + '.message' | transloco))"
+                         target="_blank" rel="noopener">
+                        {{ 'help.cta.' + k + '.label' | transloco }}
+                      </a>
+                    }
+                  </div>
+                }
+
+                <!-- Was this helpful? -->
+                <div class="faq-feedback">
+                  @if (feedback()[it.id]; as v) {
+                    <span class="faq-fb-done" role="status">
+                      {{ 'help.feedback.thanks' | transloco }}
+                      @if (v === 'no' && whatsappUrl()) {
+                        {{ 'help.feedback.sorry' | transloco }}
+                        <a [href]="waLink(('help.feedback.message' | transloco: { question: it.q }))"
+                           target="_blank" rel="noopener">{{ 'help.feedback.ask' | transloco }}</a>
+                      }
+                    </span>
+                  } @else {
+                    <span>{{ 'help.feedback.question' | transloco }}</span>
+                    <button type="button" class="faq-fb-btn" (click)="vote(it.id, 'yes')">
+                      <span aria-hidden="true">👍</span> {{ 'help.feedback.yes' | transloco }}
+                    </button>
+                    <button type="button" class="faq-fb-btn" (click)="vote(it.id, 'no')">
+                      <span aria-hidden="true">👎</span> {{ 'help.feedback.no' | transloco }}
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       } @empty {
         @if (searching()) {
           <div class="help-empty">
-            <p>{{ 'help.noResults' | transloco }}</p>
-            <button type="button" class="help-btn help-btn-outline" (click)="clearSearch()">
-              {{ 'help.clearSearch' | transloco }}
-            </button>
+            <h3>{{ 'help.noResult.title' | transloco }}</h3>
+            <p>{{ 'help.noResult.text' | transloco }}</p>
+            <div class="help-empty-actions">
+              @if (whatsappUrl()) {
+                <a class="help-btn help-btn-red"
+                   [href]="waLink(('help.noResult.message' | transloco: { query: query().trim() }))"
+                   target="_blank" rel="noopener">
+                  {{ 'help.noResult.button' | transloco }}
+                </a>
+              }
+              <button type="button" class="help-btn help-btn-outline" (click)="clearSearch()">
+                {{ 'help.clearSearch' | transloco }}
+              </button>
+            </div>
           </div>
         }
       }

@@ -237,3 +237,152 @@
 @media (prefers-reduced-motion: reduce) {
   .faq-a-wrap, .faq-chev, .help-tab, .faq { transition: none; }
 }
+
+/* ---------- Billing card (add at the end of help.component.css) ---------- */
+.help-quick {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 16px 20px;
+  border: 1px solid var(--c-border);
+  border-inline-start: 4px solid var(--c-red);
+  border-radius: var(--radius-md);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  color: var(--c-navy);
+  text-decoration: none;
+  transition: box-shadow 0.2s var(--ease), transform 0.15s var(--ease);
+}
+.help-quick:hover { box-shadow: var(--shadow-md); }
+.help-quick:hover .help-quick-go { transform: translateX(3px); color: var(--c-red); }
+.help-quick:focus-visible { outline: 3px solid var(--c-blue); outline-offset: 2px; }
+.help-quick-ico {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--c-red-soft);
+  color: var(--c-red);
+}
+.help-quick-text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.help-quick-text strong { font-size: 1.05rem; }
+.help-quick-text small { color: var(--c-text-muted); font-size: var(--fs-sm); }
+.help-quick-go { flex: 0 0 auto; transition: transform 0.2s var(--ease), color 0.2s var(--ease); }
+@media (prefers-reduced-motion: reduce) { .help-quick, .help-quick-go { transition: none; } }
+
+
+/* ===== Help additions: paste at the END of help.component.css ===== */
+
+/* ---------- Trust strip ---------- */
+.help-trust {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 28px;
+  margin: 0;
+  padding: 16px 20px;
+  list-style: none;
+  background: #fff;
+  border-bottom: 1px solid var(--c-border);
+  color: var(--c-navy);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.help-trust li { display: inline-flex; align-items: center; gap: 8px; }
+.help-trust svg { color: var(--c-red); flex: 0 0 auto; }
+
+/* ---------- Quick cards ---------- */
+.qk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.qk {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--c-border);
+  border-inline-start: 4px solid var(--c-red);
+  border-radius: var(--radius-md);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  color: var(--c-navy);
+  font-family: var(--site-font);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: box-shadow 0.2s var(--ease), transform 0.15s var(--ease);
+}
+.qk:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.qk:focus-visible { outline: 3px solid var(--c-blue); outline-offset: 2px; }
+.qk-ico {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--c-red-soft);
+  color: var(--c-red);
+}
+.qk-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.qk-text strong { font-size: 1rem; line-height: 1.3; }
+.qk-text small { color: var(--c-text-muted); font-size: var(--fs-sm); line-height: 1.4; }
+
+/* ---------- Under each answer ---------- */
+.faq-extra { padding: 0 20px 20px; }
+.faq-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.faq-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background: var(--c-red);
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s var(--ease);
+}
+.faq-cta:hover { background: var(--c-red-600); }
+
+.faq-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+.faq-fb-btn {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--c-navy);
+  font-family: var(--site-font);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.faq-fb-btn:hover { border-color: var(--c-red); color: var(--c-red); }
+.faq-fb-done a { color: var(--c-red); font-weight: 700; }
+
+/* ---------- No result ---------- */
+.help-empty h3 { margin: 0 0 6px; color: var(--c-navy); letter-spacing: 0; }
+.help-empty p { margin: 0 0 18px; color: var(--c-text-muted); }
+.help-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+@media (max-width: 640px) {
+  .faq-extra { padding: 0 16px 16px; }
+  .help-trust { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { .qk, .faq-cta { transition: none; } .qk:hover { transform: none; } }

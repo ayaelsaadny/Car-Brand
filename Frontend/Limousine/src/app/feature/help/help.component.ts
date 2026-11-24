@@ -1,6 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, PLATFORM_ID, computed, effect, inject, input, signal } from '@angular/core';
+import { DOCUMENT, NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { RouterLink } from '@angular/router';
+import { SeoService } from '../../core/services/seo.service';
 
 export type HelpCategory = 'booking' | 'airport' | 'pricing' | 'services' | 'business';
 
@@ -28,6 +31,31 @@ const FAQS: FaqDef[] = [
 
 export const HELP_CATEGORIES: HelpCategory[] = ['booking', 'airport', 'pricing', 'services', 'business'];
 
+/**
+ * WhatsApp buttons shown under an answer: question id -> keys of help.cta.<key>.label / .message
+ */
+const FAQ_CTAS: Record<string, string[]> = {
+  b3: ['change', 'cancel'],
+  a1: ['delay'],
+  a2: ['driver'],
+  p2: ['quote'],
+  z1: ['invoice']
+};
+
+/** Quick cards above the tabs. Texts: help.quick.<id>.title / .text / .message */
+interface QuickDef { id: 'delayed' | 'change' | 'pay' | 'talk'; action: 'faq' | 'whatsapp' | 'link'; tab?: HelpCategory; target?: string; }
+const QUICK: QuickDef[] = [
+  { id: 'delayed', action: 'faq', tab: 'airport', target: 'a1' },
+  { id: 'change', action: 'whatsapp' },
+  { id: 'pay', action: 'link' },
+  { id: 'talk', action: 'whatsapp' }
+];
+
+/** Trust strip. Texts: help.trust.<id> */
+const TRUST = ['support', 'flight', 'chauffeurs'];
+
+const FB_KEY = 'oudy_help_feedback';
+
 /** lower case + no accents, so "Montreal" finds "Montréal" */
 const norm = (s: string): string =>
   s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -35,22 +63,31 @@ const norm = (s: string): string =>
 @Component({
   selector: 'app-help',
   standalone: true,
-  imports: [TranslocoPipe],
+  imports: [TranslocoPipe, RouterLink, NgTemplateOutlet],
   templateUrl: './help.component.html',
   styleUrl: './help.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class HelpComponent {
   private readonly transloco = inject(TranslocoService);
+  private readonly seo = inject(SeoService);
+  private readonly document = inject(DOCUMENT);
+  private readonly platformId = inject(PLATFORM_ID);
 
   /** Passed from the home component: contact.whatsappUrl / contact.email */
   readonly whatsappUrl = input<string>('');
   readonly email = input<string>('');
+  readonly billingLink = input<string[] | null>(null);
 
   readonly categories = HELP_CATEGORIES;
+  readonly quick = QUICK;
+  readonly trust = TRUST;
   readonly tab = signal<HelpCategory>('booking');
   readonly query = signal('');
   readonly openId = signal<string | null>(null);
+
+  /** "Was this helpful?" votes, kept in this browser only: { questionId: 'yes' | 'no' } */
+  readonly feedback = signal<Record<string, 'yes' | 'no'>>({});
 
   /** All the "help" texts of the current language (emits again when the language changes) */
   private readonly texts = toSignal(this.transloco.selectTranslateObject('help'), { initialValue: null });
@@ -68,10 +105,55 @@ export class HelpComponent {
         id: f.id,
         cat: f.cat,
         q: String(t.faq[f.id]?.q ?? ''),
-        a: String(t.faq[f.id]?.a ?? '')
+        a: String(t.faq[f.id]?.a ?? ''),
+        ctas: FAQ_CTAS[f.id] ?? []
       }))
       .filter(i => i.q && (!q || norm(i.q + ' ' + i.a).includes(q)));
   });
+
+  constructor() {
+    if (isPlatformBrowser(this.platformId)) {
+      try {
+        const raw = localStorage.getItem(FB_KEY);
+        if (raw) this.feedback.set(JSON.parse(raw));
+      } catch { /* storage blocked: votes just won't be remembered */ }
+    }
+
+    // FAQ structured data (JSON-LD), rebuilt when the language changes
+    effect(() => {
+      const t = this.texts() as any;
+      if (!t?.faq) return;
+      const list = FAQS
+        .map(f => ({ q: String(t.faq[f.id]?.q ?? ''), a: String(t.faq[f.id]?.a ?? '') }))
+        .filter(i => i.q && i.a);
+      this.seo.setFaqSchema(list);
+    });
+    inject(DestroyRef).onDestroy(() => this.seo.clearFaqSchema());
+  }
+
+  /** wa.me link with a ready-made message (works whether the base url already has "?" or not) */
+  waLink(message: string): string | null {
+    const base = this.whatsappUrl();
+    if (!base) return null;
+    return base + (base.includes('?') ? '&' : '?') + 'text=' + encodeURIComponent(message);
+  }
+
+  /** Open a tab + one question and scroll to it (used by the quick cards) */
+  openQuestion(cat: HelpCategory, id: string): void {
+    this.query.set('');
+    this.tab.set(cat);
+    this.openId.set(id);
+    if (!isPlatformBrowser(this.platformId)) return;
+    setTimeout(() => {
+      this.document.getElementById('faq-q-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+  }
+
+  vote(id: string, value: 'yes' | 'no'): void {
+    this.feedback.update(cur => ({ ...cur, [id]: value }));
+    if (!isPlatformBrowser(this.platformId)) return;
+    try { localStorage.setItem(FB_KEY, JSON.stringify(this.feedback())); } catch { /* ignore */ }
+  }
 
   onSearch(value: string): void {
     this.query.set(value);

@@ -102,7 +102,11 @@ cityOther: {
   help: {
   en: { title: "Help Center | Oudy", description: "Answers about booking, airport transfers, pricing and our chauffeur services." },
   fr: { title: "Centre d'aide | Oudy", description: "Réponses sur la réservation, les transferts aéroport, les tarifs et nos services de chauffeur." }
-}
+},
+billing: {
+   en: { title: "Billing & Payments | Oudy", description: "Book now, pay later. Payment methods, cancellation policy and monthly invoicing." },
+   fr: { title: "Facturation et paiements | Oudy", description: "Réservez maintenant, payez ensuite. Modes de paiement, politique d’annulation et facturation mensuelle." }
+  }
 };
 
 @Injectable({
@@ -131,6 +135,35 @@ export class SeoService {
   updateSeoForLanguage(lang: SupportedLanguage, _currentPath: string = ''): void {
     this.updateSeo(lang, 'home');
   }
+
+  /** FAQ structured data (JSON-LD) for the help page */
+setFaqSchema(items: { q: string; a: string }[]): void {
+  const head = this.document?.head;
+  if (!head) return;
+  const id = 'faq-jsonld';
+  let el = this.document.getElementById(id) as HTMLScriptElement | null;
+  if (!items.length) { el?.remove(); return; }
+  if (!el) {
+    el = this.document.createElement('script');
+    el.id = id;
+    el.type = 'application/ld+json';
+    head.appendChild(el);
+  }
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map(i => ({
+      '@type': 'Question',
+      name: i.q,
+      acceptedAnswer: { '@type': 'Answer', text: i.a }
+    }))
+  };
+  el.textContent = JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
+clearFaqSchema(): void {
+  this.document?.getElementById('faq-jsonld')?.remove();
+}
 
   private updateLinkTags(lang: SupportedLanguage, view: ViewName): void {
     if (!this.document) return;

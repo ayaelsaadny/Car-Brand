@@ -17,7 +17,8 @@
     "ourServices": "Nos services",
     "forBusiness": "Pour les entreprises",
     "help": "Aide",
-    "contactUs": "Contactez-nous"
+    "contactUs": "Contactez-nous",
+    "billing": "Facturation et paiements"
   },
   "common": {
     "save": "Enregistrer les modifications",
@@ -411,57 +412,42 @@
     "airportPickup": "Accueil aéroport",
     "airportPickupDesc": "Votre chauffeur vous attend à l'arrivée dès l'atterrissage de votre vol...",
     "airportPickupPage": "Votre chauffeur vous attend à l'arrivée dès l'atterrissage de votre vol. Nous suivons votre vol en cas de retard, nous vous aidons avec vos bagages, puis nous vous conduisons directement à votre destination dans un véhicule de luxe confortable. Pas de files d'attente, pas de taxi à chercher, juste une arrivée fluide avec OUDY.",
-
-   "airportDropoff": "Transfert vers l'aéroport",
-   "airportDropoffDesc": "Un trajet privé de votre porte jusqu'au terminal, à l'heure et sans stress...",
-   "airportDropoffPage": "Un trajet privé de votre porte jusqu'au terminal, à l'heure et sans stress. Le chauffeur OUDY arrive à l'heure convenue, charge vos bagages et vous conduit à l'aéroport en tout confort, pour que vous arriviez détendu et avec de l'avance.",
-
-  "montrealCity": "Visite de la ville de Montréal",
-   "montrealCityDesc": "Faites une visite privée des sites emblématiques et des trésors cachés de Montréal, en tout confort avec votre chauffeur.",
-    
-   "ottawa": "De Montréal à Ottawa",
-"ottawaDesc": "Un trajet privé de Montréal à Ottawa, en tout confort et en toute sécurité avec un chauffeur professionnel...",
-"ottawaPage": "Un trajet privé de Montréal à Ottawa, en tout confort et en toute sécurité avec un chauffeur professionnel. Il vous prend à votre porte et vous conduit à destination dans un véhicule confortable.",
-
-"quebec": "De Montréal à Québec",
-"quebecDesc": "Voyagez de Montréal à Québec dans un véhicule de luxe, pendant que votre chauffeur s'occupe de la route du début à la fin...",
-"quebecPage": "Voyagez de Montréal à Québec dans un véhicule de luxe, pendant que votre chauffeur s'occupe de la route du début à la fin. Détendez-vous et profitez de votre temps jusqu'à l'arrivée.",
-
-"toronto": "De Montréal à Toronto",
-"torontoDesc": "Un long trajet de Montréal à Toronto, rendu confortable dans un véhicule spacieux avec chauffeur privé...",
-"torontoPage": "Un long trajet de Montréal à Toronto, rendu confortable dans un véhicule spacieux avec chauffeur privé. Vous avez l'espace pour travailler ou vous reposer tout au long du chemin.",
-
-"tremblant": "De Montréal à Mont-Tremblant",
-"tremblantDesc": "Direction Mont-Tremblant ? Nous vous y conduisons depuis Montréal en douceur et en confort, de votre porte à votre destination...",
-"tremblantPage": "Direction Mont-Tremblant ? Nous vous y conduisons depuis Montréal en douceur et en confort, de votre porte à votre destination. Un chauffeur professionnel et un véhicule confortable vous attendent.",
-
-"cityOther": "Autre ville",
-"cityOtherDesc": "Vous voyagez vers une autre ville ? Dites-nous où vous allez et nous organiserons votre trajet depuis Montréal...",
-"cityOtherPage": "Vous voyagez vers une autre ville ? Dites-nous où vous allez et nous organiserons votre trajet depuis Montréal. Un chauffeur professionnel et un véhicule confortable vous attendent.",
-
-   "weddings": "Mariages",
-"weddingsDesc": "Faites une arrivée inoubliable, avec un chauffeur élégant et un véhicule impeccable pour le plus beau jour de votre vie...",
-"weddingsPage": "Faites une arrivée inoubliable, avec un chauffeur élégant et un véhicule impeccable pour le plus beau jour de votre vie. Nous nous occupons de chaque détail de votre transport pour que votre journée reste calme et bien organisée.",
-
-"graduations": "Remises de diplômes",
-"graduationsDesc": "Célébrez votre réussite avec style, avec un chauffeur privé qui vous conduit, vous et votre famille, à la cérémonie puis à la fête...",
-"graduationsPage": "Célébrez votre réussite avec style, avec un chauffeur privé qui vous conduit, vous et votre famille, à la cérémonie puis à la fête. Vous arrivez détendu et à l'heure.",
-
-"events": "Événements et fêtes",
-"eventsDesc": "Profitez de votre soirée sans penser à la route, car votre chauffeur vous emmène et vous ramène en toute sécurité...",
-"eventsPage": "Profitez de votre soirée sans penser à la route, car votre chauffeur vous emmène et vous ramène en toute sécurité. Vous partez et revenez en tout confort, de votre porte à votre porte.",
-
-"shopping": "Magasinage et courses personnelles",
-"shoppingDesc": "Magasinez à votre rythme, pendant que votre chauffeur vous attend, porte vos sacs et vous conduit d'un arrêt à l'autre...",
-"shoppingPage": "Magasinez à votre rythme, pendant que votre chauffeur vous attend, porte vos sacs et vous conduit d'un arrêt à l'autre. Vous faites vos courses en moins de temps et avec moins d'efforts.",
-
-"hourly": "Chauffeur à l'heure",
-"hourlyDesc": "Un chauffeur à votre disposition pour vos réunions, visites de chantier et journées d'affaires complètes, avec un horaire flexible qui vous convient...",
-"hourlyPage": "Un chauffeur à votre disposition pour vos réunions, visites de chantier et journées d'affaires complètes, avec un horaire flexible qui vous convient. Vous passez d'un rendez-vous à l'autre sans vous soucier de la conduite ni du stationnement." },
-  
-
-
-
+    "airportDropoff": "Transfert vers l'aéroport",
+    "airportDropoffDesc": "Un trajet privé de votre porte jusqu'au terminal, à l'heure et sans stress...",
+    "airportDropoffPage": "Un trajet privé de votre porte jusqu'au terminal, à l'heure et sans stress. Le chauffeur OUDY arrive à l'heure convenue, charge vos bagages et vous conduit à l'aéroport en tout confort, pour que vous arriviez détendu et avec de l'avance.",
+    "montrealCity": "Visite de la ville de Montréal",
+    "montrealCityDesc": "Faites une visite privée des sites emblématiques et des trésors cachés de Montréal, en tout confort avec votre chauffeur.",
+    "ottawa": "De Montréal à Ottawa",
+    "ottawaDesc": "Un trajet privé de Montréal à Ottawa, en tout confort et en toute sécurité avec un chauffeur professionnel...",
+    "ottawaPage": "Un trajet privé de Montréal à Ottawa, en tout confort et en toute sécurité avec un chauffeur professionnel. Il vous prend à votre porte et vous conduit à destination dans un véhicule confortable.",
+    "quebec": "De Montréal à Québec",
+    "quebecDesc": "Voyagez de Montréal à Québec dans un véhicule de luxe, pendant que votre chauffeur s'occupe de la route du début à la fin...",
+    "quebecPage": "Voyagez de Montréal à Québec dans un véhicule de luxe, pendant que votre chauffeur s'occupe de la route du début à la fin. Détendez-vous et profitez de votre temps jusqu'à l'arrivée.",
+    "toronto": "De Montréal à Toronto",
+    "torontoDesc": "Un long trajet de Montréal à Toronto, rendu confortable dans un véhicule spacieux avec chauffeur privé...",
+    "torontoPage": "Un long trajet de Montréal à Toronto, rendu confortable dans un véhicule spacieux avec chauffeur privé. Vous avez l'espace pour travailler ou vous reposer tout au long du chemin.",
+    "tremblant": "De Montréal à Mont-Tremblant",
+    "tremblantDesc": "Direction Mont-Tremblant ? Nous vous y conduisons depuis Montréal en douceur et en confort, de votre porte à votre destination...",
+    "tremblantPage": "Direction Mont-Tremblant ? Nous vous y conduisons depuis Montréal en douceur et en confort, de votre porte à votre destination. Un chauffeur professionnel et un véhicule confortable vous attendent.",
+    "cityOther": "Autre ville",
+    "cityOtherDesc": "Vous voyagez vers une autre ville ? Dites-nous où vous allez et nous organiserons votre trajet depuis Montréal...",
+    "cityOtherPage": "Vous voyagez vers une autre ville ? Dites-nous où vous allez et nous organiserons votre trajet depuis Montréal. Un chauffeur professionnel et un véhicule confortable vous attendent.",
+    "weddings": "Mariages",
+    "weddingsDesc": "Faites une arrivée inoubliable, avec un chauffeur élégant et un véhicule impeccable pour le plus beau jour de votre vie...",
+    "weddingsPage": "Faites une arrivée inoubliable, avec un chauffeur élégant et un véhicule impeccable pour le plus beau jour de votre vie. Nous nous occupons de chaque détail de votre transport pour que votre journée reste calme et bien organisée.",
+    "graduations": "Remises de diplômes",
+    "graduationsDesc": "Célébrez votre réussite avec style, avec un chauffeur privé qui vous conduit, vous et votre famille, à la cérémonie puis à la fête...",
+    "graduationsPage": "Célébrez votre réussite avec style, avec un chauffeur privé qui vous conduit, vous et votre famille, à la cérémonie puis à la fête. Vous arrivez détendu et à l'heure.",
+    "events": "Événements et fêtes",
+    "eventsDesc": "Profitez de votre soirée sans penser à la route, car votre chauffeur vous emmène et vous ramène en toute sécurité...",
+    "eventsPage": "Profitez de votre soirée sans penser à la route, car votre chauffeur vous emmène et vous ramène en toute sécurité. Vous partez et revenez en tout confort, de votre porte à votre porte.",
+    "shopping": "Magasinage et courses personnelles",
+    "shoppingDesc": "Magasinez à votre rythme, pendant que votre chauffeur vous attend, porte vos sacs et vous conduit d'un arrêt à l'autre...",
+    "shoppingPage": "Magasinez à votre rythme, pendant que votre chauffeur vous attend, porte vos sacs et vous conduit d'un arrêt à l'autre. Vous faites vos courses en moins de temps et avec moins d'efforts.",
+    "hourly": "Chauffeur à l'heure",
+    "hourlyDesc": "Un chauffeur à votre disposition pour vos réunions, visites de chantier et journées d'affaires complètes, avec un horaire flexible qui vous convient...",
+    "hourlyPage": "Un chauffeur à votre disposition pour vos réunions, visites de chantier et journées d'affaires complètes, avec un horaire flexible qui vous convient. Vous passez d'un rendez-vous à l'autre sans vous soucier de la conduite ni du stationnement."
+  },
   "help": {
     "title": "Comment pouvons-nous vous aider ?",
     "subtitle": "Des réponses rapides sur la réservation, les transferts aéroport, les tarifs et nos services.",
@@ -535,15 +521,79 @@
         "q": "Comment mon agence peut-elle devenir partenaire ?",
         "a": "Ouvrez la page Partenariats dans le menu Entreprises ou contactez-nous, et nous discuterons de la façon d'offrir nos services de chauffeur à vos clients."
       }
+    },
+    "trust": {
+      "support": "Équipe disponible 24h/24 et 7j/7",
+      "flight": "Suivi de vol pour les prises en charge à l'aéroport",
+      "chauffeurs": "Chauffeurs professionnels"
+    },
+    "quick": {
+      "delayed": {
+        "title": "Vol retardé",
+        "text": "Nous suivons votre vol, votre chauffeur s'adapte à votre heure d'atterrissage."
+      },
+      "change": {
+        "title": "Modifier une réservation",
+        "text": "Date, heure ou lieu de prise en charge, réglé en un message.",
+        "message": "Bonjour Oudy, je souhaite modifier ma réservation.\nNom :\nDate :\nPrise en charge :"
+      },
+      "pay": {
+        "title": "Réservez maintenant, payez ensuite",
+        "text": "Aucun paiement à l'avance. Voyez comment fonctionne la facturation."
+      },
+      "talk": {
+        "title": "Parlez-nous",
+        "text": "Une vraie personne sur WhatsApp.",
+        "message": "Bonjour Oudy, j'ai une question."
+      }
+    },
+    "noResult": {
+      "title": "Aucun résultat ? Écrivez-nous sur WhatsApp.",
+      "text": "Dites-nous ce que vous cherchiez et une vraie personne vous répondra.",
+      "button": "Demander sur WhatsApp",
+      "message": "Bonjour Oudy, j'ai cherché « {{query}} » dans votre centre d'aide sans trouver de réponse."
+    },
+    "feedback": {
+      "question": "Cette réponse vous a-t-elle aidé ?",
+      "yes": "Oui",
+      "no": "Non",
+      "thanks": "Merci pour votre retour.",
+      "sorry": "Désolé pour ça.",
+      "ask": "Écrivez-nous sur WhatsApp",
+      "message": "Bonjour Oudy, j'ai lu « {{question}} » dans votre centre d'aide et j'ai encore besoin d'aide."
+    },
+    "cta": {
+      "change": {
+        "label": "Modifier ma réservation",
+        "message": "Bonjour Oudy, je souhaite modifier ma réservation.\nNom :\nDate :\nPrise en charge :"
+      },
+      "cancel": {
+        "label": "Annuler ma réservation",
+        "message": "Bonjour Oudy, je souhaite annuler ma réservation.\nNom :\nDate :"
+      },
+      "delay": {
+        "label": "Signaler le retard",
+        "message": "Bonjour Oudy, mon vol est retardé.\nNom :\nNuméro de vol :\nNouvelle heure d'atterrissage :"
+      },
+      "driver": {
+        "label": "Nous contacter maintenant",
+        "message": "Bonjour Oudy, je ne trouve pas mon chauffeur.\nNom :\nLieu de prise en charge :"
+      },
+      "quote": {
+        "label": "Obtenir une soumission sur WhatsApp",
+        "message": "Bonjour Oudy, je souhaite une soumission.\nDe :\nÀ :\nDate et heure :\nPassagers :"
+      },
+      "invoice": {
+        "label": "Demander un compte entreprise",
+        "message": "Bonjour Oudy, nous souhaitons ouvrir un compte entreprise.\nSociété :\nNom du contact :"
+      }
     }
   },
-
-
-
-
-
-
-"welcomeModal": {
+  "billingCard": {
+    "title": "Réservez maintenant, payez ensuite",
+    "desc": "Modes de paiement, annulation et factures mensuelles."
+  },
+  "welcomeModal": {
     "badge": "PRIVILÈGES VIP",
     "title": "Suivez vos réservations & voyagez en toute sérénité",
     "description": "Créez votre compte pour suivre vos trajets en temps réel, gérer vos réservations et profiter d'avantages VIP exclusifs.",
@@ -553,5 +603,77 @@
     "signUp": "S'inscrire",
     "haveAccount": "Vous avez déjà un compte ?",
     "signIn": "Se connecter"
+  },
+  "billing": {
+    "eyebrow": "Facturation et paiements",
+    "title": "Réservez maintenant. Payez ensuite.",
+    "subtitle": "Aucun paiement à l’avance. Réservez votre course aujourd’hui et réglez après le trajet, à votre façon.",
+    "stepsTitle": "Comment fonctionne la facturation",
+    "steps": {
+      "book": {
+        "title": "Réservez",
+        "text": "Simple confirmation. Aucun frais."
+      },
+      "reminder": {
+        "title": "Rappel",
+        "text": "Un message 24 heures avant votre course."
+      },
+      "ride": {
+        "title": "Trajet",
+        "text": "Détendez-vous. Votre chauffeur s’occupe du reste."
+      },
+      "pay": {
+        "title": "Paiement",
+        "text": "À votre chauffeur, ou par lien sécurisé."
+      }
+    },
+    "payTitle": "Modes de paiement",
+    "methods": {
+      "visa": "Visa",
+      "mastercard": "Mastercard",
+      "amex": "American Express",
+      "debit": "Carte de débit",
+      "cash": "Comptant, sur demande"
+    },
+    "policyTitle": "Les conditions, en clair",
+    "policy": {
+      "free": {
+        "value": "24",
+        "unit": "h",
+        "title": "Annulation gratuite",
+        "text": "Annulez au moins 24 heures avant la prise en charge, sans frais."
+      },
+      "late": {
+        "value": "50",
+        "unit": "%",
+        "title": "Annulation tardive",
+        "text": "S’applique si vous annulez dans les 24 heures précédant la prise en charge."
+      },
+      "wait": {
+        "value": "60",
+        "unit": "min",
+        "title": "Attente avant absence",
+        "text": "Après 60 minutes sans nouvelles, le tarif complet s’applique."
+      }
+    },
+    "corp": {
+      "eyebrow": "Hôtels, agences et entreprises",
+      "title": "Une facture par mois.",
+      "text": "Toutes les courses effectuées sur une seule facture consolidée, avec un suivi simple pour votre équipe.",
+      "show": "Voir les conditions de paiement +",
+      "hide": "Masquer les détails −",
+      "terms1": "Conditions de paiement : net 15 ou net 30, selon l’entente.",
+      "terms2": "Rappels après 7 jours. Des frais de retard peuvent s’appliquer après 15 jours.",
+      "cta": "Demander un compte entreprise"
+    },
+    "receiptTitle": "Un reçu clair, à chaque fois",
+    "receipt": {
+      "when": "Date et heure",
+      "route": "Prise en charge et destination",
+      "fare": "Tarif total",
+      "method": "Mode de paiement"
+    },
+    "askTitle": "Une question ?",
+    "whatsapp": "Écrivez-nous sur WhatsApp"
   }
 }

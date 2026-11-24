@@ -17,7 +17,8 @@
     "ourServices": "Our Services",
     "forBusiness": "For Business",
     "help": "Help",
-    "contactUs": "Contact us"
+    "contactUs": "Contact us",
+    "billing": "Billing & Payments"
   },
   "common": {
     "save": "Save Changes",
@@ -408,60 +409,45 @@
     "total": "Total passengers"
   },
   "sections": {
-   "airportPickup": "Airport Pickup",
-   "airportPickupDesc": "Your chauffeur is waiting for you at arrivals when your flight lands...",
-   "airportPickupPage": "Your chauffeur is waiting for you at arrivals when your flight lands. We track your flight in case of delays, help you with your luggage, and drive you straight to your destination in a comfortable luxury vehicle. No queues, no hunting for a taxi, just a smooth arrival with OUDY.",
-
-  "airportDropoff": "Airport Drop-off",
-  "airportDropoffDesc": "A private ride from your door to the terminal, on time and without stress...",
-  "airportDropoffPage": "A private ride from your door to the terminal, on time and without stress. OUDY's chauffeur arrives at the agreed time, loads your luggage, and drives you to the airport in comfort, so you reach your terminal relaxed and with time to spare.",
-
-
-  "montrealCity": "Montréal City Tour",
-  "montrealCityDesc": "Take a private tour of Montréal's landmarks and hidden gems in comfort with your own chauffeur.",
-
-  "ottawa": "Montréal to Ottawa",
-"ottawaDesc": "Private ride from Montréal to Ottawa, in comfort and safety with a professional chauffeur...",
-"ottawaPage": "Private ride from Montréal to Ottawa, in comfort and safety with a professional chauffeur. He picks you up at your door and takes you to your destination in a comfortable vehicle.",
-
-"quebec": "Montréal to Québec City",
-"quebecDesc": "Travel from Montréal to Québec City in a luxury vehicle, while your chauffeur handles the road from start to finish...",
-"quebecPage": "Travel from Montréal to Québec City in a luxury vehicle, while your chauffeur handles the road from start to finish. Relax and enjoy your time until you arrive.",
-
-"toronto": "Montréal to Toronto",
-"torontoDesc": "A long journey from Montréal to Toronto, made comfortable in a spacious vehicle with a private chauffeur...",
-"torontoPage": "A long journey from Montréal to Toronto, made comfortable in a spacious vehicle with a private chauffeur. You have the space to work or rest all the way.",
-
-"tremblant": "Montréal to Mont-Tremblant",
-"tremblantDesc": "Heading to Mont-Tremblant? We take you there from Montréal smoothly and comfortably, from your door to your destination...",
-"tremblantPage": "Heading to Mont-Tremblant? We take you there from Montréal smoothly and comfortably, from your door to your destination. A professional chauffeur and a comfortable vehicle are waiting for you.",
-
-"cityOther": "Other City",
-"cityOtherDesc": "Traveling to a different city? Tell us where you are going and we will arrange your ride from Montréal...",
-"cityOtherPage": "Traveling to a different city? Tell us where you are going and we will arrange your ride from Montréal. A professional chauffeur and a comfortable vehicle are waiting for you.",
-
+    "airportPickup": "Airport Pickup",
+    "airportPickupDesc": "Your chauffeur is waiting for you at arrivals when your flight lands...",
+    "airportPickupPage": "Your chauffeur is waiting for you at arrivals when your flight lands. We track your flight in case of delays, help you with your luggage, and drive you straight to your destination in a comfortable luxury vehicle. No queues, no hunting for a taxi, just a smooth arrival with OUDY.",
+    "airportDropoff": "Airport Drop-off",
+    "airportDropoffDesc": "A private ride from your door to the terminal, on time and without stress...",
+    "airportDropoffPage": "A private ride from your door to the terminal, on time and without stress. OUDY's chauffeur arrives at the agreed time, loads your luggage, and drives you to the airport in comfort, so you reach your terminal relaxed and with time to spare.",
+    "montrealCity": "Montréal City Tour",
+    "montrealCityDesc": "Take a private tour of Montréal's landmarks and hidden gems in comfort with your own chauffeur.",
+    "ottawa": "Montréal to Ottawa",
+    "ottawaDesc": "Private ride from Montréal to Ottawa, in comfort and safety with a professional chauffeur...",
+    "ottawaPage": "Private ride from Montréal to Ottawa, in comfort and safety with a professional chauffeur. He picks you up at your door and takes you to your destination in a comfortable vehicle.",
+    "quebec": "Montréal to Québec City",
+    "quebecDesc": "Travel from Montréal to Québec City in a luxury vehicle, while your chauffeur handles the road from start to finish...",
+    "quebecPage": "Travel from Montréal to Québec City in a luxury vehicle, while your chauffeur handles the road from start to finish. Relax and enjoy your time until you arrive.",
+    "toronto": "Montréal to Toronto",
+    "torontoDesc": "A long journey from Montréal to Toronto, made comfortable in a spacious vehicle with a private chauffeur...",
+    "torontoPage": "A long journey from Montréal to Toronto, made comfortable in a spacious vehicle with a private chauffeur. You have the space to work or rest all the way.",
+    "tremblant": "Montréal to Mont-Tremblant",
+    "tremblantDesc": "Heading to Mont-Tremblant? We take you there from Montréal smoothly and comfortably, from your door to your destination...",
+    "tremblantPage": "Heading to Mont-Tremblant? We take you there from Montréal smoothly and comfortably, from your door to your destination. A professional chauffeur and a comfortable vehicle are waiting for you.",
+    "cityOther": "Other City",
+    "cityOtherDesc": "Traveling to a different city? Tell us where you are going and we will arrange your ride from Montréal...",
+    "cityOtherPage": "Traveling to a different city? Tell us where you are going and we will arrange your ride from Montréal. A professional chauffeur and a comfortable vehicle are waiting for you.",
     "weddings": "Weddings",
-"weddingsDesc": "Make an unforgettable arrival, with an elegant chauffeur and an impeccable vehicle for the most beautiful day of your life...",
-"weddingsPage": "Make an unforgettable arrival, with an elegant chauffeur and an impeccable vehicle for the most beautiful day of your life. We take care of every detail of your transportation so your day stays calm and well organized.",
-
-"graduations": "Graduations",
-"graduationsDesc": "Celebrate your success in style, with a private chauffeur taking you and your family to the ceremony and then to the celebration...",
-"graduationsPage": "Celebrate your success in style, with a private chauffeur taking you and your family to the ceremony and then to the celebration. You arrive relaxed and on time.",
-
-"events": "Events & Parties",
-"eventsDesc": "Enjoy your evening without thinking about the road, as your chauffeur takes you there and brings you back safely...",
-"eventsPage": "Enjoy your evening without thinking about the road, as your chauffeur takes you there and brings you back safely. You go and return in complete comfort, from your door to your door.",
-
-"shopping": "Shopping & Personal Errands",
-"shoppingDesc": "Shop at your own pace, while your chauffeur waits for you, carries your bags and drives you from one stop to the next...",
-"shoppingPage": "Shop at your own pace, while your chauffeur waits for you, carries your bags and drives you from one stop to the next. You get your errands done in less time and with less effort.",
-
-"hourly": "Hourly Chauffeur Service",
-"hourlyDesc": "A chauffeur at your disposal for your meetings, site visits and full business days, with a flexible schedule that suits you...",
-"hourlyPage": "A chauffeur at your disposal for your meetings, site visits and full business days, with a flexible schedule that suits you. You move between appointments without worrying about driving or finding parking." },
-
-
-
+    "weddingsDesc": "Make an unforgettable arrival, with an elegant chauffeur and an impeccable vehicle for the most beautiful day of your life...",
+    "weddingsPage": "Make an unforgettable arrival, with an elegant chauffeur and an impeccable vehicle for the most beautiful day of your life. We take care of every detail of your transportation so your day stays calm and well organized.",
+    "graduations": "Graduations",
+    "graduationsDesc": "Celebrate your success in style, with a private chauffeur taking you and your family to the ceremony and then to the celebration...",
+    "graduationsPage": "Celebrate your success in style, with a private chauffeur taking you and your family to the ceremony and then to the celebration. You arrive relaxed and on time.",
+    "events": "Events & Parties",
+    "eventsDesc": "Enjoy your evening without thinking about the road, as your chauffeur takes you there and brings you back safely...",
+    "eventsPage": "Enjoy your evening without thinking about the road, as your chauffeur takes you there and brings you back safely. You go and return in complete comfort, from your door to your door.",
+    "shopping": "Shopping & Personal Errands",
+    "shoppingDesc": "Shop at your own pace, while your chauffeur waits for you, carries your bags and drives you from one stop to the next...",
+    "shoppingPage": "Shop at your own pace, while your chauffeur waits for you, carries your bags and drives you from one stop to the next. You get your errands done in less time and with less effort.",
+    "hourly": "Hourly Chauffeur Service",
+    "hourlyDesc": "A chauffeur at your disposal for your meetings, site visits and full business days, with a flexible schedule that suits you...",
+    "hourlyPage": "A chauffeur at your disposal for your meetings, site visits and full business days, with a flexible schedule that suits you. You move between appointments without worrying about driving or finding parking."
+  },
   "help": {
     "title": "How can we help?",
     "subtitle": "Quick answers about booking, airport transfers, pricing and our services.",
@@ -535,17 +521,78 @@
         "q": "How can my agency become a partner?",
         "a": "Open the Partnerships page in the Business menu or contact us, and we will discuss how to offer our chauffeur services to your customers."
       }
+    },
+    "trust": {
+      "support": "Team available 24/7",
+      "flight": "Flight tracking on airport pickups",
+      "chauffeurs": "Professional chauffeurs"
+    },
+    "quick": {
+      "delayed": {
+        "title": "Flight delayed",
+        "text": "We follow your flight, so your chauffeur adjusts to your landing time."
+      },
+      "change": {
+        "title": "Change a booking",
+        "text": "Date, time or pick-up point, sorted in one message.",
+        "message": "Hello Oudy, I'd like to change my booking.\nName:\nDate:\nPick-up:"
+      },
+      "pay": {
+        "title": "Book now, pay later",
+        "text": "No prepayment. See how billing works."
+      },
+      "talk": {
+        "title": "Talk to us",
+        "text": "A real person on WhatsApp.",
+        "message": "Hello Oudy, I have a question."
+      }
+    },
+    "noResult": {
+      "title": "No match? Ask us on WhatsApp.",
+      "text": "Tell us what you were looking for and a real person will reply.",
+      "button": "Ask on WhatsApp",
+      "message": "Hello Oudy, I searched for “{{query}}” in your help center and couldn't find an answer."
+    },
+    "feedback": {
+      "question": "Was this helpful?",
+      "yes": "Yes",
+      "no": "No",
+      "thanks": "Thanks for your feedback.",
+      "sorry": "Sorry about that.",
+      "ask": "Ask us on WhatsApp",
+      "message": "Hello Oudy, I read “{{question}}” in your help center and I still need help."
+    },
+    "cta": {
+      "change": {
+        "label": "Change my booking",
+        "message": "Hello Oudy, I'd like to change my booking.\nName:\nDate:\nPick-up:"
+      },
+      "cancel": {
+        "label": "Cancel my booking",
+        "message": "Hello Oudy, I'd like to cancel my booking.\nName:\nDate:"
+      },
+      "delay": {
+        "label": "Tell us about the delay",
+        "message": "Hello Oudy, my flight is delayed.\nName:\nFlight number:\nNew landing time:"
+      },
+      "driver": {
+        "label": "Contact us now",
+        "message": "Hello Oudy, I can't find my chauffeur.\nName:\nPick-up location:"
+      },
+      "quote": {
+        "label": "Get a quote on WhatsApp",
+        "message": "Hello Oudy, I'd like a quote.\nFrom:\nTo:\nDate and time:\nPassengers:"
+      },
+      "invoice": {
+        "label": "Ask about a corporate account",
+        "message": "Hello Oudy, we'd like to set up a corporate account.\nCompany:\nContact name:"
+      }
     }
-},
-
-
-
-
-
-
-
-
-
+  },
+  "billingCard": {
+    "title": "Book now, pay later",
+    "desc": "Payment methods, cancellation and monthly invoices."
+  },
   "welcomeModal": {
     "badge": "VIP MEMBERSHIP",
     "title": "Track Your Bookings & Travel in Luxury",
@@ -556,7 +603,77 @@
     "signUp": "Sign Up",
     "haveAccount": "Already have an account?",
     "signIn": "Sign In"
+  },
+  "billing": {
+    "eyebrow": "Billing & Payments",
+    "title": "Book now. Pay later.",
+    "subtitle": "No prepayment. Reserve your ride today and settle after the journey, your way.",
+    "stepsTitle": "How billing works",
+    "steps": {
+      "book": {
+        "title": "Book",
+        "text": "Confirmation only. No charge."
+      },
+      "reminder": {
+        "title": "Reminder",
+        "text": "A message 24 hours before your ride."
+      },
+      "ride": {
+        "title": "Ride",
+        "text": "Sit back. Your chauffeur handles the rest."
+      },
+      "pay": {
+        "title": "Pay",
+        "text": "To your chauffeur, or by secure link."
+      }
+    },
+    "payTitle": "Ways to pay",
+    "methods": {
+      "visa": "Visa",
+      "mastercard": "Mastercard",
+      "amex": "American Express",
+      "debit": "Debit card",
+      "cash": "Cash, on request"
+    },
+    "policyTitle": "The fine print, made simple",
+    "policy": {
+      "free": {
+        "value": "24",
+        "unit": "h",
+        "title": "Free cancellation",
+        "text": "Cancel at least 24 hours before pickup at no cost."
+      },
+      "late": {
+        "value": "50",
+        "unit": "%",
+        "title": "Late cancellation",
+        "text": "Applies when you cancel within 24 hours of pickup."
+      },
+      "wait": {
+        "value": "60",
+        "unit": "min",
+        "title": "Waiting before no-show",
+        "text": "After 60 minutes without notice, the full fare applies."
+      }
+    },
+    "corp": {
+      "eyebrow": "Hotels, agencies & companies",
+      "title": "One invoice a month.",
+      "text": "All completed rides on a single consolidated invoice, with simple tracking for your team.",
+      "show": "See payment terms +",
+      "hide": "Hide details −",
+      "terms1": "Payment terms: Net 15 or Net 30, depending on the agreement.",
+      "terms2": "Reminders after 7 days. A late fee may apply after 15 days.",
+      "cta": "Request a corporate account"
+    },
+    "receiptTitle": "A clear receipt, every time",
+    "receipt": {
+      "when": "Date and time",
+      "route": "Pickup and drop-off",
+      "fare": "Total fare",
+      "method": "Payment method"
+    },
+    "askTitle": "Still have a question?",
+    "whatsapp": "Chat with us on WhatsApp"
   }
-
-  
 }

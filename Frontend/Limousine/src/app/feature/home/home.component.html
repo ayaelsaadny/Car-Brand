@@ -424,7 +424,7 @@
   </ng-container>
 
   <!-- Sub pages : dark title band + photo cards (not used by the Help page) -->
-  <ng-container *ngIf="view() !== 'home' && view() !== 'help'">
+  <ng-container *ngIf="view() !== 'home' && view() !== 'help' && view() !== 'billing'">
     <section class="page-hero" reveal="fade">
       <h1>{{ pageTitleKey() | transloco }}</h1>
     </section>
@@ -670,7 +670,12 @@
 
   <!-- Help page -->
   <ng-container *ngIf="view() === 'help'">
-    <app-help [whatsappUrl]="contact.whatsappUrl" [email]="contact.email" />
+    <app-help [whatsappUrl]="contact.whatsappUrl" [email]="contact.email" [billingLink]="link('billing')" />
+  </ng-container>
+
+  <!-- Billing page -->
+  <ng-container *ngIf="view() === 'billing'">
+    <app-billing [whatsappUrl]="contact.whatsappUrl" [email]="contact.email" />
   </ng-container>
 
   <!-- The 6 feature cards (used on the home page and on all sub pages) -->
@@ -731,6 +736,7 @@
           <a [routerLink]="link('airport')">{{ 'megaMenu.airport' | transloco }}</a>
           <a [routerLink]="link('experiences')">{{ 'megaMenu.experiences' | transloco }}</a>
           <a [routerLink]="link('help')">{{ 'nav.help' | transloco }}</a>
+          <a [routerLink]="link('billing')">{{ 'nav.billing' | transloco }}</a>
           <a href="#contact" (click)="goTo('contact', $event)">{{ 'nav.contactUs' | transloco }}</a>
           <a [routerLink]="['/' + langService.currentLang() + '/dashboard']">{{ 'nav.dashboard' | transloco }}</a>
         </div>
