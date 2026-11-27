@@ -2,12 +2,12 @@
   <!-- Header Section -->
   <div class="page-header">
     <div class="header-content">
-      <div class="header-badge" [class.badge-staff]="isEmployee()">
+      <div class="header-badge" >
         <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
           <line x1="7" y1="7" x2="7.01" y2="7"/>
         </svg>
-        <span>{{ isAdmin() ? 'Executive Fleet Classification' : 'Staff Catalog Inspection' }}</span>
+        <span>Executive Fleet Classification</span>
       </div>
       <h1 class="page-title">{{ 'categoriesPage.title' | transloco }}</h1>
       <p class="page-subtitle">{{ 'categoriesPage.subtitle' | transloco }}</p>
@@ -157,7 +157,7 @@
         </svg>
       </div>
       <h3 class="empty-title">{{ 'categoriesPage.noCategories' | transloco }}</h3>
-      <p class="empty-desc">Create distinct luxury categories to classify executive sedans, limousines, and SUVs.</p>
+      <p class="empty-desc">Create distinct luxury categories to classify executive sedans, luxury vehicles, and SUVs.</p>
       @if (isAdmin()) {
         <button class="btn-primary" (click)="openCreateModal()">
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

@@ -48,7 +48,6 @@ export class UserDetailModalComponent {
     if (u.roleName) return u.roleName;
     const r = (u as any).role;
     if (r === 1 || r === '1' || r === 'Admin') return 'Admin';
-    if (r === 3 || r === '3' || r === 'Employee') return 'Employee';
     if (r === 2 || r === '2' || r === 'Customer') return 'Customer';
     return String(r || 'Customer');
   }
@@ -56,7 +55,6 @@ export class UserDetailModalComponent {
   getRoleDescription(role: string | undefined): string {
     const r = (role || '').toLowerCase();
     if (r === 'admin') return 'Full administrative control, settings, user accounts and system configuration.';
-    if (r === 'employee') return 'Fleet operations, chauffeur dispatching, booking management and categories.';
     return 'VIP client reservation, private booking management and executive account access.';
   }
 }

@@ -1,35 +1,144 @@
 <div class="reviews-management-page">
+  <!-- Page Header -->
   <div class="page-header">
     <div>
-      <h1 class="page-title">{{ 'reviews.admin.title' | transloco }}</h1>
-      <p class="page-subtitle">{{ 'reviews.admin.subtitle' | transloco }}</p>
+      <h1 class="page-title">Client Reviews</h1>
+      <p class="page-subtitle">View and moderate client feedback and ratings</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-create-invite" (click)="copyDirectReviewLink()">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+        <span>{{ copiedLink() ? 'Copied Link!' : 'Copy Review Link' }}</span>
+      </button>
+
+      <button type="button" class="btn-create-invite btn-wa-header" (click)="shareDirectWhatsApp()">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+          <path d="M17.472 14.382c-.301-.15-1.78-.877-2.056-.977-.276-.1-.477-.15-.678.15-.2.3-.778.977-.954 1.177-.175.2-.351.226-.652.075-.3-.15-1.266-.467-2.41-1.487-.89-.793-1.49-1.773-1.666-2.073-.175-.3-.019-.462.13-.611.136-.134.301-.351.451-.527.151-.176.201-.301.302-.502.1-.2.05-.376-.026-.526-.075-.15-.677-1.631-.928-2.235-.244-.588-.493-.508-.678-.518l-.578-.01c-.2 0-.527.075-.803.376s-1.054 1.029-1.054 2.508 1.079 2.91 1.23 3.111c.15.201 2.124 3.243 5.145 4.55.719.31 1.28.497 1.718.636.722.23 1.378.197 1.898.119.579-.087 1.78-.727 2.03-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.351zM12.04 2C6.52 2 2.04 6.48 2.04 12c0 1.94.55 3.75 1.51 5.28L2 22l4.88-1.52C8.36 21.43 10.14 22 12.04 22c5.52 0 10-4.48 10-10S17.56 2 12.04 2z"/>
+        </svg>
+        <span>Share via WhatsApp</span>
+      </button>
     </div>
   </div>
 
-  <!-- Filter Tabs -->
+  <!-- Status Tabs -->
   <div class="filter-tabs">
     <button type="button" class="tab-btn" [class.active]="currentTab() === 'all'" (click)="setTab('all')">
-      {{ 'reviews.status.all' | transloco }}
+      All Reviews
       <span class="tab-count">{{ counts().all }}</span>
     </button>
     <button type="button" class="tab-btn tab-pending" [class.active]="currentTab() === 'pending'" (click)="setTab('pending')">
-      {{ 'reviews.status.pending' | transloco }}
+      Pending
       <span class="tab-count badge-warning">{{ counts().pending }}</span>
     </button>
     <button type="button" class="tab-btn tab-approved" [class.active]="currentTab() === 'approved'" (click)="setTab('approved')">
-      {{ 'reviews.status.approved' | transloco }}
+      Approved
       <span class="tab-count badge-success">{{ counts().approved }}</span>
     </button>
     <button type="button" class="tab-btn tab-rejected" [class.active]="currentTab() === 'rejected'" (click)="setTab('rejected')">
-      {{ 'reviews.status.rejected' | transloco }}
+      Rejected
       <span class="tab-count badge-danger">{{ counts().rejected }}</span>
     </button>
+  </div>
+
+  <!-- Advanced Filters Toolbar (Stars & Dates) -->
+  <div class="advanced-filter-card">
+    <!-- Star Rating Filter -->
+    <div class="filter-section">
+      <span class="filter-label">Rating:</span>
+      <div class="star-filter-pills">
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="ratingFilter() === null"
+          (click)="setRatingFilter(null)">
+          All Stars
+        </button>
+        <button
+          type="button"
+          *ngFor="let star of [5, 4, 3, 2, 1]"
+          class="pill-btn star-pill"
+          [class.active]="ratingFilter() === star"
+          (click)="setRatingFilter(star)">
+          <span>{{ star }}</span>
+          <span class="gold-star">★</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Date Quick Filters -->
+    <div class="filter-section">
+      <span class="filter-label">Date:</span>
+      <div class="date-filter-pills">
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="dateQuickFilter() === 'all'"
+          (click)="setDateQuickFilter('all')">
+          All Time
+        </button>
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="dateQuickFilter() === 'today'"
+          (click)="setDateQuickFilter('today')">
+          Today
+        </button>
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="dateQuickFilter() === '7days'"
+          (click)="setDateQuickFilter('7days')">
+          Last 7 Days
+        </button>
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="dateQuickFilter() === '30days'"
+          (click)="setDateQuickFilter('30days')">
+          Last 30 Days
+        </button>
+      </div>
+    </div>
+
+    <!-- Custom Date Range Inputs -->
+    <div class="filter-section date-range-group">
+      <div class="date-input-wrap">
+        <label>From</label>
+        <input
+          type="date"
+          [ngModel]="fromDate()"
+          (ngModelChange)="fromDate.set($event); dateQuickFilter.set('custom')"
+          class="date-input" />
+      </div>
+      <div class="date-input-wrap">
+        <label>To</label>
+        <input
+          type="date"
+          [ngModel]="toDate()"
+          (ngModelChange)="toDate.set($event); dateQuickFilter.set('custom')"
+          class="date-input" />
+      </div>
+      <button
+        type="button"
+        *ngIf="ratingFilter() !== null || fromDate() || toDate() || currentTab() !== 'all'"
+        class="btn-clear-filters"
+        (click)="clearFilters()">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+        <span>Clear Filters</span>
+      </button>
+    </div>
   </div>
 
   <!-- Loading State -->
   <div *ngIf="loading()" class="loading-state">
     <div class="spinner"></div>
-    <span>{{ 'common.loading' | transloco }}</span>
+    <span>Loading reviews...</span>
   </div>
 
   <!-- Empty State -->
@@ -37,10 +146,10 @@
     <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
       <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
     </svg>
-    <p>{{ 'reviews.noReviews' | transloco }}</p>
+    <p>No reviews found matching your filter criteria.</p>
   </div>
 
-  <!-- Reviews Cards Grid / Table -->
+  <!-- Reviews Cards Grid -->
   <div *ngIf="!loading() && filteredReviews().length > 0" class="reviews-grid">
     <div *ngFor="let r of filteredReviews()" class="admin-review-card" [class.pending-card]="!r.isApproved && !r.reviewedAt">
       <div class="card-top">
@@ -50,31 +159,68 @@
             <div class="author-name-row">
               <strong class="author-name">{{ r.authorName }}</strong>
               <span class="author-type-badge" [class.guest-badge]="r.isGuest">
-                {{ (r.isGuest ? 'reviews.admin.guest' : 'reviews.admin.registered') | transloco }}
+                {{ r.isGuest ? 'Guest Client' : 'Registered Client' }}
               </span>
             </div>
-            <span class="author-meta">{{ r.city || '-' }} • {{ r.createdAt | date:'mediumDate' }}</span>
+            <span class="author-meta">
+              {{ r.city || '-' }} • {{ r.createdAt | date:'mediumDate' }}
+            </span>
           </div>
         </div>
 
         <!-- Status Badge -->
         <div>
           <span *ngIf="!r.isApproved && !r.reviewedAt" class="status-badge badge-pending">
-            {{ 'reviews.status.pending' | transloco }}
+            Pending
           </span>
           <span *ngIf="r.isApproved" class="status-badge badge-approved">
-            {{ 'reviews.status.approved' | transloco }}
+            Approved
           </span>
           <span *ngIf="!r.isApproved && !!r.reviewedAt" class="status-badge badge-rejected">
-            {{ 'reviews.status.rejected' | transloco }}
+            Rejected
           </span>
         </div>
       </div>
 
-      <!-- Star Rating -->
-      <div class="card-stars">
-        <span *ngFor="let s of [1,2,3,4,5]" class="star-icon" [class.filled]="s <= r.rating">★</span>
-        <span class="rating-number">({{ r.rating }} / 5)</span>
+      <!-- Overall Star Rating -->
+      <div class="card-stars-row">
+        <div class="card-stars">
+          <span *ngFor="let s of [1,2,3,4,5]" class="star-icon" [class.filled]="s <= r.rating">★</span>
+          <span class="rating-number">({{ r.rating }} / 5)</span>
+        </div>
+        <button
+          type="button"
+          class="btn-toggle-criteria"
+          (click)="toggleCriteria(r.id)">
+          <span>{{ expandedCriteria()[r.id] ? 'Hide Details' : 'View Criteria Breakdown' }}</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" [style.transform]="expandedCriteria()[r.id] ? 'rotate(180deg)' : 'none'">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 5 Review Criteria Breakdown (Expandable) -->
+      <div *ngIf="expandedCriteria()[r.id]" class="criteria-breakdown-box">
+        <div class="criteria-chip">
+          <span class="chip-label">⏱️ Punctuality & Reliability</span>
+          <span class="chip-score">{{ r.punctualityRating || r.rating }}/5 ★</span>
+        </div>
+        <div class="criteria-chip">
+          <span class="chip-label">👔 Professionalism</span>
+          <span class="chip-score">{{ r.professionalismRating || r.rating }}/5 ★</span>
+        </div>
+        <div class="criteria-chip">
+          <span class="chip-label">🛋️ Comfort & Cleanliness</span>
+          <span class="chip-score">{{ r.comfortRating || r.rating }}/5 ★</span>
+        </div>
+        <div class="criteria-chip">
+          <span class="chip-label">🛡️ Safety & Discretion</span>
+          <span class="chip-score">{{ r.safetyRating || r.rating }}/5 ★</span>
+        </div>
+        <div class="criteria-chip">
+          <span class="chip-label">🌟 Personalized Experience</span>
+          <span class="chip-score">{{ r.personalizedRating || r.rating }}/5 ★</span>
+        </div>
       </div>
 
       <!-- Comment Text -->
@@ -82,7 +228,7 @@
         “{{ r.comment }}”
       </p>
       <p class="card-comment no-comment" *ngIf="!r.comment">
-        <em>No written comment provided (Rating only)</em>
+        <em>No written comments provided.</em>
       </p>
 
       <!-- Actions Toolbar -->
@@ -93,10 +239,10 @@
                 class="btn-action btn-approve"
                 [disabled]="actionLoadingId() === r.id"
                 (click)="approve(r)">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
             <polyline points="20 6 9 17 4 12"/>
           </svg>
-          <span>{{ 'reviews.admin.approveBtn' | transloco }}</span>
+          <span>Approve</span>
         </button>
 
         <!-- Reject button -->
@@ -105,11 +251,11 @@
                 class="btn-action btn-reject"
                 [disabled]="actionLoadingId() === r.id"
                 (click)="reject(r)">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
-          <span>{{ 'reviews.admin.rejectBtn' | transloco }}</span>
+          <span>Reject</span>
         </button>
 
         <!-- Delete button -->
@@ -118,7 +264,7 @@
                 [disabled]="actionLoadingId() === r.id"
                 (click)="deleteReview(r)"
                 aria-label="Delete review">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="3 6 5 6 21 6"></polyline>
             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
           </svg>

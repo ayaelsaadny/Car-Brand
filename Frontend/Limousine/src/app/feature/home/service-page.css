@@ -152,6 +152,86 @@
 .landing-page .bk-note { margin: 14px 0 0; text-align: center; font-size: 0.8rem; color: #7a86a1; }
 .landing-page .bk-ok { margin: 10px 0 0; text-align: center; font-weight: 600; color: #1f8a4c; }
 
+/* ---- booking success state ---- */
+.landing-page .bk-success-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 30px 20px 20px;
+  animation: bkFadeIn 0.4s ease-out;
+}
+@keyframes bkFadeIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.landing-page .bk-success-icon-wrap {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(31, 138, 76, 0.12), rgba(46, 157, 107, 0.22));
+  color: #1f8a4c;
+  display: grid;
+  place-items: center;
+  margin-bottom: 20px;
+  box-shadow: 0 10px 26px rgba(31, 138, 76, 0.18);
+}
+.landing-page .bk-success-title {
+  margin: 0 0 12px;
+  font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+  color: var(--c-navy);
+  font-weight: 700;
+}
+.landing-page .bk-success-desc {
+  max-width: 520px;
+  margin: 0 auto 28px;
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: #5b6784;
+}
+.landing-page .bk-success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+}
+.landing-page .bk-btn-wa,
+.landing-page .bk-btn-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 28px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+.landing-page .bk-btn-wa {
+  background: #25d366;
+  color: #fff;
+  border: none;
+  box-shadow: 0 8px 20px rgba(37, 211, 102, 0.28);
+}
+.landing-page .bk-btn-wa:hover {
+  background: #1ebd5a;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(37, 211, 102, 0.35);
+}
+.landing-page .bk-btn-new {
+  background: #f1f5fa;
+  color: var(--c-navy);
+  border: 1px solid #dce4f0;
+}
+.landing-page .bk-btn-new:hover {
+  background: var(--c-navy);
+  color: #fff;
+  border-color: var(--c-navy);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(10, 31, 68, 0.2);
+}
+
 /* ---------------------------------------------------------------
    NEW — Stops along the way
    --------------------------------------------------------------- */

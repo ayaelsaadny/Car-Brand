@@ -191,7 +191,7 @@ export interface WebsiteSetting {
   group?: string;
 }
 
-export type RoleType = 'Admin' | 'Employee' | 'Customer';
+export type RoleType = 'Admin' | 'Customer';
 
 export interface User {
   id: number;
@@ -356,6 +356,13 @@ export interface Review {
   authorEmail?: string | null;
   city?: string | null;
   rating: number;
+  punctualityRating?: number;
+  professionalismRating?: number;
+  comfortRating?: number;
+  safetyRating?: number;
+  personalizedRating?: number;
+  bookingRequestId?: number | null;
+  bookingReference?: string | null;
   comment?: string | null;
   isApproved: boolean;
   createdAt: string;
@@ -364,9 +371,39 @@ export interface Review {
 }
 
 export interface CreateReviewRequest {
-  rating: number;
+  token?: string;
+  punctualityRating: number;
+  professionalismRating: number;
+  comfortRating: number;
+  safetyRating: number;
+  personalizedRating: number;
+  rating?: number;
   comment?: string;
   authorName?: string;
-  authorEmail?: string;
   city?: string;
+}
+
+export interface ReviewInvitation {
+  id: number;
+  token: string;
+  reviewUrl: string;
+  bookingRequestId?: number | null;
+  bookingReference?: string | null;
+  customerName: string;
+  customerEmail?: string | null;
+  customerPhone?: string | null;
+  isUsed: boolean;
+  usedAt?: string | null;
+  createdAt: string;
+  createdByAdmin: boolean;
+}
+
+export interface ValidateReviewTokenResult {
+  isValid: boolean;
+  status?: string;
+  message?: string;
+  customerName?: string;
+  customerEmail?: string;
+  bookingReference?: string | null;
+  bookingRequestId?: number | null;
 }

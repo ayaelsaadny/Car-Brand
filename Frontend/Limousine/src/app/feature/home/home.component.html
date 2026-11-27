@@ -292,14 +292,14 @@
         <div class="sec-head" reveal>
           <h2 class="sec-title">{{ 'reviews.title' | transloco }}</h2>
         </div>
-        <div class="reviews-action-side">
-          <button type="button" class="btn btn-gold btn-sm write-review-action-btn" (click)="openWriteReviewModal()">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-            </svg>
-            <span>{{ 'reviews.writeReview' | transloco }}</span>
-          </button>
-        </div>
+        @if (completedBooking()) {
+          <div class="reviews-action-side">
+            <button type="button" class="btn btn-gold btn-sm write-review-action-btn" (click)="rateCompletedBooking()">
+              <span class="gold-star">★</span>
+              <span>{{ 'reviews.rateJourneyBtn' | transloco }}</span>
+            </button>
+          </div>
+        }
       </div>
 
       <div class="reviews-viewport" (mouseenter)="pauseReviews()" (mouseleave)="resumeReviews()" *ngIf="reviews().length > 0">
@@ -451,13 +451,39 @@
           </section>
 
           <section class="bk-section" id="booking" reveal>
-            <div class="bk-head">
+            <div class="bk-head" *ngIf="!bookingSent()">
               <span class="svc-eyebrow">{{ 'bookingForm.eyebrow' | transloco }}</span>
               <h2>{{ 'bookingForm.title' | transloco }}</h2>
               <p>{{ 'bookingForm.sub' | transloco }}</p>
             </div>
 
-            <form class="bk-form" #bf="ngForm" [class.submitted]="bf.submitted" (ngSubmit)="bf.valid && submitBooking()" novalidate>
+            <!-- SUCCESS CONFIRMATION STATE -->
+            <div class="bk-success-box" *ngIf="bookingSent()">
+              <div class="bk-success-icon-wrap">
+                <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 6L9 17l-5-5"/>
+                </svg>
+              </div>
+              <h3 class="bk-success-title">{{ 'bookingForm.successTitle' | transloco }}</h3>
+              <p class="bk-success-desc">{{ 'bookingForm.successMsg' | transloco }}</p>
+
+              <div class="bk-success-actions">
+                <a *ngIf="lastWhatsappUrl()" [href]="lastWhatsappUrl()" target="_blank" rel="noopener" class="bk-btn-wa">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                    <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/>
+                  </svg>
+                  <span>{{ 'bookingForm.reopenWhatsapp' | transloco }}</span>
+                </a>
+                <button type="button" class="bk-btn-new" (click)="resetBookingForm()">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                  <span>{{ 'bookingForm.newBookingBtn' | transloco }}</span>
+                </button>
+              </div>
+            </div>
+
+            <form *ngIf="!bookingSent()" class="bk-form" #bf="ngForm" [class.submitted]="bf.submitted" (ngSubmit)="bf.valid && submitBooking()" novalidate>
               <div class="bk-grid">
                 <label class="bk-field span3">
                   <span>{{ 'bookingForm.name' | transloco }} <i>*</i></span>
@@ -567,7 +593,6 @@
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
               </button>
               <p class="bk-note">{{ 'bookingForm.note' | transloco }}</p>
-              <p class="bk-ok" *ngIf="bookingSent()">{{ 'bookingForm.sent' | transloco }}</p>
             </form>
           </section>
         </ng-container>
@@ -872,101 +897,6 @@
             </button>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Write Review Modal (Accessible to registered and guest users) -->
-  <div class="modal-backdrop" *ngIf="showWriteReviewModal()" (click)="closeWriteReviewModal()">
-    <div class="auth-modal-card write-review-modal-card" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <div class="welcome-header-title">
-          <span class="welcome-header-badge">{{ 'reviews.writeReview' | transloco }}</span>
-        </div>
-        <button class="close-modal-btn" (click)="closeWriteReviewModal()" aria-label="Close">
-          <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6L6 18M6 6l12 12"/>
-          </svg>
-        </button>
-      </div>
-
-      <div class="modal-body write-review-body">
-        <h3 class="write-review-heading">{{ 'reviews.modalTitle' | transloco }}</h3>
-        <p class="write-review-sub">{{ 'reviews.modalSubtitle' | transloco }}</p>
-
-        <div *ngIf="reviewErrorMessage()" class="alert alert-error">
-          {{ reviewErrorMessage() }}
-        </div>
-        <div *ngIf="reviewSuccessMessage()" class="alert alert-success">
-          {{ reviewSuccessMessage() }}
-        </div>
-
-        <form (ngSubmit)="onSubmitReview()" class="write-review-form" *ngIf="!reviewSuccessMessage()">
-          <!-- Star Rating Picker -->
-          <div class="form-group star-picker-group">
-            <label class="star-picker-label">{{ 'reviews.ratingLabel' | transloco }} *</label>
-            <div class="star-rating-container">
-              <div class="stars-row">
-                <button type="button"
-                        *ngFor="let s of [1, 2, 3, 4, 5]"
-                        class="star-pick-btn"
-                        [class.active]="(reviewHoverRating() || reviewRating()) >= s"
-                        (mouseenter)="setHoverRating(s)"
-                        (mouseleave)="setHoverRating(0)"
-                        (click)="setRating(s)"
-                        [attr.aria-label]="s + ' stars'">
-                  ★
-                </button>
-              </div>
-              <span class="rating-badge">{{ reviewRating() }} / 5</span>
-            </div>
-          </div>
-
-          <!-- Logged-in user badge OR Guest inputs -->
-          <div *ngIf="authService.isLoggedIn()" class="user-ident-badge">
-            <div class="ident-avatar">{{ (authService.currentUser()?.fullName || 'U').charAt(0) }}</div>
-            <div class="ident-info">
-              <span class="ident-label">{{ 'reviews.loggedInAs' | transloco }}</span>
-              <strong>{{ authService.currentUser()?.fullName }}</strong>
-            </div>
-          </div>
-
-          <div *ngIf="!authService.isLoggedIn()" class="guest-fields">
-            <div class="form-group">
-              <label>{{ 'reviews.yourName' | transloco }} *</label>
-              <input type="text"
-                     name="authorName"
-                     [ngModel]="reviewAuthorName()"
-                     (ngModelChange)="reviewAuthorName.set($event)"
-                     [placeholder]="'reviews.yourNamePlaceholder' | transloco"
-                     required />
-            </div>
-
-            <div class="form-group">
-              <label>{{ 'reviews.city' | transloco }}</label>
-              <input type="text"
-                     name="city"
-                     [ngModel]="reviewCity()"
-                     (ngModelChange)="reviewCity.set($event)"
-                     [placeholder]="'reviews.cityPlaceholder' | transloco" />
-            </div>
-          </div>
-
-          <!-- Optional Comment Textarea -->
-          <div class="form-group">
-            <label>{{ 'reviews.comment' | transloco }}</label>
-            <textarea name="comment"
-                      rows="3"
-                      [ngModel]="reviewComment()"
-                      (ngModelChange)="reviewComment.set($event)"
-                      [placeholder]="'reviews.commentPlaceholder' | transloco"></textarea>
-          </div>
-
-          <button type="submit" class="btn btn-gold btn-block" [disabled]="submittingReview()">
-            <span *ngIf="!submittingReview()">{{ 'reviews.submitBtn' | transloco }}</span>
-            <span *ngIf="submittingReview()">{{ 'reviews.submitting' | transloco }}</span>
-          </button>
-        </form>
       </div>
     </div>
   </div>

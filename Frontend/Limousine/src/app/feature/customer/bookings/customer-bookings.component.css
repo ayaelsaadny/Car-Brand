@@ -962,6 +962,39 @@
   to { transform: rotate(360deg); }
 }
 
+.btn-action-rate {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.08));
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  border-radius: 8px;
+  color: #f7e096;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.btn-action-rate:hover {
+  background: linear-gradient(135deg, #d4af37, #b8972e);
+  color: #0b0f19;
+  border-color: #d4af37;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);
+}
+
+.gold-star-icon {
+  color: #d4af37;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.btn-action-rate:hover .gold-star-icon {
+  color: #0b0f19;
+}
+
 @media (max-width: 768px) {
   .bookings-grid {
     grid-template-columns: 1fr;

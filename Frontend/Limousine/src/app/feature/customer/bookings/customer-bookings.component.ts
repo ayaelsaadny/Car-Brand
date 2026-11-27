@@ -1,9 +1,10 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { CustomerService } from '../../../core/services/customer.service';
+import { PublicService } from '../../../core/services/public.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { BookingRequestItem } from '../../../core/interfaces/api.models';
 
@@ -23,6 +24,8 @@ import { BookingRequestItem } from '../../../core/interfaces/api.models';
 })
 export class CustomerBookingsComponent implements OnInit {
   private readonly customerService = inject(CustomerService);
+  private readonly publicService = inject(PublicService);
+  private readonly router = inject(Router);
   private readonly langService = inject(LanguageService);
   private readonly fb = inject(FormBuilder);
   private readonly transloco = inject(TranslocoService);
@@ -169,26 +172,51 @@ export class CustomerBookingsComponent implements OnInit {
     return status === 'pending' || status === '0' || status === 'confirmed' || status === '1';
   }
 
+  canRate(booking: BookingRequestItem): boolean {
+    return this.matchesStatusName(booking, 'completed') || this.matchesStatusName(booking, 'confirmed');
+  }
+
+  rateTrip(booking: BookingRequestItem): void {
+    this.actionLoading.set(true);
+    this.publicService.getBookingInvitation(booking.id).subscribe({
+      next: (res) => {
+        this.actionLoading.set(false);
+        if (res.data?.token) {
+          this.router.navigate(['/', this.currentLang, 'review'], {
+            queryParams: { token: res.data.token }
+          });
+        }
+      },
+      error: (err: any) => {
+        this.actionLoading.set(false);
+        const msg = err?.error?.message || 'Unable to open review at this moment.';
+        this.errorMessage.set(msg);
+      }
+    });
+  }
+
   getStatusBadgeClass(booking: BookingRequestItem): string {
     const status = String(booking.statusName || booking.status || '').toLowerCase();
     switch (status) {
       case 'pending':
       case '0':
+      case '1':
         return 'badge-pending';
       case 'confirmed':
-      case '1':
+      case 'accepted':
+      case '2':
         return 'badge-confirmed';
       case 'inprogress':
-      case '2':
+      case '3':
         return 'badge-inprogress';
       case 'completed':
-      case '3':
+      case '4':
         return 'badge-completed';
       case 'cancelled':
-      case '4':
+      case '5':
         return 'badge-cancelled';
       case 'rejected':
-      case '5':
+      case '6':
         return 'badge-rejected';
       default:
         return 'badge-default';
@@ -197,12 +225,12 @@ export class CustomerBookingsComponent implements OnInit {
 
   private matchesStatusName(b: BookingRequestItem, target: string): boolean {
     const s = String(b.statusName || b.status || '').toLowerCase();
-    if (target === 'pending') return s === 'pending' || s === '0';
-    if (target === 'confirmed') return s === 'confirmed' || s === '1';
-    if (target === 'inprogress') return s === 'inprogress' || s === '2';
-    if (target === 'completed') return s === 'completed' || s === '3';
-    if (target === 'cancelled') return s === 'cancelled' || s === '4';
-    if (target === 'rejected') return s === 'rejected' || s === '5';
+    if (target === 'pending') return s === 'pending' || s === '0' || s === '1';
+    if (target === 'confirmed') return s === 'confirmed' || s === 'accepted' || s === '1' || s === '2';
+    if (target === 'inprogress') return s === 'inprogress' || s === '2' || s === '3';
+    if (target === 'completed') return s === 'completed' || s === '3' || s === '4';
+    if (target === 'cancelled') return s === 'cancelled' || s === '4' || s === '5';
+    if (target === 'rejected') return s === 'rejected' || s === '5' || s === '6';
     return s === target;
   }
 }

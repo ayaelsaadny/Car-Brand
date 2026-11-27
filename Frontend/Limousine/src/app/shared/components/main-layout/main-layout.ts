@@ -1,9 +1,10 @@
-import { Component, HostListener, computed, inject, input, output, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { LanguageService } from '../../../core/services/language.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { AdminBadgeService } from '../../../core/services/admin-badge.service';
+import { PublicService } from '../../../core/services/public.service';
 import { LanguageSwitcherComponent } from '../language-switcher/language-switcher.component';
 
 export interface NavItem {
@@ -33,14 +34,17 @@ export interface LayoutUser {
   templateUrl: './main-layout.html',
   styleUrls: ['./main-layout.css'],
 })
-export class MainLayoutComponent {
-  private readonly languageService = inject(LanguageService);
+export class MainLayoutComponent implements OnInit {
+  readonly languageService = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
   readonly authService = inject(AuthService);
   readonly adminBadgeService = inject(AdminBadgeService);
+  private readonly publicService = inject(PublicService);
   private readonly router = inject(Router);
 
-  appName = input<string>('Limousine');
+  readonly currentLang = this.languageService.currentLang;
+
+  appName = input<string>('OUDY');
   logoUrl = input<string | null>(null);
   navItems = input<NavItem[] | null>(null);
   user = input<LayoutUser | null>(null);
@@ -48,6 +52,30 @@ export class MainLayoutComponent {
   logoutLabel = input<string | null>(null);
 
   logout = output<void>();
+
+  readonly siteName = signal<string>('OUDY');
+  readonly dynamicLogoUrl = signal<string>('assets/logo/logo-white.png');
+
+  ngOnInit(): void {
+    this.publicService.getSettings().subscribe({
+      next: (data) => {
+        const comp = data.find(s => s.key === 'CompanyName')?.value;
+        if (comp) this.siteName.set(comp);
+        const logo = data.find(s => s.key === 'LogoUrl')?.value;
+        if (logo) this.dynamicLogoUrl.set(logo);
+      }
+    });
+  }
+
+  readonly computedAppName = computed<string>(() => {
+    const custom = this.appName();
+    if (custom && custom !== 'Limousine' && custom !== 'OUDY') return custom;
+    return this.siteName();
+  });
+
+  readonly computedLogoUrl = computed<string>(() => {
+    return this.logoUrl() || this.dynamicLogoUrl();
+  });
 
   // Current active user for header display
   readonly currentUserDisplay = computed<LayoutUser>(() => {
@@ -63,7 +91,7 @@ export class MainLayoutComponent {
     }
     return {
       name: 'Guest User',
-      subtitle: 'Limousine Executive'
+      subtitle: 'Executive Admin'
     };
   });
 

@@ -11,7 +11,7 @@ import { SeoService } from '../../core/services/seo.service';
 import { ViewName, linkFor, viewForPath } from '../../core/routing/page-routes';
 import { RevealDirective } from './reveal.directive';
 import { ImageSliderComponent } from '../../shared/components/image-slider/image-slider.component';
-import { Vehicle, ServiceItem, Category, Review, CreateReviewRequest } from '../../core/interfaces/api.models';
+import { Vehicle, ServiceItem, Category, Review, BookingRequestItem } from '../../core/interfaces/api.models';
 
 import { BookingsService, GuestBookingRequest } from '../../core/services/bookings.service';
 import { AdminBadgeService } from '../../core/services/admin-badge.service';
@@ -214,15 +214,26 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly isBookable = computed(() => { const g = this.parentGroup(); return !!g && g.key !== 'experiences'; });
   readonly minDate = new Date().toISOString().slice(0, 10);   // earliest date the calendar allows (today)
 
-  booking = {
-    name: '', email: '', phone: '', from: '', to: '', date: '', time: '', message: '',
-    stops: [] as { value: string }[],          // optional stops between pickup and drop-off
-    adults: 1, children: 0, infants: 0,        // passengers by type
-    carSeat: 'no' as 'yes' | 'no',
-    carSeatType: 'infant' as 'infant' | 'child' | 'booster'
-  };
+  private getDefaultBooking() {
+    return {
+      name: '', email: '', phone: '', from: '', to: '', date: '', time: '', message: '',
+      stops: [] as { value: string }[],          // optional stops between pickup and drop-off
+      adults: 1, children: 0, infants: 0,        // passengers by type
+      carSeat: 'no' as 'yes' | 'no',
+      carSeatType: 'infant' as 'infant' | 'child' | 'booster'
+    };
+  }
+
+  booking = this.getDefaultBooking();
   bookingSent = signal(false);
   bookingPhoneError = signal(false);
+  lastWhatsappUrl = signal<string>('');
+
+  resetBookingForm(): void {
+    this.booking = this.getDefaultBooking();
+    this.bookingSent.set(false);
+    this.bookingPhoneError.set(false);
+  }
 
   onBookingPhoneBlur(): void {
     if (this.booking.phone && this.booking.phone.trim()) {
@@ -299,8 +310,10 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       this.hasKids() && `Car seat: ${b.carSeat === 'yes' ? 'Yes - ' + seatNames[b.carSeatType] : 'No'}`,
       b.message && `Message: ${b.message}`
     ].filter(Boolean).join('\n');
+    const waUrl = `${this.contact.whatsappUrl}?text=${encodeURIComponent(text)}`;
+    this.lastWhatsappUrl.set(waUrl);
     // 1. Open WhatsApp / chat immediately in a new tab/window
-    window.open(`${this.contact.whatsappUrl}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    window.open(waUrl, '_blank', 'noopener');
     this.bookingSent.set(true);
 
     // 2. Save booking to backend so it reaches the Admin Dashboard & updates unread badge
@@ -349,6 +362,9 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       error: (err) => console.error('Booking submission error:', err)
     });
     this.bookingSent.set(true);
+    // Clear the form data so it cannot be resubmitted by mistake
+    this.booking = this.getDefaultBooking();
+    this.bookingPhoneError.set(false);
   }
 
   // ===== Journey (road + pins + car) for the service pages =====
@@ -481,9 +497,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
-    if (this.showWriteReviewModal()) {
-      this.closeWriteReviewModal();
-    } else if (this.showWelcomeModal()) {
+    if (this.showWelcomeModal()) {
       this.closeWelcomeModal();
     } else if (this.showAuthModal()) {
       this.closeAuthModal();
@@ -518,6 +532,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // ===== Reviews (Loaded dynamically from database) =====
   readonly reviews = signal<Review[]>([]);
+  readonly completedBooking = signal<BookingRequestItem | null>(null);
   currentReview = signal(0);
   private reviewTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -525,91 +540,6 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   perView = signal(3);
   private maxReviewIndex = computed(() => Math.max(0, this.reviews().length - this.perView()));
   reviewDots = computed(() => Array.from({ length: this.maxReviewIndex() + 1 }, (_, i) => i));
-
-  // Write Review Modal State
-  showWriteReviewModal = signal(false);
-  reviewRating = signal(5);
-  reviewHoverRating = signal(0);
-  reviewAuthorName = signal('');
-  reviewCity = signal('');
-  reviewComment = signal('');
-  submittingReview = signal(false);
-  reviewSuccessMessage = signal<string | null>(null);
-  reviewErrorMessage = signal<string | null>(null);
-
-  setRating(stars: number): void {
-    this.reviewRating.set(stars);
-  }
-
-  setHoverRating(stars: number): void {
-    this.reviewHoverRating.set(stars);
-  }
-
-  openWriteReviewModal(): void {
-    this.reviewRating.set(5);
-    this.reviewHoverRating.set(0);
-    this.reviewComment.set('');
-    this.reviewSuccessMessage.set(null);
-    this.reviewErrorMessage.set(null);
-
-    const user = this.authService.currentUser();
-    if (user) {
-      this.reviewAuthorName.set(user.fullName);
-    } else {
-      this.reviewAuthorName.set('');
-      this.reviewCity.set('');
-    }
-
-    this.showWriteReviewModal.set(true);
-  }
-
-  closeWriteReviewModal(): void {
-    this.showWriteReviewModal.set(false);
-    this.reviewSuccessMessage.set(null);
-    this.reviewErrorMessage.set(null);
-  }
-
-  onSubmitReview(): void {
-    const user = this.authService.currentUser();
-    let name = this.reviewAuthorName().trim();
-    if (!user && !name) {
-      this.reviewErrorMessage.set(this.transloco.translate('reviews.nameRequiredError'));
-      return;
-    }
-    if (user && !name) {
-      name = user.fullName;
-    }
-
-    const rating = this.reviewRating();
-    if (rating < 1 || rating > 5) {
-      this.reviewErrorMessage.set(this.transloco.translate('reviews.selectRatingError'));
-      return;
-    }
-
-    this.submittingReview.set(true);
-    this.reviewErrorMessage.set(null);
-
-    const payload: CreateReviewRequest = {
-      rating,
-      comment: this.reviewComment().trim() || undefined,
-      authorName: name,
-      city: this.reviewCity().trim() || undefined
-    };
-
-    this.publicService.submitReview(payload).subscribe({
-      next: () => {
-        this.submittingReview.set(false);
-        this.reviewSuccessMessage.set(this.transloco.translate('reviews.successMsg'));
-        setTimeout(() => {
-          this.closeWriteReviewModal();
-        }, 3200);
-      },
-      error: (err) => {
-        this.submittingReview.set(false);
-        this.reviewErrorMessage.set(err?.error?.message || 'Error submitting review. Please try again.');
-      }
-    });
-  }
 
   @HostListener('window:resize')
   onResize(): void { this.updatePerView(); this.updateJourney(); }
@@ -819,11 +749,49 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       setTimeout(() => this.heroReady.set(true), 60);
       if (!this.authService.isLoggedIn()) {
         setTimeout(() => this.showWelcomeModal.set(true), 4000);
+      } else {
+        this.checkCompletedBooking();
       }
     }
+    this.route.queryParams.subscribe(params => {
+      if (params['token']) {
+        this.router.navigate(['/', this.langService.currentLang(), 'review'], {
+          queryParams: { token: params['token'] }
+        });
+      }
+    });
     this.updatePerView();
     this.restartSlider();
     this.restartReviews();
+  }
+
+  checkCompletedBooking(): void {
+    this.bookingsService.getMyBookings().subscribe({
+      next: (res) => {
+        const list = res.data || [];
+        const completed = list.find(b => {
+          const s = String(b.statusName || b.status || '').toLowerCase();
+          return s === 'completed' || s === 'confirmed' || s === 'accepted' || s === '4' || s === '2';
+        });
+        if (completed) {
+          this.completedBooking.set(completed);
+        }
+      }
+    });
+  }
+
+  rateCompletedBooking(): void {
+    const b = this.completedBooking();
+    if (!b) return;
+    this.publicService.getBookingInvitation(b.id).subscribe({
+      next: (res) => {
+        if (res.data?.token) {
+          this.router.navigate(['/', this.langService.currentLang(), 'review'], {
+            queryParams: { token: res.data.token }
+          });
+        }
+      }
+    });
   }
 
   loadPublicData(): void {

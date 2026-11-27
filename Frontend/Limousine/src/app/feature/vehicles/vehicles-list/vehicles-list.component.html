@@ -116,7 +116,7 @@
         class="search-input"
         [ngModel]="searchQuery()"
         (ngModelChange)="searchQuery.set($event)"
-        [placeholder]="'Search limousines by model, make, plate, or color...'"
+        [placeholder]="'Search fleet by model, make, plate, or color...'"
       />
       @if (searchQuery()) {
         <button type="button" class="search-clear-btn" (click)="searchQuery.set('')">
@@ -177,7 +177,7 @@
           </svg>
         </div>
         <h3 class="empty-title">{{ 'vehiclesPage.noVehicles' | transloco }}</h3>
-        <p class="empty-desc">No executive limousines found matching your current filter.</p>
+        <p class="empty-desc">No executive vehicles found matching your current filter.</p>
       </div>
     } @else {
       <div class="table-responsive">

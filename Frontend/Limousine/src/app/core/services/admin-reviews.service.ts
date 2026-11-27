@@ -2,7 +2,21 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_URL } from '../tokens/api-url.token';
-import { ApiResponse, Review } from '../interfaces/api.models';
+import { ApiResponse, Review, ReviewInvitation } from '../interfaces/api.models';
+
+export interface ReviewFilters {
+  isApproved?: boolean;
+  rating?: number | null;
+  fromDate?: string | null;
+  toDate?: string | null;
+}
+
+export interface GenerateInvitationRequest {
+  bookingRequestId?: number | null;
+  customerName?: string;
+  customerEmail?: string;
+  customerPhone?: string;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -14,14 +28,30 @@ export class AdminReviewsService {
   private readonly endpoint = `${this.apiUrl}/admin/reviews`;
 
   /**
-   * Retrieves all reviews for moderation (optional filter by isApproved).
+   * Retrieves all reviews for moderation with star, date range, and status filters.
    */
-  getAllReviews(isApproved?: boolean): Observable<ApiResponse<Review[]>> {
+  getAllReviews(filters?: ReviewFilters): Observable<ApiResponse<Review[]>> {
     let params = new HttpParams();
-    if (isApproved !== undefined) {
-      params = params.set('isApproved', isApproved.toString());
+    if (filters?.isApproved !== undefined) {
+      params = params.set('isApproved', filters.isApproved.toString());
+    }
+    if (filters?.rating !== undefined && filters.rating !== null) {
+      params = params.set('rating', filters.rating.toString());
+    }
+    if (filters?.fromDate) {
+      params = params.set('fromDate', filters.fromDate);
+    }
+    if (filters?.toDate) {
+      params = params.set('toDate', filters.toDate);
     }
     return this.http.get<ApiResponse<Review[]>>(this.endpoint, { params });
+  }
+
+  /**
+   * Generates a single-use direct review link.
+   */
+  generateInvitation(payload: GenerateInvitationRequest): Observable<ApiResponse<ReviewInvitation>> {
+    return this.http.post<ApiResponse<ReviewInvitation>>(`${this.endpoint}/invitations`, payload);
   }
 
   /**

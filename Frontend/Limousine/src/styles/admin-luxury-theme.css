@@ -49,6 +49,7 @@
   box-shadow: var(--adm-shadow) !important;
   color: var(--adm-text) !important;
   backdrop-filter: none !important;
+  padding: 28px 32px;
 }
 
 .header-crest {
@@ -484,8 +485,14 @@
   color: var(--adm-navy) !important;
 }
 
-.form-label,
-label {
+.admin-layout .form-label,
+.admin-layout label,
+.admin-page .form-label,
+.admin-page label,
+.modal-content .form-label,
+.modal-content label,
+.modal-body .form-label,
+.modal-body label {
   color: var(--adm-navy) !important;
   font-weight: 600 !important;
 }

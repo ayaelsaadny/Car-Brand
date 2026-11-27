@@ -9,9 +9,11 @@
   transition: transform .3s var(--ease);
 }
 .brand { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; padding: 0 var(--sp-5); border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.brand-link { display: flex; align-items: center; gap: 10px; text-decoration: none; transition: opacity 0.2s ease, transform 0.2s ease; }
+.brand-link:hover { opacity: 0.92; transform: translateY(-1px); }
 .brand-crest { display: flex; align-items: center; gap: 10px; color: #b3122a; }
 .logo { font-family: var(--font-display, 'Orbitron'); font-size: 1.5rem; font-weight: 800; letter-spacing: .02em; color: #fff; }
-.logo-img { max-height: 36px; max-width: 160px; object-fit: contain; }
+.logo-img { max-height: 42px; max-width: 165px; object-fit: contain; }
 .close-btn { display: none; background: none; border: 0; color: #fff; font-size: 1.25rem; cursor: pointer; }
 
 .nav { flex: 1; padding: var(--sp-4) var(--sp-3); display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BookingsService } from '../../../core/services/bookings.service';
+import { PublicService } from '../../../core/services/public.service';
 import { AdminBadgeService } from '../../../core/services/admin-badge.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
@@ -29,6 +30,7 @@ import { BookingCreateModalComponent } from '../booking-create-modal/booking-cre
 })
 export class BookingsListComponent implements OnInit {
   private readonly bookingsService = inject(BookingsService);
+  private readonly publicService = inject(PublicService);
   private readonly adminBadgeService = inject(AdminBadgeService);
   readonly authService = inject(AuthService);
   private readonly langService = inject(LanguageService);
@@ -40,6 +42,7 @@ export class BookingsListComponent implements OnInit {
   readonly actionLoading = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
+  readonly copiedReviewBookingId = signal<number | null>(null);
 
   // Selected Booking & Action Modal State
   readonly isDetailsModalOpen = signal<boolean>(false);
@@ -208,6 +211,29 @@ export class BookingsListComponent implements OnInit {
     this.actionLoading.set(false);
     const msg = err?.error?.message || this.transloco.translate('bookingsPage.errorAction');
     this.errorMessage.set(msg);
+  }
+
+  copyReviewLink(booking: BookingRequestItem): void {
+    this.publicService.getBookingInvitation(booking.id).subscribe({
+      next: (res) => {
+        if (res.data?.token) {
+          const origin = typeof window !== 'undefined' ? window.location.origin : '';
+          const reviewUrl = origin ? `${origin}/${this.currentLang}/review?token=${res.data.token}` : res.data.reviewUrl;
+          navigator.clipboard.writeText(reviewUrl).then(() => {
+            this.copiedReviewBookingId.set(booking.id);
+            this.successMessage.set(this.transloco.translate('reviews.admin.copied') || 'Review link copied!');
+            setTimeout(() => {
+              this.copiedReviewBookingId.set(null);
+              this.successMessage.set(null);
+            }, 3000);
+          });
+        }
+      },
+      error: (err: any) => {
+        const msg = err?.error?.message || 'Failed to retrieve review link';
+        this.errorMessage.set(msg);
+      }
+    });
   }
 
   getStatusClass(status: number | string | undefined): string {

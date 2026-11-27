@@ -95,40 +95,6 @@ namespace Limousine.Infrastracture.Data.Seed
                     }
                 }
 
-                // 1b. Seed Employee / Dispatcher Account (employee@limousine.com / employee123)
-                var employeeEmail = "employee@limousine.com";
-                var employeeUser = await context.ApplicationUsers.FirstOrDefaultAsync(u => u.Email == employeeEmail);
-                if (employeeUser == null)
-                {
-                    logger.LogInformation("Seeding default Employee account (employee@limousine.com)...");
-                    employeeUser = new ApplicationUser
-                    {
-                        FullName = "Operations Dispatcher",
-                        Email = employeeEmail,
-                        PasswordHash = HashPassword("employee123"),
-                        PhoneNumber = "+1987654321",
-                        Role = UserRole.Employee,
-                        IsActive = true,
-                        CreatedAt = DateTime.UtcNow
-                    };
-
-                    await context.ApplicationUsers.AddAsync(employeeUser);
-                    await context.SaveChangesAsync();
-
-                    var empCustomer = new Customer
-                    {
-                        UserId = employeeUser.Id,
-                        FirstName = "Operations",
-                        LastName = "Dispatcher",
-                        Email = employeeUser.Email,
-                        PhoneNumber = employeeUser.PhoneNumber ?? "+1987654321",
-                        Address = "Fleet Dispatch Desk",
-                        CreatedAt = DateTime.UtcNow
-                    };
-                    await context.Customers.AddAsync(empCustomer);
-                    await context.SaveChangesAsync();
-                }
-
                 // 2. Seed One or More Active Categories
                 if (!await context.Categories.AnyAsync())
                 {

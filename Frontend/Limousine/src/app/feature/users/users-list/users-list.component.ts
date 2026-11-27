@@ -55,7 +55,6 @@ export class UsersListComponent implements OnInit {
     if (u.roleName) return u.roleName;
     const r = (u as any).role;
     if (r === 1 || r === '1' || r === 'Admin') return 'Admin';
-    if (r === 3 || r === '3' || r === 'Employee') return 'Employee';
     if (r === 2 || r === '2' || r === 'Customer') return 'Customer';
     return String(r || 'Customer');
   }
@@ -82,7 +81,6 @@ export class UsersListComponent implements OnInit {
     return {
       total: all.length,
       admins: all.filter(u => this.getRoleName(u).toLowerCase() === 'admin').length,
-      employees: all.filter(u => this.getRoleName(u).toLowerCase() === 'employee').length,
       customers: all.filter(u => this.getRoleName(u).toLowerCase() === 'customer').length,
       active: all.filter(u => u.isActive).length
     };

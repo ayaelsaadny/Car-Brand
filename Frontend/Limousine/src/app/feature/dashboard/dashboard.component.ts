@@ -182,26 +182,38 @@ import { BookingRequestItem, Vehicle } from '../../core/interfaces/api.models';
     .page-container {
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 28px;
     }
     .page-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 20px;
+      padding: 32px 36px !important;
+      background: #ffffff;
+      border: 1px solid #dfe6f1;
+      border-radius: 18px;
+      box-shadow: 0 4px 20px rgba(10, 31, 68, 0.06);
     }
     .page-title {
       font-family: var(--font-display, 'Orbitron', sans-serif);
-      font-size: 1.75rem;
+      font-size: 1.85rem;
       font-weight: 700;
       color: #0a1f44;
-      margin: 0 0 4px;
+      margin: 0 0 8px;
+      line-height: 1.25;
     }
     .page-subtitle {
       color: #5b6679;
       margin: 0;
-      font-size: 0.95rem;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    @media (max-width: 768px) {
+      .page-header {
+        padding: 22px 20px !important;
+      }
     }
     .btn {
       display: inline-flex;

@@ -24,10 +24,7 @@ export class AuthService {
     const role = this.userRole().toLowerCase();
     return role === 'admin' || role === '1';
   });
-  readonly isEmployee = computed(() => {
-    const role = this.userRole().toLowerCase();
-    return role === 'employee' || role === '2';
-  });
+  readonly isEmployee = computed(() => false);
   readonly isCustomer = computed(() => {
     const role = this.userRole().toLowerCase();
     return role === 'customer' || role === '3';

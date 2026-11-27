@@ -1,10 +1,11 @@
-import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../../core/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { PublicService } from '../../../core/services/public.service';
 import { northAmericanPhoneValidator, formatNorthAmericanPhone } from '../../../core/utils/phone.utils';
 
 @Component({
@@ -20,15 +21,28 @@ import { northAmericanPhoneValidator, formatNorthAmericanPhone } from '../../../
   templateUrl: './register.component.html',
   styleUrls: ['./register.component.css']
 })
-export class RegisterComponent {
+export class RegisterComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly langService = inject(LanguageService);
+  private readonly publicService = inject(PublicService);
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
 
+  readonly siteName = signal<string>('LIMOUSINE');
+  readonly logoUrl = signal<string>('assets/logo/logo-white.png');
   readonly loading = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly showPassword = signal<boolean>(false);
+  readonly showConfirmPassword = signal<boolean>(false);
+
+  togglePassword(): void {
+    this.showPassword.update(v => !v);
+  }
+
+  toggleConfirmPassword(): void {
+    this.showConfirmPassword.update(v => !v);
+  }
 
   readonly registerForm: FormGroup = this.fb.group({
     fullName: ['', [Validators.required, Validators.minLength(3)]],
@@ -46,6 +60,18 @@ export class RegisterComponent {
 
   get currentLang(): string {
     return this.langService.currentLang();
+  }
+
+  ngOnInit(): void {
+    this.publicService.getSettings().subscribe({
+      next: (settings) => {
+        const company = settings?.find(s => s.key === 'CompanyName')?.value;
+        if (company) {
+          this.siteName.set(company);
+        }
+      },
+      error: () => {}
+    });
   }
 
   onSubmit(): void {
@@ -70,7 +96,7 @@ export class RegisterComponent {
       next: () => {
         this.loading.set(false);
         const lang = this.currentLang;
-        this.router.navigateByUrl(`/${lang}/account/profile`);
+        this.router.navigateByUrl(`/${lang}/auth/login`);
       },
       error: (err) => {
         this.loading.set(false);

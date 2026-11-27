@@ -38,6 +38,12 @@ export const routes: Routes = [
         runGuardsAndResolvers: 'always'
       },
 
+      // Single-use Review Submission Route
+      {
+        path: 'review',
+        loadComponent: () => import('./feature/review-submit/review-submit.component').then(m => m.ReviewSubmitComponent)
+      },
+
       // Auth routes (Dedicated public auth pages)
       {
         path: 'auth',

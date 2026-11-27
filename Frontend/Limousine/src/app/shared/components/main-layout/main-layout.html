@@ -1,16 +1,18 @@
 <div class="layout" [attr.dir]="dir()">
   <aside class="sidebar" [class.open]="sidebarOpen()">
     <div class="brand">
-      @if (logoUrl()) {
-        <img class="logo-img" [src]="logoUrl()" [alt]="appName()" />
-      } @else {
-        <div class="brand-crest">
-          <svg class="icon-outline icon-outline-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M4 18h16M5 15l2-8 5 4 5-4 2 8H5z"/>
-          </svg>
-          <span class="logo">{{ appName() }}</span>
-        </div>
-      }
+      <a [routerLink]="['/' + currentLang()]" class="brand-link" [title]="computedAppName()">
+        @if (computedLogoUrl()) {
+          <img class="logo-img" [src]="computedLogoUrl()" [alt]="computedAppName()" onerror="this.style.display='none'" />
+        } @else {
+          <div class="brand-crest">
+            <svg class="icon-outline icon-outline-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M4 18h16M5 15l2-8 5 4 5-4 2 8H5z"/>
+            </svg>
+            <span class="logo">{{ computedAppName() }}</span>
+          </div>
+        }
+      </a>
       <button class="close-btn" (click)="close()" aria-label="Close menu">
         <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M18 6L6 18M6 6l12 12"/>
