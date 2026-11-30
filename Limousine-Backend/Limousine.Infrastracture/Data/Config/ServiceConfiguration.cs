@@ -42,6 +42,9 @@ namespace Limousine.Infrastracture.Data.Config
             builder.Property(s => s.UpdatedAt)
                 .IsRequired(false);
 
+            builder.Property(s => s.Slug).HasMaxLength(150);
+            builder.HasIndex(s => s.Slug).IsUnique().HasFilter("[Slug] IS NOT NULL");
+
             builder.HasOne(s => s.Category)
                 .WithMany(c => c.Services)
                 .HasForeignKey(s => s.CategoryId)

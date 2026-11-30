@@ -11,6 +11,8 @@ namespace Limousine.Core.Entities
         public decimal? Price { get; set; }
         public string? FromLocation { get; set; }
         public string? ToLocation { get; set; }
+        public string? Slug { get; set; }
+        public string? GalleryJson { get; set; }
         public bool IsActive { get; set; } = true;
         public bool AllowVehicleSelection { get; set; } = true;
         public int DisplayOrder { get; set; } = 0;
