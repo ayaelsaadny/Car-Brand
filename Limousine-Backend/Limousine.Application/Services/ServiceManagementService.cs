@@ -283,7 +283,19 @@ namespace Limousine.Application.Services
                 UpdatedAt = service.UpdatedAt,
         Slug = service.Slug,
         GalleryJson = service.GalleryJson,
-                TotalBookings = bookingCount
+                AllowVehicleSelection = service.AllowVehicleSelection,
+                TotalBookings = bookingCount,
+                Translations = activeOnly == false
+                    ? serviceTranslations
+                        .GroupBy(x => x.LanguageCode.ToLowerInvariant())
+                        .ToDictionary(g => g.Key, g => new EntityTranslationDto
+                        {
+                            Name = g.First().Name,
+                            Description = g.First().Description,
+                            PageContent = g.First().PageContent,
+                            ButtonText = g.First().ButtonText
+                        })
+                    : null
             };
         }
 

@@ -21,6 +21,7 @@ namespace Limousine.Application.DTOs
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
         public int TotalBookings { get; set; }
+        public Dictionary<string, EntityTranslationDto>? Translations { get; set; }
         public string? Slug { get; set; }
         public string? GalleryJson { get; set; }
         public string? PageContent { get; set; }
