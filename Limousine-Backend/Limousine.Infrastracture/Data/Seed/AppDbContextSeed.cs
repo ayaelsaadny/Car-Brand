@@ -1,4 +1,4 @@
-﻿using Limousine.Core.Entities;
+using Limousine.Core.Entities;
 using Limousine.Core.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -216,7 +216,10 @@ namespace Limousine.Infrastracture.Data.Seed
                     await context.SaveChangesAsync();
                 }
 
-                // 5. Seed Category & Service Translations (en & fr)
+                // 4b. Add-only seed for the public website sections and services
+            await ServiceContentSeed.SeedAsync(context, logger);
+
+            // 5. Seed Category & Service Translations (en & fr)
                 var allCategories = await context.Categories.ToListAsync();
                 foreach (var cat in allCategories)
                 {
