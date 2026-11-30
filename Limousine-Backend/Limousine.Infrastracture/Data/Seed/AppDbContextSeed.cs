@@ -1,4 +1,4 @@
-using Limousine.Core.Entities;
+﻿using Limousine.Core.Entities;
 using Limousine.Core.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -16,29 +16,8 @@ namespace Limousine.Infrastracture.Data.Seed
         {
             try
             {
-                // Ensure database is created
-                await context.Database.EnsureCreatedAsync();
-
-                // Ensure Reviews table exists in case DB was created previously
-                await context.Database.ExecuteSqlRawAsync(@"
-                    IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Reviews')
-                    BEGIN
-                        CREATE TABLE [Reviews] (
-                            [Id] int NOT NULL IDENTITY(1,1),
-                            [UserId] int NULL,
-                            [AuthorName] nvarchar(max) NOT NULL,
-                            [AuthorEmail] nvarchar(max) NULL,
-                            [City] nvarchar(max) NULL,
-                            [Rating] int NOT NULL,
-                            [Comment] nvarchar(max) NULL,
-                            [IsApproved] bit NOT NULL,
-                            [CreatedAt] datetime2 NOT NULL,
-                            [ReviewedAt] datetime2 NULL,
-                            CONSTRAINT [PK_Reviews] PRIMARY KEY ([Id]),
-                            CONSTRAINT [FK_Reviews_ApplicationUsers_UserId] FOREIGN KEY ([UserId]) REFERENCES [ApplicationUsers] ([Id]) ON DELETE SET NULL
-                        );
-                    END
-                ");
+                // Apply pending EF migrations (replaces EnsureCreated)
+                await context.Database.MigrateAsync();
 
                 // Seed initial approved reviews if empty
                 if (!await context.Reviews.AnyAsync())
