@@ -115,6 +115,35 @@
             </div>
           }
 
+          <div class="form-group">
+            <label class="form-label" for="srvSlug"><span>Slug (URL)</span></label>
+            <input id="srvSlug" type="text" dir="ltr" class="form-control" formControlName="slug" placeholder="montreal-to-ottawa" />
+            <span class="upload-txt">Lowercase letters, numbers and dashes only. The page link will be /services/your-slug</span>
+            @if (form.get('slug')?.touched && form.get('slug')?.invalid) {
+              <span class="form-error">Use lowercase letters, numbers and single dashes only (max 150).</span>
+            }
+          </div>
+
+          @if (activeTab() === 'en') {
+            <div class="form-group">
+              <label class="form-label" for="srvPage"><span>Page Content (EN)</span></label>
+              <textarea id="srvPage" rows="6" class="form-control" formControlName="pageContent"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="srvBtn"><span>Button Text (EN)</span></label>
+              <input id="srvBtn" type="text" class="form-control" formControlName="buttonText" />
+            </div>
+          } @else {
+            <div class="form-group">
+              <label class="form-label" for="srvPageFr"><span>Contenu de la page (FR)</span></label>
+              <textarea id="srvPageFr" rows="6" class="form-control" formControlName="pageContentFr"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="srvBtnFr"><span>Texte du bouton (FR)</span></label>
+              <input id="srvBtnFr" type="text" class="form-control" formControlName="buttonTextFr" />
+            </div>
+          }
+
           <!-- Category & Price -->
           <div class="form-row">
             <div class="form-group flex-1">
@@ -202,6 +231,11 @@
             </div>
           </div>
 
+          <div class="form-group">
+            <label class="form-label" for="srvGallery"><span>Gallery images (one path per line)</span></label>
+            <textarea id="srvGallery" rows="4" dir="ltr" class="form-control" formControlName="gallery" placeholder="assets/menu/Ottawa-1.jpg"></textarea>
+          </div>
+
           <!-- Image Upload / Preview -->
           <div class="form-group">
             <label class="form-label">
@@ -238,7 +272,7 @@
           <button type="button" class="btn-cancel" (click)="onClose()" [disabled]="saving()">
             {{ 'common.cancel' | transloco }}
           </button>
-          <button type="submit" class="btn-submit" [disabled]="saving() || form.invalid">
+          <button type="submit" class="btn-submit" [disabled]="saving() || form.invalid || !detailsReady()">
             @if (saving()) {
               <svg class="icon-sm spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="10" stroke-opacity="0.2"/>
