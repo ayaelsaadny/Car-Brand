@@ -11,6 +11,7 @@ namespace Limousine.Application.Interfaces
         Task<IReadOnlyList<ServiceDto>> GetAllAsync(int? categoryId = null, string? searchTerm = null, bool? activeOnly = null, CancellationToken cancellationToken = default);
         Task<IReadOnlyList<ServiceDto>> GetAllAsync(ServiceFilterQueryDto filter, CancellationToken cancellationToken = default);
         Task<ServiceDto?> GetByIdAsync(int id, bool? activeOnly = null, CancellationToken cancellationToken = default);
+        Task<ServiceDto?> GetBySlugAsync(string slug, CancellationToken cancellationToken = default);
         Task<ServiceDto> CreateAsync(CreateServiceDto dto, CancellationToken cancellationToken = default);
         Task<ServiceDto?> UpdateAsync(int id, UpdateServiceDto dto, CancellationToken cancellationToken = default);
         Task<ServiceDto?> SetStatusAsync(int id, bool isActive, CancellationToken cancellationToken = default);

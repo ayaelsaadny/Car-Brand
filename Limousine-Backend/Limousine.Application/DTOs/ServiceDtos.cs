@@ -21,12 +21,18 @@ namespace Limousine.Application.DTOs
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
         public int TotalBookings { get; set; }
+        public string? Slug { get; set; }
+        public string? GalleryJson { get; set; }
+        public string? PageContent { get; set; }
+        public string? ButtonText { get; set; }
     }
 
     public class EntityTranslationDto
     {
         public string Name { get; set; } = string.Empty;
         public string? Description { get; set; }
+        public string? PageContent { get; set; }
+        public string? ButtonText { get; set; }
     }
 
     public class CreateServiceDto
@@ -60,6 +66,10 @@ namespace Limousine.Application.DTOs
 
         [Range(0, 100000, ErrorMessage = "Display order must be a non-negative number")]
         public int DisplayOrder { get; set; } = 0;
+        
+        [StringLength(150)]
+        public string? Slug { get; set; }
+        public string? GalleryJson { get; set; }
     }
 
     public class UpdateServiceDto
@@ -93,6 +103,10 @@ namespace Limousine.Application.DTOs
 
         [Range(0, 100000, ErrorMessage = "Display order must be a non-negative number")]
         public int DisplayOrder { get; set; } = 0;
+        
+        [StringLength(150)]
+        public string? Slug { get; set; }
+        public string? GalleryJson { get; set; }
     }
 
     public class UpdateServiceStatusDto

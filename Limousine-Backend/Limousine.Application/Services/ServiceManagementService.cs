@@ -196,6 +196,8 @@ namespace Limousine.Application.Services
                     DisplayOrder = s.DisplayOrder,
                     CreatedAt = s.CreatedAt,
                     UpdatedAt = s.UpdatedAt,
+        Slug = s.Slug,
+        GalleryJson = s.GalleryJson,
                     TotalBookings = bookingCounts.TryGetValue(s.Id, out var count) ? count : 0
                 };
             }).ToList();
@@ -244,7 +246,8 @@ namespace Limousine.Application.Services
                 }
             }
 
-            string catName = category?.Name ?? string.Empty;
+            var tr = serviceTranslations.FirstOrDefault(t => t.LanguageCode == currentLang) ?? serviceTranslations.FirstOrDefault(t => t.LanguageCode == "en");
+        string catName = category?.Name ?? string.Empty;
             if (category != null)
             {
                 if (currentLang == "fr")
@@ -266,6 +269,8 @@ namespace Limousine.Application.Services
                 Id = service.Id,
                 CategoryId = service.CategoryId,
                 CategoryName = catName,
+        PageContent = tr?.PageContent,
+        ButtonText = tr?.ButtonText,
                 Name = svcName,
                 Description = svcDesc,
                 ImageUrl = service.ImageUrl,
@@ -276,10 +281,20 @@ namespace Limousine.Application.Services
                 DisplayOrder = service.DisplayOrder,
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
+        Slug = service.Slug,
+        GalleryJson = service.GalleryJson,
                 TotalBookings = bookingCount
             };
         }
 
+        public async Task<ServiceDto?> GetBySlugAsync(string slug, CancellationToken cancellationToken = default)
+        {
+            var key = slug.Trim().ToLowerInvariant();
+            var svc = await _unitOfWork.Repository<Service>().FirstOrDefaultAsync(x => x.Slug == key, cancellationToken);
+            if (svc == null) return null;
+            return await GetByIdAsync(svc.Id, true, cancellationToken);
+        }
+        
         public async Task<ServiceDto> CreateAsync(CreateServiceDto dto, CancellationToken cancellationToken = default)
         {
             var category = await _unitOfWork.Repository<Category>().GetByIdAsync(dto.CategoryId, cancellationToken);
@@ -326,7 +341,9 @@ namespace Limousine.Application.Services
                 AllowVehicleSelection = dto.AllowVehicleSelection,
                 DisplayOrder = dto.DisplayOrder,
                 CreatedAt = DateTime.UtcNow,
-                UpdatedAt = null
+                UpdatedAt = null,
+        Slug = string.IsNullOrWhiteSpace(dto.Slug) ? null : dto.Slug.Trim().ToLowerInvariant(),
+        GalleryJson = dto.GalleryJson
             };
 
             await _unitOfWork.Repository<Service>().AddAsync(service, cancellationToken);
@@ -344,7 +361,9 @@ namespace Limousine.Application.Services
                             ServiceId = service.Id,
                             LanguageCode = langCode.ToLowerInvariant(),
                             Name = trans.Name.Trim(),
-                            Description = trans.Description?.Trim()
+                            Description = trans.Description?.Trim(),
+        PageContent = trans.PageContent?.Trim(),
+        ButtonText = trans.ButtonText?.Trim()
                         }, cancellationToken);
                     }
                 }
@@ -377,6 +396,8 @@ namespace Limousine.Application.Services
                 DisplayOrder = service.DisplayOrder,
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
+        Slug = service.Slug,
+        GalleryJson = service.GalleryJson,
                 TotalBookings = 0
             };
         }
@@ -430,6 +451,8 @@ namespace Limousine.Application.Services
             service.IsActive = dto.IsActive;
             service.AllowVehicleSelection = dto.AllowVehicleSelection;
             service.DisplayOrder = dto.DisplayOrder;
+        service.Slug = string.IsNullOrWhiteSpace(dto.Slug) ? null : dto.Slug.Trim().ToLowerInvariant();
+        service.GalleryJson = dto.GalleryJson;
             service.UpdatedAt = DateTime.UtcNow;
 
             _unitOfWork.Repository<Service>().Update(service);
@@ -447,6 +470,8 @@ namespace Limousine.Application.Services
                     {
                         existing.Name = trans.Name.Trim();
                         existing.Description = trans.Description?.Trim();
+        existing.PageContent = trans.PageContent?.Trim();
+        existing.ButtonText = trans.ButtonText?.Trim();
                         _unitOfWork.Repository<ServiceTranslation>().Update(existing);
                     }
                     else if (!string.IsNullOrWhiteSpace(trans.Name))
@@ -456,7 +481,9 @@ namespace Limousine.Application.Services
                             ServiceId = service.Id,
                             LanguageCode = code.ToLowerInvariant(),
                             Name = trans.Name.Trim(),
-                            Description = trans.Description?.Trim()
+                            Description = trans.Description?.Trim(),
+        PageContent = trans.PageContent?.Trim(),
+        ButtonText = trans.ButtonText?.Trim()
                         }, cancellationToken);
                     }
                 }
@@ -482,6 +509,8 @@ namespace Limousine.Application.Services
                 DisplayOrder = service.DisplayOrder,
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
+        Slug = service.Slug,
+        GalleryJson = service.GalleryJson,
                 TotalBookings = bookingCount
             };
         }
@@ -515,6 +544,8 @@ namespace Limousine.Application.Services
                 DisplayOrder = service.DisplayOrder,
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
+        Slug = service.Slug,
+        GalleryJson = service.GalleryJson,
                 TotalBookings = bookingCount
             };
         }
@@ -548,6 +579,8 @@ namespace Limousine.Application.Services
                 DisplayOrder = service.DisplayOrder,
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
+        Slug = service.Slug,
+        GalleryJson = service.GalleryJson,
                 TotalBookings = bookingCount
             };
         }
@@ -591,6 +624,8 @@ namespace Limousine.Application.Services
                 DisplayOrder = service.DisplayOrder,
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
+        Slug = service.Slug,
+        GalleryJson = service.GalleryJson,
                 TotalBookings = bookingCount
             };
         }
