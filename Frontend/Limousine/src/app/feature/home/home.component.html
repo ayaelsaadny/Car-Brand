@@ -32,15 +32,15 @@
           </button>
 
           <div class="dd-panel" [class.open]="megaOpen()">
-            <div class="dd-row" *ngFor="let g of groups">
+            <div class="dd-row" *ngFor="let g of groups()">
               <div class="dd-item" role="button" tabindex="0"
                    [class.active]="activeGroup() === g.key"
                    (click)="onGroupClick(g.key, $event)" (keydown.enter)="onGroupClick(g.key, $event)">
-                <span style="flex:1">{{ g.titleKey | transloco }}</span>
+                <span style="flex:1">{{ g.title || (g.titleKey | transloco) }}</span>
                 <span class="dd-chev" aria-hidden="true">›</span>
               </div>
               <div class="dd-sub" [class.open]="activeGroup() === g.key">
-                <a *ngFor="let it of g.items" [routerLink]="link(it.view)" class="dd-sub-link" (click)="closeNav()">{{ it.titleKey | transloco }}</a>
+                <a *ngFor="let it of g.items" [routerLink]="link(it.view)" class="dd-sub-link" (click)="closeNav()">{{ it.title || (it.titleKey | transloco) }}</a>
               </div>
             </div>
           </div>
@@ -54,7 +54,7 @@
             <svg class="dd-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
           </button>
           <div class="dd-panel" [class.open]="bizOpen()">
-            <a *ngFor="let it of businessItems" [routerLink]="link(it.view)" class="dd-link" (click)="closeNav()">{{ it.titleKey | transloco }}</a>
+            <a *ngFor="let it of businessItems" [routerLink]="link(it.view)" class="dd-link" (click)="closeNav()">{{ it.title || (it.titleKey | transloco) }}</a>
           </div>
         </div>
 
@@ -144,9 +144,9 @@
               <span>{{ 'nav.ourServices' | transloco }}</span><svg class="dd-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
             </button>
             <div class="m-sub" [class.open]="mobileSection() === 'services'">
-              <ng-container *ngFor="let g of groups">
-                <a [routerLink]="link(g.key)" class="m-sublink" style="font-weight:700" (click)="closeNav()">{{ g.titleKey | transloco }}</a>
-                <a *ngFor="let it of g.items" [routerLink]="link(it.view)" class="m-sublink" style="padding-left:56px" (click)="closeNav()">{{ it.titleKey | transloco }}</a>
+              <ng-container *ngFor="let g of groups()">
+                <a [routerLink]="link(g.key)" class="m-sublink" style="font-weight:700" (click)="closeNav()">{{ g.title || (g.titleKey | transloco) }}</a>
+                <a *ngFor="let it of g.items" [routerLink]="link(it.view)" class="m-sublink" style="padding-left:56px" (click)="closeNav()">{{ it.title || (it.titleKey | transloco) }}</a>
               </ng-container>
             </div>
           </div>
@@ -156,7 +156,7 @@
               <span>{{ 'nav.forBusiness' | transloco }}</span><svg class="dd-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
             </button>
             <div class="m-sub" [class.open]="mobileSection() === 'business'">
-              <a *ngFor="let it of businessItems" [routerLink]="link(it.view)" class="m-sublink" (click)="closeNav()">{{ it.titleKey | transloco }}</a>
+              <a *ngFor="let it of businessItems" [routerLink]="link(it.view)" class="m-sublink" (click)="closeNav()">{{ it.title || (it.titleKey | transloco) }}</a>
             </div>
           </div>
 
@@ -196,7 +196,7 @@
         <p class="sec-desc">{{ 'choose.desc' | transloco }}</p>
       </div>
       <div class="dest-grid">
-        <a class="dest-card" *ngFor="let c of chooseCards; let i = index"
+        <a class="dest-card" *ngFor="let c of chooseCards(); let i = index"
            [routerLink]="link(c.view)" reveal="zoom" [revealDelay]="i * 120">
           <span class="dest-media">
             <span class="dest-photo">
@@ -205,8 +205,8 @@
                 <app-image-slider [image]="c.image" [images]="c.images"></app-image-slider>
               </span>
               <span class="dest-body">
-                <h3 class="dest-title">{{ c.titleKey | transloco }}</h3>
-                <p class="dest-desc">{{ c.descKey | transloco }}</p>
+                <h3 class="dest-title">{{ c.title || (c.titleKey | transloco) }}</h3>
+                <p class="dest-desc">{{ c.desc || (c.descKey | transloco) }}</p>
                 <span class="dest-more">
                   {{ c.btnKey | transloco }}
                   <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -426,7 +426,7 @@
   <!-- Sub pages : dark title band + photo cards (not used by the Help page) -->
   <ng-container *ngIf="view() !== 'home' && view() !== 'help' && view() !== 'billing'">
     <section class="page-hero" reveal="fade">
-      <h1>{{ pageTitleKey() | transloco }}</h1>
+      <h1>{{ pageTitle() || (pageTitleKey() | transloco) }}</h1>
     </section>
 
     <section class="section page-section">
@@ -435,11 +435,11 @@
         <ng-container *ngIf="isBookable() && currentItem() as it">
           <section class="svc-intro" reveal>
             <div class="svc-intro-text">
-              <h2>{{ it.titleKey | transloco }}</h2>
+              <h2>{{ it.title || (it.titleKey | transloco) }}</h2>
               <p>{{ pageText(it) }}</p>
               <div class="detail-actions">
-                <a href="#booking" class="svc-btn detail-btn" (click)="scrollToBooking($event)">{{ 'common.bookNow' | transloco }}</a>
-                <a *ngIf="parentGroup() as pg" [routerLink]="link(pg.key)" class="detail-back">← {{ pg.titleKey | transloco }}</a>
+                <a href="#booking" class="svc-btn detail-btn" (click)="scrollToBooking($event)">{{ it.buttonText || ('common.bookNow' | transloco) }}</a>
+                <a *ngIf="parentGroup() as pg" [routerLink]="link(pg.key)" class="detail-back">← {{ pg.title || (pg.titleKey | transloco) }}</a>
               </div>
             </div>
             <div class="svc-intro-img">
@@ -501,7 +501,7 @@
                 </label>
                 <label class="bk-field span3">
                   <span>{{ 'bookingForm.service' | transloco }}</span>
-                  <input type="text" class="bk-readonly" name="service" [value]="it.titleKey | transloco" readonly>
+                  <input type="text" class="bk-readonly" name="service" [value]="it.title || (it.titleKey | transloco)" readonly>
                 </label>
 
                 <!-- Pickup + Drop-off -->
@@ -605,11 +605,11 @@
               <app-image-slider [image]="it.image" [images]="it.images"></app-image-slider>
             </div>
             <div class="detail-text">
-              <h2>{{ it.titleKey | transloco }}</h2>
-              <p>{{ it.descKey | transloco }}</p>
+              <h2>{{ it.title || (it.titleKey | transloco) }}</h2>
+              <p>{{ it.desc || (it.descKey | transloco) }}</p>
               <div class="detail-actions">
                 <button type="button" class="svc-btn detail-btn" (click)="openAuthModal('login')">{{ 'common.bookNow' | transloco }}</button>
-                <a *ngIf="!isBizView() && parentGroup() as pg" [routerLink]="link(pg.key)" class="detail-back">← {{ pg.titleKey | transloco }}</a>
+                <a *ngIf="!isBizView() && parentGroup() as pg" [routerLink]="link(pg.key)" class="detail-back">← {{ pg.title || (pg.titleKey | transloco) }}</a>
                 <a href="#top" class="detail-back" *ngIf="isBizView()" (click)="goTo('top', $event)">← {{ 'nav.home' | transloco }}</a>
               </div>
             </div>
@@ -659,10 +659,10 @@
 </span>
               </span>
               <span class="j-glass">
-                <h3 class="j-title">{{ it.titleKey | transloco }}</h3>
-                <p class="j-desc">{{ it.descKey | transloco }}</p>
+                <h3 class="j-title">{{ it.title || (it.titleKey | transloco) }}</h3>
+                <p class="j-desc">{{ it.desc || (it.descKey | transloco) }}</p>
                 <span class="j-more">
-                  {{ (it.btnKey || 'megaMenu.readMore') | transloco }}
+                  {{ it.buttonText || ((it.btnKey || 'megaMenu.readMore') | transloco) }}
                   <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </span>
               </span>
@@ -672,7 +672,7 @@
 
         <!-- Montréal: real services from your API -->
         <div class="svc-grid two" *ngIf="view() === 'montreal'">
-          <article *ngFor="let s of services(); let i = index" class="svc-card" reveal="zoom" revealTilt [revealDelay]="i * 120">
+          <article *ngFor="let s of montrealServices(); let i = index" class="svc-card" reveal="zoom" revealTilt [revealDelay]="i * 120">
             <div class="svc-media" [style.background-image]="(s.imageUrl || s.image) ? 'url(' + (s.imageUrl || s.image) + ')' : null"></div>
             <div class="svc-shade"></div>
             <span class="svc-badge" *ngIf="s.categoryName">{{ s.categoryName }}</span>
@@ -686,7 +686,7 @@
             </div>
           </article>
         </div>
-        <div *ngIf="view() === 'montreal' && services().length === 0" class="loading-state"><p>{{ 'servicesSection.noServices' | transloco }}</p></div>
+        <div *ngIf="view() === 'montreal' && montrealServices().length === 0" class="loading-state"><p>{{ 'servicesSection.noServices' | transloco }}</p></div>
       </div>
     </section>
 

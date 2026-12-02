@@ -25,10 +25,12 @@ import { BillingComponent } from '../billing/billing.component';
 
 
 // `image` = the main photo (always). `images` (optional) = more photos: when it has 2 or more, a slider appears.
-interface MenuItem { view: ViewName; titleKey: string; descKey: string; pageDescKey?: string; image: string; images?: string[]; btnKey?: string; }
+interface MenuItem { view: ViewName; titleKey: string; descKey: string; pageDescKey?: string; image: string; images?: string[]; btnKey?: string;
+  // filled from the API (when the API is down these stay empty and the translation keys above are used)
+  title?: string; desc?: string; page?: string; buttonText?: string; serviceId?: number; fromApi?: boolean; }
 type GroupKey = 'airport' | 'experiences' | 'cityToCity' | 'vip';
-interface MenuGroup { key: GroupKey; titleKey: string; items: MenuItem[]; }
-interface ChooseCard { view: ViewName; titleKey: string; descKey: string; btnKey: string; image: string; images?: string[]; }
+interface MenuGroup { key: GroupKey; titleKey: string; items: MenuItem[]; title?: string; desc?: string; image?: string; }
+interface ChooseCard { view: ViewName; titleKey: string; descKey: string; btnKey: string; image: string; images?: string[]; title?: string; desc?: string; }
 
 @Component({
   selector: 'app-home',
@@ -89,7 +91,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   // The 4 services under the hero ("Luxury in Every Journey"). To add one: add an item here + its texts (choose.cNTitle / cNDesc / cNBtn) in en.json and fr.json.
   // Photos: public/assets/menu/
   // To show a slider on a card: add `images: ['assets/menu/a.jpg', 'assets/menu/b.jpg', ...]` (2 or more). With only `image` it stays a single photo.
-  readonly chooseCards: ChooseCard[] = [
+  private readonly staticChooseCards: ChooseCard[] = [
     { view: 'airport',     titleKey: 'choose.c1Title', descKey: 'choose.c1Desc', btnKey: 'choose.c1Btn', image: 'assets/menu/airport.jpg' },
     { view: 'experiences', titleKey: 'choose.c2Title', descKey: 'choose.c2Desc', btnKey: 'choose.c2Btn', image: 'assets/menu/city.jpg' },
     { view: 'cityToCity',  titleKey: 'choose.c3Title', descKey: 'choose.c3Desc', btnKey: 'choose.c3Btn', image: 'assets/menu/city-to-city.jpg' },
@@ -100,7 +102,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   // Example of a slider (put the main photo first in `images` too):
   //   { view: 'ottawa', ..., image: 'assets/menu/intercity-ride.jpg',
   //     images: ['assets/menu/intercity-ride.jpg', 'assets/menu/ottawa-2.jpg', 'assets/menu/ottawa-3.jpg'] }
-  readonly groups: MenuGroup[] = [
+  private readonly staticGroups: MenuGroup[] = [
     {
       key: 'airport',
       titleKey: 'megaMenu.airport',
@@ -176,6 +178,82 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   ];
 
+  // ===== Sections and services from the API (the static lists above stay as a fallback if the API is down) =====
+  // Links stay the same as before: each service slug in the database is tied to its page (view) here.
+  private static readonly SLUG_VIEW: Record<string, ViewName> = {
+    'airport-pickup': 'airportPickup',
+    'airport-dropoff': 'airportDropoff',
+    'montreal-city-tour': 'montreal',
+    'montreal-to-ottawa': 'ottawa',
+    'montreal-to-quebec-city': 'quebec',
+    'montreal-to-mont-tremblant': 'tremblant',
+    'montreal-to-toronto': 'toronto',
+    'other-city': 'cityOther',
+    'weddings': 'weddings',
+    'graduations': 'graduations',
+    'events-parties': 'events',
+    'shopping-errands': 'shopping',
+    'hourly-chauffeur': 'hourly'
+  };
+
+  private parseGallery(json?: string | null): string[] {
+    if (!json) return [];
+    try {
+      const arr = JSON.parse(json);
+      return Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string' && x.trim().length > 0) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  readonly groups = computed<MenuGroup[]>(() => {
+    const bySlug = new Map<ViewName, ServiceItem>();
+    for (const s of this.services()) {
+      const v = s.slug ? HomeComponent.SLUG_VIEW[s.slug] : undefined;
+      if (v) bySlug.set(v, s);
+    }
+    const cats = this.categories();
+    return this.staticGroups.map((g): MenuGroup => {
+      const items = g.items.map((it): MenuItem => {
+        const s = bySlug.get(it.view);
+        if (!s) return it;
+        const gallery = this.parseGallery(s.galleryJson);
+        return {
+          ...it,
+          serviceId: s.id,
+          title: s.name || undefined,
+          desc: s.description || undefined,
+          page: s.pageContent || undefined,
+          buttonText: s.buttonText || undefined,
+          image: s.imageUrl || s.image || it.image,
+          images: gallery.length > 1 ? gallery : undefined,
+          fromApi: true
+        };
+      });
+      // the section (category) of this group = the category of its services
+      const firstSvc = g.items.map(it => bySlug.get(it.view)).find(x => !!x);
+      const cat = firstSvc ? cats.find(c => c.id === firstSvc.categoryId) : undefined;
+      return { ...g, items, title: cat?.name || undefined, desc: cat?.description || undefined, image: cat?.imageUrl || cat?.image || undefined };
+    });
+  });
+
+  // The 4 cards under the hero follow the same 4 sections (same order as the groups)
+  readonly chooseCards = computed<ChooseCard[]>(() => {
+    const gs = this.groups();
+    return this.staticChooseCards.map((c, i) => ({
+      ...c,
+      title: gs[i]?.title,
+      desc: gs[i]?.desc,
+      image: gs[i]?.image || c.image
+    }));
+  });
+
+  // The Montréal page lists only the services of its own section
+  readonly montrealServices = computed<ServiceItem[]>(() => {
+    const views = this.staticGroups.find(g => g.key === 'experiences')?.items.map(i => i.view) ?? [];
+    return this.services().filter(s => !!s.slug && views.includes(HomeComponent.SLUG_VIEW[s.slug!]));
+  });
+
   // "For Business" dropdown (4 pages). Photos: public/assets/menu/business.jpg, corporations.jpg, agencies.jpg, partnerships.jpg
   readonly businessItems: MenuItem[] = [
     { view: 'bizOverview',     titleKey: 'business.overview',     descKey: 'business.overviewDesc',     image: 'assets/menu/business.jpg' },
@@ -187,26 +265,29 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   bizOpen = signal(false);
 
   // flat list for the mobile menu
-  readonly mobileServiceItems: MenuItem[] = this.groups.flatMap((g: MenuGroup) => g.items);
+  readonly mobileServiceItems = computed<MenuItem[]>(() => this.groups().flatMap((g: MenuGroup) => g.items));
   mobileSection = signal<'services' | 'business' | null>(null);
   toggleMobileSection(k: 'services' | 'business'): void {
     this.mobileSection.update(cur => (cur === k ? null : k));
   }
 
-  currentItem = computed(() => [...this.groups.flatMap((g: MenuGroup) => g.items), ...this.businessItems].find(i => i.view === this.view()) ?? null);
+  currentItem = computed(() => [...this.groups().flatMap((g: MenuGroup) => g.items), ...this.businessItems].find(i => i.view === this.view()) ?? null);
 
   /** Long text of a section page (sections.<name>Page). If it does not exist, the short text is used. */
   pageText(it: MenuItem): string {
+    if (it.fromApi) return it.page || it.desc || '';
     const key = it.pageDescKey ?? it.descKey.replace(/Desc$/, 'Page');
     const text = this.transloco.translate(key);
     return text && text !== key ? text : this.transloco.translate(it.descKey);
   }
 
   /** The service a section page belongs to (null on service pages, business pages and home) */
-  readonly parentGroup = computed<MenuGroup | null>(() => this.groups.find(g => g.items.some(i => i.view === this.view())) ?? null);
+  readonly parentGroup = computed<MenuGroup | null>(() => this.groups().find(g => g.items.some(i => i.view === this.view())) ?? null);
 
   /** Title of the page (section title, or the service title on a service page) */
-  readonly pageTitleKey = computed(() => this.currentItem()?.titleKey ?? this.groups.find(g => g.key === this.view())?.titleKey ?? 'megaMenu.airport');
+  readonly pageTitleKey = computed(() => this.currentItem()?.titleKey ?? this.groups().find(g => g.key === this.view())?.titleKey ?? 'megaMenu.airport');
+  /** Title from the API (section or service). Empty => the translation key above is used. */
+  readonly pageTitle = computed(() => this.currentItem()?.title ?? this.groups().find(g => g.key === this.view())?.title ?? '');
 
   // ===== Booking request form (Airport / City-to-City / VIP pages) =====
   // The request opens WhatsApp with the details already written (no server needed).
@@ -287,7 +368,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     b.phone = formatNorthAmericanPhone(b.phone);
 
     const item = this.currentItem();
-    const service = item ? this.transloco.translate(item.titleKey) : '';
+    const service = item ? (item.title ?? this.transloco.translate(item.titleKey)) : '';
     const stops = b.stops.map(s => s.value.trim()).filter(Boolean);
     const seatNames = { infant: 'Infant seat (rear-facing)', child: 'Child seat', booster: 'Booster seat' };
     const pax = [
@@ -334,6 +415,9 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       serviceId = matched ? matched.id : availableServices[0].id;
     }
 
+    // the service of the page the customer is on (no guessing by name)
+    if (item?.serviceId) serviceId = item.serviceId;
+
     const pickupDateTime = (b.date && b.time)
       ? `${b.date}T${b.time}:00`
       : (b.date ? `${b.date}T12:00:00` : new Date(Date.now() + 2 * 3600000).toISOString());
@@ -375,7 +459,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   /** The cards of the current page (empty on pages that are not a journey) */
   readonly journeyItems = computed<MenuItem[]>(() => {
     const v = this.view();
-    return this.groups.find(g => g.key === v)?.items ?? [];
+    return this.groups().find(g => g.key === v)?.items ?? [];
   });
 
   /** x position (in % of the width) of the pin of card i: left, right, left, right... */
