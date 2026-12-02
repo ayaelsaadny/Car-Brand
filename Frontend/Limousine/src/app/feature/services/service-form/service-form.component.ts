@@ -40,6 +40,7 @@ export class ServiceFormComponent {
   readonly activeTab = signal<'en' | 'fr'>('en');
   readonly selectedFile = signal<File | null>(null);
   readonly previewUrl = signal<string | null>(null);
+  readonly galleryBusy = signal<boolean>(false);
 
   // When editing, saving stays disabled until the raw EN/FR translations are loaded,
   // otherwise a quick save would overwrite the stored translations with empty values.
@@ -136,6 +137,29 @@ export class ServiceFormComponent {
     } catch {
       return [];
     }
+  }
+
+  onGallerySelected(event: Event): void {
+    const el = event.target as HTMLInputElement;
+    const files = Array.from(el.files ?? []);
+    if (!files.length) return;
+    this.galleryBusy.set(true);
+    const added: string[] = [];
+    const next = (i: number): void => {
+      if (i >= files.length) {
+        const cur = String(this.form.value.gallery || '').split(/\r?\n/).map((s: string) => s.trim()).filter((s: string) => s.length > 0);
+        this.form.patchValue({ gallery: [...cur, ...added].join('\n') });
+        this.form.markAsDirty();
+        this.galleryBusy.set(false);
+        el.value = '';
+        return;
+      }
+      this.servicesService.uploadGalleryImage(files[i]).subscribe({
+        next: (r) => { if (r.data) added.push(r.data as unknown as string); next(i + 1); },
+        error: () => { this.errorMessage.set('Could not upload ' + files[i].name); next(i + 1); }
+      });
+    };
+    next(0);
   }
 
   private loadDetails(id: number): void {

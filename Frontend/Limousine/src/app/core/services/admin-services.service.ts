@@ -22,6 +22,13 @@ export class AdminServicesService {
   private readonly endpoint = `${this.apiUrl}/admin/services`;
   private readonly publicEndpoint = `${this.apiUrl}/Services`;
 
+  /** Uploads one gallery image and returns its path (e.g. /uploads/services/xxx.jpg) */
+  uploadGalleryImage(file: File): Observable<ApiResponse<string>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<ApiResponse<string>>(`${this.endpoint}/gallery-image`, formData);
+  }
+
   /**
    * Retrieves all services with optional query filters (Admin or Employee)
    */

@@ -118,7 +118,7 @@
           <div class="form-group">
             <label class="form-label" for="srvSlug"><span>Slug (URL)</span></label>
             <input id="srvSlug" type="text" dir="ltr" class="form-control" formControlName="slug" placeholder="montreal-to-ottawa" />
-            <span class="upload-txt">Lowercase letters, numbers and dashes only. The page link will be /services/your-slug</span>
+            <span class="upload-txt">Lowercase letters, numbers and dashes only. The page link will be /service/your-slug</span>
             @if (form.get('slug')?.touched && form.get('slug')?.invalid) {
               <span class="form-error">Use lowercase letters, numbers and single dashes only (max 150).</span>
             }
@@ -234,6 +234,8 @@
           <div class="form-group">
             <label class="form-label" for="srvGallery"><span>Gallery images (one path per line)</span></label>
             <textarea id="srvGallery" rows="4" dir="ltr" class="form-control" formControlName="gallery" placeholder="assets/menu/Ottawa-1.jpg"></textarea>
+            <input type="file" multiple accept="image/*" (change)="onGallerySelected($event)" [disabled]="galleryBusy()" />
+            <span class="upload-txt">{{ galleryBusy() ? 'Uploading...' : 'Choose several photos to add them. Put the main photo first. The slider shows from 2 photos.' }}</span>
           </div>
 
           <!-- Image Upload / Preview -->
