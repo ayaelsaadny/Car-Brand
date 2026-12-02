@@ -214,7 +214,9 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     const cats = this.categories();
     return this.staticGroups.map((g): MenuGroup => {
-      const items = g.items.map((it): MenuItem => {
+      // When the API answered, a service that is not in its list is hidden (deactivated / deleted). The static list is used only if the API is down.
+      const apiUp = this.services().length > 0;
+      const items = g.items.filter(it => !apiUp || bySlug.has(it.view)).map((it): MenuItem => {
         const s = bySlug.get(it.view);
         if (!s) return it;
         const gallery = this.parseGallery(s.galleryJson);
