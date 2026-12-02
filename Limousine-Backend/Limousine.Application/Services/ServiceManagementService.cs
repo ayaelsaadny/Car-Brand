@@ -177,9 +177,18 @@ namespace Limousine.Application.Services
                 return (s.Name, s.Description);
             }
 
+            (string? PageContent, string? ButtonText) ResolveServiceExtra(Service s)
+            {
+                if (!serviceTransLookup.TryGetValue(s.Id, out var list)) return (null, null);
+                var tr = list.FirstOrDefault(t => t.LanguageCode == currentLang)
+                         ?? list.FirstOrDefault(t => t.LanguageCode == "en");
+                return (tr?.PageContent, tr?.ButtonText);
+            }
+
             return sorted.Select(s =>
             {
                 var (svcName, svcDesc) = ResolveServiceText(s);
+                var (svcPage, svcButton) = ResolveServiceExtra(s);
                 return new ServiceDto
                 {
                     Id = s.Id,
@@ -198,6 +207,8 @@ namespace Limousine.Application.Services
                     UpdatedAt = s.UpdatedAt,
         Slug = s.Slug,
         GalleryJson = s.GalleryJson,
+                    PageContent = svcPage,
+                    ButtonText = svcButton,
                     TotalBookings = bookingCounts.TryGetValue(s.Id, out var count) ? count : 0
                 };
             }).ToList();
