@@ -569,6 +569,7 @@ namespace Limousine.Application.Services
                 UpdatedAt = service.UpdatedAt,
         Slug = service.Slug,
         GalleryJson = service.GalleryJson,
+                AllowVehicleSelection = service.AllowVehicleSelection,
                 TotalBookings = bookingCount
             };
         }
@@ -604,6 +605,7 @@ namespace Limousine.Application.Services
                 UpdatedAt = service.UpdatedAt,
         Slug = service.Slug,
         GalleryJson = service.GalleryJson,
+                AllowVehicleSelection = service.AllowVehicleSelection,
                 TotalBookings = bookingCount
             };
         }
