@@ -9,7 +9,7 @@ import { PublicService } from '../../core/services/public.service';
 import { AuthService } from '../../core/services/auth.service';
 import { LanguageService } from '../../core/services/language.service';
 import { SeoService } from '../../core/services/seo.service';
-import { ViewName, linkFor, viewForPath, serviceViewFor } from '../../core/routing/page-routes';
+import { ViewName, linkFor, viewForPath, serviceViewFor, isServiceView } from '../../core/routing/page-routes';
 import { RevealDirective } from './reveal.directive';
 import { ImageSliderComponent } from '../../shared/components/image-slider/image-slider.component';
 import { Vehicle, ServiceItem, Category, Review, BookingRequestItem } from '../../core/interfaces/api.models';
@@ -776,6 +776,24 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   settings = signal<Record<string, string>>({});
 
   loadingServices = signal(true);
+
+  /** /{lang}/service/{slug} for a slug that does not exist (after the API answered) goes back to home */
+  private readonly unknownServiceRedirect = effect(() => {
+    const v = this.view();
+    if (!isServiceView(v)) return;
+    const staticView = HomeComponent.SLUG_VIEW[v.slice(4)];
+    if (staticView) {
+      this.router.navigate(this.link(staticView), { replaceUrl: true });
+      return;
+    }
+    if (this.loadingServices()) return;
+    const list = this.services();
+    if (list.length === 0) return;
+    const slug = v.slice(4);
+    if (!list.some(s => (s.slug || '').toLowerCase() === slug)) {
+      this.router.navigate(this.link('home'), { replaceUrl: true });
+    }
+  });
   loadingVehicles = signal(true);
   loadingCategories = signal(true);
 
