@@ -1,14 +1,21 @@
 import { UrlMatchResult, UrlSegment } from '@angular/router';
 import type { SupportedLanguage } from '../services/language.service';
 
-export type ViewName =
+export type StaticViewName =
   | 'home' | 'airport' | 'experiences' | 'cityToCity' | 'vip'
   | 'airportPickup' | 'airportDropoff' |'montreal' | 'ottawa'
   | 'quebec' | 'toronto' | 'tremblant'| 'cityOther'|  'weddings' | 'graduations' | 'events'
   | 'shopping' | 'hourly' | 'bizOverview' | 'bizCorporations' | 'bizAgencies'
   | 'bizPartners' | 'help'| 'billing'
 
-export type PageView = Exclude<ViewName, 'home'>;
+/** A service that exists only in the database (added from the admin). Its page is /{lang}/service/{slug} */
+export type ServiceView = `svc:${string}`;
+export type ViewName = StaticViewName | ServiceView;
+export type PageView = Exclude<StaticViewName, 'home'>;
+
+export const SERVICE_PATH = 'service';
+export const isServiceView = (v: string): v is ServiceView => v.startsWith('svc:');
+export const serviceViewFor = (slug: string): ServiceView => `svc:${slug.trim().toLowerCase()}`;
 
 /** The page name in the URL, for each language */
 export const PAGE_SLUGS: Record<PageView, Record<SupportedLanguage, string>> = {
@@ -48,7 +55,9 @@ const LEGACY_SLUGS: Record<string, PageView> = {
 };
 
 export function slugFor(view: ViewName, lang: SupportedLanguage): string {
-  return view === 'home' ? '' : PAGE_SLUGS[view][lang];
+  if (view === 'home') return '';
+  if (isServiceView(view)) return `${SERVICE_PATH}/${view.slice(4)}`;
+  return PAGE_SLUGS[view][lang];
 }
 
 /** ['/', 'fr', 'chauffeur-prive'] ready for routerLink and router.navigate */
@@ -63,6 +72,8 @@ export function viewForPath(path: string): ViewName | null {
   for (const [view, s] of Object.entries(PAGE_SLUGS)) {
     if (s.en === path || s.fr === path) return view as PageView;
   }
+  const m = new RegExp(`^${SERVICE_PATH}/([a-z0-9][a-z0-9-]*)$`, 'i').exec(path);
+  if (m) return serviceViewFor(m[1]);
   return LEGACY_SLUGS[path] ?? null;
 }
 

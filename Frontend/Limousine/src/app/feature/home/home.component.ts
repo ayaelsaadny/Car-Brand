@@ -1,3 +1,4 @@
+import { API_URL } from '../../core/tokens/api-url.token';
 import { Component, OnInit, OnDestroy, AfterViewInit, HostListener, inject, signal, computed, effect, PLATFORM_ID } from '@angular/core';
 import { CommonModule, DecimalPipe, isPlatformBrowser } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -8,7 +9,7 @@ import { PublicService } from '../../core/services/public.service';
 import { AuthService } from '../../core/services/auth.service';
 import { LanguageService } from '../../core/services/language.service';
 import { SeoService } from '../../core/services/seo.service';
-import { ViewName, linkFor, viewForPath } from '../../core/routing/page-routes';
+import { ViewName, linkFor, viewForPath, serviceViewFor } from '../../core/routing/page-routes';
 import { RevealDirective } from './reveal.directive';
 import { ImageSliderComponent } from '../../shared/components/image-slider/image-slider.component';
 import { Vehicle, ServiceItem, Category, Review, BookingRequestItem } from '../../core/interfaces/api.models';
@@ -196,11 +197,19 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     'hourly-chauffeur': 'hourly'
   };
 
+  private readonly apiOrigin = String(inject(API_URL)).replace(/\/api\/?$/i, '');
+
+  /** Uploaded images come back as /uploads/... (relative to the API), so point them at the API server */
+  private img(u?: string | null): string {
+    if (!u) return '';
+    return u.startsWith('/uploads/') && this.apiOrigin ? this.apiOrigin + u : u;
+  }
+
   private parseGallery(json?: string | null): string[] {
     if (!json) return [];
     try {
       const arr = JSON.parse(json);
-      return Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string' && x.trim().length > 0) : [];
+      return Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string' && x.trim().length > 0).map(x => this.img(x)) : [];
     } catch {
       return [];
     }
@@ -227,7 +236,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
           desc: s.description || undefined,
           page: s.pageContent || undefined,
           buttonText: s.buttonText || undefined,
-          image: s.imageUrl || s.image || it.image,
+          image: this.img(s.imageUrl || s.image) || it.image,
           images: gallery.length > 1 ? gallery : undefined,
           fromApi: true
         };
@@ -235,7 +244,28 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       // the section (category) of this group = the category of its services
       const firstSvc = g.items.map(it => bySlug.get(it.view)).find(x => !!x);
       const cat = firstSvc ? cats.find(c => c.id === firstSvc.categoryId) : undefined;
-      return { ...g, items, title: cat?.name || undefined, desc: cat?.description || undefined, image: cat?.imageUrl || cat?.image || undefined };
+      // Services added from the admin (no static page): they get their own page /{lang}/service/{slug}, shown at the end of their section
+      const extras: MenuItem[] = cat
+        ? this.services()
+            .filter(s => !!s.slug && !HomeComponent.SLUG_VIEW[s.slug!] && s.categoryId === cat.id)
+            .map((s): MenuItem => {
+              const gallery = this.parseGallery(s.galleryJson);
+              return {
+                view: serviceViewFor(s.slug!),
+                titleKey: '',
+                descKey: '',
+                serviceId: s.id,
+                title: s.name || undefined,
+                desc: s.description || undefined,
+                page: s.pageContent || undefined,
+                buttonText: s.buttonText || undefined,
+                image: this.img(s.imageUrl || s.image),
+                images: gallery.length > 1 ? gallery : undefined,
+                fromApi: true
+              };
+            })
+        : [];
+      return { ...g, items: [...items, ...extras], title: cat?.name || undefined, desc: cat?.description || undefined, image: cat?.imageUrl || cat?.image || undefined };
     });
   });
 
