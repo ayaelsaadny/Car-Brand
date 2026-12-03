@@ -19,7 +19,7 @@ import { AdminBadgeService } from '../../core/services/admin-badge.service';
 import { isValidNorthAmericanPhone, formatNorthAmericanPhone } from '../../core/utils/phone.utils';
 
 import { HelpComponent } from '../help/help.component';
-
+import { Title, Meta } from '@angular/platform-browser';
 
 
 import { BillingComponent } from '../billing/billing.component';
@@ -58,6 +58,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly langService = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
   private readonly seoService = inject(SeoService);
+    private readonly titleService = inject(Title);
+  private readonly metaService = inject(Meta);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -866,9 +868,26 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       if (isPlatformBrowser(this.platformId)) setTimeout(() => this.updateJourney(), 80);
     });
 
-    // SEO (title, description, canonical, hreflang) follows the page AND the language
+        // SEO (title, description, canonical, hreflang) follows the page AND the language.
+    // On a service page (data from the API) the title and description come from the service name and description (EN/FR).
     effect(() => {
-      this.seoService.updateSeo(this.langService.currentLang(), this.view());
+      const lang = this.langService.currentLang();
+      const view = this.view();
+      const item = this.currentItem();   // re-runs when the services load or the language changes
+      this.seoService.updateSeo(lang, view);
+
+      if (item?.fromApi && item.title) {
+        const title = item.title.trim();
+        const raw = (item.desc || item.page || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+        const desc = raw.length > 160 ? raw.slice(0, 157).trimEnd() + '...' : raw;
+
+        this.titleService.setTitle(title);
+        this.metaService.updateTag({ property: 'og:title', content: title });
+        if (desc) {
+          this.metaService.updateTag({ name: 'description', content: desc });
+          this.metaService.updateTag({ property: 'og:description', content: desc });
+        }
+      }
     });
 
     // Public data is reloaded only when the language changes (not on every page change)
