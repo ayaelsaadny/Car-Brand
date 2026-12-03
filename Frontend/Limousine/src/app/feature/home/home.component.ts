@@ -30,7 +30,7 @@ interface MenuItem { view: ViewName; titleKey: string; descKey: string; pageDesc
   // filled from the API (when the API is down these stay empty and the translation keys above are used)
   title?: string; desc?: string; page?: string; buttonText?: string; serviceId?: number; fromApi?: boolean; }
 type GroupKey = 'airport' | 'experiences' | 'cityToCity' | 'vip';
-interface MenuGroup { key: GroupKey; titleKey: string; items: MenuItem[]; title?: string; desc?: string; image?: string; }
+interface MenuGroup { key: GroupKey; titleKey: string; items: MenuItem[]; title?: string; desc?: string; image?: string; order?: number; }   // CHANGED: order added
 interface ChooseCard { view: ViewName; titleKey: string; descKey: string; btnKey: string; image: string; images?: string[]; title?: string; desc?: string; }
 
 @Component({
@@ -267,21 +267,34 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
               };
             })
         : [];
-      return { ...g, items: [...items, ...extras], title: cat?.name || undefined, desc: cat?.description || undefined, image: cat?.imageUrl || cat?.image || undefined };
+            return {
+        ...g,
+        items: [...items, ...extras],
+        title: cat?.name || undefined,
+        desc: cat?.description || undefined,
+        image: cat?.imageUrl || cat?.image || undefined,
+        order: cat?.displayOrder   // CHANGED
+      };
     });
   });
-
-  // The 4 cards under the hero follow the same 4 sections (same order as the groups)
+   // The 4 cards under the hero follow the 4 sections, in the display order set in the admin (static order if the API is down).
+  // Each card is matched to its section by view (not by position), so the title / image / link always belong together.
   readonly chooseCards = computed<ChooseCard[]>(() => {
     const gs = this.groups();
-    return this.staticChooseCards.map((c, i) => ({
-      ...c,
-      title: gs[i]?.title,
-      desc: gs[i]?.desc,
-      image: gs[i]?.image || c.image
-    }));
+    const cards = this.staticChooseCards.map((c, i) => {
+      const g = gs.find(x => x.key === c.view);
+      return {
+        card: {
+          ...c,
+          title: g?.title,
+          desc: g?.desc,
+          image: g?.image || c.image
+        } as ChooseCard,
+        order: g?.order ?? 1000 + i   // sections without an API category stay after the ones that have one, in static order
+      };
+    });
+    return cards.sort((a, b) => a.order - b.order).map(x => x.card);
   });
-
   // The Montréal page lists only the services of its own section
   readonly montrealServices = computed<ServiceItem[]>(() => {
     const views = this.staticGroups.find(g => g.key === 'experiences')?.items.map(i => i.view) ?? [];
