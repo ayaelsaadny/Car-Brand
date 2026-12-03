@@ -748,13 +748,24 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.statsRaf = requestAnimationFrame(tick);
   }
 
-  // ===== Contact (edit here) =====
-  readonly contact = {
+   // ===== Contact: comes from the website settings (admin), with the old values as a fallback =====
+  // Setting keys: ContactEmail, WhatsAppUser, WhatsAppNumber (country code + number, digits only)
+  private readonly contactDefaults = {
     email: 'Mo.waheed80@gmail.com',
     whatsappUser: 'mo.waheed',
-    // wa.me needs a phone number (country code + number, digits only), not a username
-    whatsappUrl: 'https://wa.me/14389891189'
+    whatsappNumber: '14389891189'
   };
+  readonly contactInfo = computed(() => {
+    const s = this.settings();
+    const number = (s['WhatsAppNumber'] || this.contactDefaults.whatsappNumber).replace(/\D/g, '');
+    return {
+      email: (s['ContactEmail'] || this.contactDefaults.email).trim(),
+      whatsappUser: (s['WhatsAppUser'] || this.contactDefaults.whatsappUser).trim(),
+      whatsappUrl: `https://wa.me/${number}`
+    };
+  });
+  /** Same shape as before, so the template and submitBooking keep working */
+  get contact() { return this.contactInfo(); }
 
   // ===== Our Car: ONE vehicle (the first one returned by the API) =====
   readonly carImage = 'assets/car/car.jpg';   // put your car photo here

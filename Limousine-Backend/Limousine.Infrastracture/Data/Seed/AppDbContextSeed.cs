@@ -224,8 +224,24 @@ namespace Limousine.Infrastracture.Data.Seed
                     await context.SaveChangesAsync();
                 }
 
+                // 5b. Add-only: contact keys used by the website (adds only what is missing, never overwrites)
+                var requiredContactSettings = new[]
+                {
+    new WebsiteSetting { Key = "WhatsAppUser",   Value = "mo.waheed",   Description = "WhatsApp display name shown on the website", Group = "Contact" },
+    new WebsiteSetting { Key = "WhatsAppNumber", Value = "14389891189", Description = "WhatsApp number, country code + digits only (no + or spaces)", Group = "Contact" }
+};
+
+                foreach (var required in requiredContactSettings)
+                {
+                    if (!await context.WebsiteSettings.AnyAsync(s => s.Key == required.Key))
+                    {
+                        context.WebsiteSettings.Add(required);
+                    }
+                }
+                await context.SaveChangesAsync();
+
                 // 4b. Add-only seed for the public website sections and services
-            await ServiceContentSeed.SeedAsync(context, logger);
+                await ServiceContentSeed.SeedAsync(context, logger);
 
             // 5. Seed Category & Service Translations (en & fr)
                 var allCategories = await context.Categories.ToListAsync();
