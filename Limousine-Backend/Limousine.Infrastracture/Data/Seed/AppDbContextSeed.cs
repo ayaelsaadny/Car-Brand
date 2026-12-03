@@ -12,7 +12,8 @@ namespace Limousine.Infrastracture.Data.Seed
 {
     public static class AppDbContextSeed
     {
-        public static async Task SeedAsync(AppDbContext context, ILogger logger)
+        public static async Task SeedAsync(AppDbContext context, ILogger logger, string? adminPassword = null)
+
         {
             try
             {
@@ -35,42 +36,49 @@ namespace Limousine.Infrastracture.Data.Seed
                     await context.SaveChangesAsync();
                 }
 
-                // 1. Seed Admin Account (admin@admin.com / admin123)
+                // 1. Seed Admin Account (the password comes from configuration: Admin:Password)
                 var adminEmail = "admin@admin.com";
                 var adminUser = await context.ApplicationUsers.FirstOrDefaultAsync(u => u.Email == adminEmail);
                 if (adminUser == null)
                 {
-                    logger.LogInformation("Seeding default Admin account (admin@admin.com)...");
-                    adminUser = new ApplicationUser
+                    if (string.IsNullOrWhiteSpace(adminPassword) || adminPassword.Length < 12 || adminPassword == "admin123")
                     {
-                        FullName = "System Administrator",
-                        Email = adminEmail,
-                        PasswordHash = HashPassword("admin123"),
-                        PhoneNumber = "+1234567890",
-                        Role = UserRole.Admin,
-                        IsActive = true,
-                        CreatedAt = DateTime.UtcNow
-                    };
-
-                    await context.ApplicationUsers.AddAsync(adminUser);
-                    await context.SaveChangesAsync();
-
-                    var adminCustomer = await context.Customers.FirstOrDefaultAsync(c => c.UserId == adminUser.Id);
-                    if (adminCustomer == null)
+                        logger.LogWarning("Admin account NOT created: set a strong 'Admin:Password' (12+ characters) in user-secrets or environment variables.");
+                    }
+                    else
                     {
-                        adminCustomer = new Customer
+                        logger.LogInformation("Seeding default Admin account (admin@admin.com)...");
+                        adminUser = new ApplicationUser
                         {
-                            UserId = adminUser.Id,
-                            FirstName = "System",
-                            LastName = "Administrator",
-                            Email = adminUser.Email,
-                            PhoneNumber = adminUser.PhoneNumber ?? "+1234567890",
-                            Address = "Headquarters",
+                            FullName = "System Administrator",
+                            Email = adminEmail,
+                            PasswordHash = HashPassword(adminPassword),
+                            PhoneNumber = "+1234567890",
+                            Role = UserRole.Admin,
+                            IsActive = true,
                             CreatedAt = DateTime.UtcNow
                         };
 
-                        await context.Customers.AddAsync(adminCustomer);
+                        await context.ApplicationUsers.AddAsync(adminUser);
                         await context.SaveChangesAsync();
+
+                        var adminCustomer = await context.Customers.FirstOrDefaultAsync(c => c.UserId == adminUser.Id);
+                        if (adminCustomer == null)
+                        {
+                            adminCustomer = new Customer
+                            {
+                                UserId = adminUser.Id,
+                                FirstName = "System",
+                                LastName = "Administrator",
+                                Email = adminUser.Email,
+                                PhoneNumber = adminUser.PhoneNumber ?? "+1234567890",
+                                Address = "Headquarters",
+                                CreatedAt = DateTime.UtcNow
+                            };
+
+                            await context.Customers.AddAsync(adminCustomer);
+                            await context.SaveChangesAsync();
+                        }
                     }
                 }
 

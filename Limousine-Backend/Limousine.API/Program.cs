@@ -36,7 +36,7 @@ using (var scope = app.Services.CreateScope())
     try
     {
         var context = services.GetRequiredService<AppDbContext>();
-        await AppDbContextSeed.SeedAsync(context, logger);
+        await AppDbContextSeed.SeedAsync(context, logger, app.Configuration["Admin:Password"]);
     }
     catch (Exception ex)
     {
