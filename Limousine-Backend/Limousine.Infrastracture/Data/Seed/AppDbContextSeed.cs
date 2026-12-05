@@ -228,7 +228,7 @@ namespace Limousine.Infrastracture.Data.Seed
                 var requiredContactSettings = new[]
                 {
     new WebsiteSetting { Key = "WhatsAppUser",   Value = "mo.waheed",   Description = "WhatsApp display name shown on the website", Group = "Contact" },
-    new WebsiteSetting { Key = "WhatsAppNumber", Value = "14389891189", Description = "WhatsApp number, country code + digits only (no + or spaces)", Group = "Contact" }
+    new WebsiteSetting { Key = "WhatsAppNumber", Value = "12638999998", Description = "WhatsApp number, country code + digits only (no + or spaces)", Group = "Contact" }
 };
 
                 foreach (var required in requiredContactSettings)

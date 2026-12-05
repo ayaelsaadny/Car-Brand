@@ -637,7 +637,7 @@
     "successMsg": "Your trip details have been sent to our dispatch team and opened in WhatsApp. Our concierge will confirm your booking shortly.",
     "reopenWhatsapp": "Open WhatsApp Chat",
     "newBookingBtn": "Book Another Ride",
-    "stopsLabel": "At stop (optional)",
+    "stopsLabel": "At stop",
     "stopsHint": "Want to stop somewhere along the way? Add the place you would like us to stop at (up to 3 stops).",
     "stopPlaceholder": "Stop address or place",
     "addStop": "Add a stop",

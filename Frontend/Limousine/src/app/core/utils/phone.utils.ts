@@ -1,62 +1,68 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
 /**
- * North American Numbering Plan (NANP) Phone Regex:
- * Format: +1 (Country Code for Canada & USA), 3-digit Area Code, and 7-digit local number.
- * Supports:
- * - +1 647 952 5412 (the user's example)
- * - +1 647  952 5412 (multiple spaces)
- * - +1 (647) 952-5412
- * - +1-647-952-5412
- * - +16479525412
- * - 1 647 952 5412 / 16479525412
- * - Standard 10-digit North American numbers: 647 952 5412, (647) 952-5412, 647-952-5412
+ * International phone validation (any country).
+ *
+ * Accepts:
+ * - an optional "+" at the start (or "00" instead of "+")
+ * - digits, spaces, dashes, dots and parentheses
+ * - between 7 and 15 digits in total (the international E.164 maximum)
+ *
+ * Examples:
+ * - +20 100 123 4567   (Egypt)
+ * - +1 647 952 5412    (Canada / USA)
+ * - +44 7911 123456    (UK)
+ * - 0020 100 123 4567
+ * - (647) 952-5412
  */
-export const NA_PHONE_REGEX = /^(\+?1\s*[-.]?\s*)?\(?[2-9][0-9]{2}\)?\s*[-.]?\s*[0-9]{3}\s*[-.]?\s*[0-9]{4}$/;
-export const NA_PHONE_PATTERN_STR = '^(\\+?1\\s*[-.]?\\s*)?\\(?[2-9][0-9]{2}\\)?\\s*[-.]?\\s*[0-9]{3}\\s*[-.]?\\s*[0-9]{4}$';
+export const INTL_PHONE_REGEX = /^\+?[\d\s\-().]+$/;
+export const INTL_PHONE_PATTERN_STR = '^\\+?[\\d\\s\\-().]+$';
+
+const MIN_DIGITS = 7;
+const MAX_DIGITS = 15;
 
 /**
- * Validates whether the given string is a valid North American phone number.
+ * Validates whether the given string looks like a valid phone number from any country.
  */
-export function isValidNorthAmericanPhone(phone: string | null | undefined): boolean {
+export function isValidInternationalPhone(phone: string | null | undefined): boolean {
   if (!phone || !phone.trim()) return false;
-  return NA_PHONE_REGEX.test(phone.trim());
+  const v = phone.trim();
+  if (!INTL_PHONE_REGEX.test(v)) return false;
+  const digits = v.replace(/\D/g, '');
+  return digits.length >= MIN_DIGITS && digits.length <= MAX_DIGITS;
 }
 
 /**
  * Angular ValidatorFn for reactive forms.
  */
-export function northAmericanPhoneValidator(): ValidatorFn {
+export function internationalPhoneValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     const val = control.value;
     if (!val || !val.toString().trim()) {
       return null; // Empty values handled by Validators.required if needed
     }
-    return isValidNorthAmericanPhone(val.toString()) ? null : { invalidPhone: true };
+    return isValidInternationalPhone(val.toString()) ? null : { invalidPhone: true };
   };
 }
 
 /**
- * Auto-formats or normalizes a phone string into standard display format: +1 XXX XXX XXXX
+ * Cleans the phone for display: trims, collapses extra spaces,
+ * and turns a leading "00" into "+" (e.g. 0020... becomes +20...).
+ * The number itself is kept exactly as typed.
  */
-export function formatNorthAmericanPhone(value: string | null | undefined): string {
+export function formatInternationalPhone(value: string | null | undefined): string {
   if (!value) return '';
-  const trimmed = value.trim();
-  const digits = trimmed.replace(/\D/g, '');
-
-  if (digits.length === 11 && digits.startsWith('1')) {
-    const area = digits.slice(1, 4);
-    const prefix = digits.slice(4, 7);
-    const line = digits.slice(7, 11);
-    return `+1 ${area} ${prefix} ${line}`;
-  }
-
-  if (digits.length === 10) {
-    const area = digits.slice(0, 3);
-    const prefix = digits.slice(3, 6);
-    const line = digits.slice(6, 10);
-    return `+1 ${area} ${prefix} ${line}`;
-  }
-
-  return trimmed;
+  let v = value.trim().replace(/\s+/g, ' ');
+  if (v.startsWith('00')) v = '+' + v.slice(2).trimStart();
+  return v;
 }
+
+/* ------------------------------------------------------------------
+   Old names kept as aliases, so any file that still imports them
+   keeps working, and now accepts numbers from any country too.
+   ------------------------------------------------------------------ */
+export const NA_PHONE_REGEX = INTL_PHONE_REGEX;
+export const NA_PHONE_PATTERN_STR = INTL_PHONE_PATTERN_STR;
+export const isValidNorthAmericanPhone = isValidInternationalPhone;
+export const northAmericanPhoneValidator = internationalPhoneValidator;
+export const formatNorthAmericanPhone = formatInternationalPhone;
