@@ -206,7 +206,7 @@
             <div class="card-title-row">
               <h3 class="service-name">{{ service.name }}</h3>
               <div class="service-price">
-                <span class="price-val">{{ service.price ? (service.price + ' SAR') : 'Custom Fare' }}</span>
+                <span class="price-val">{{ service.price ? (service.price + ' ' + currencyService.currency()) : 'Custom Fare' }}</span>
               </div>
             </div>
 
@@ -401,7 +401,7 @@
                     <span class="vehicle-name">{{ v.name }}</span>
                     <span class="vehicle-meta">{{ v.make }} {{ v.model }} ({{ v.year }}) - {{ v.passengerCapacity }} Pax</span>
                   </div>
-                  <span class="vehicle-price">{{ v.pricePerHour }} SAR / hr</span>
+                  <span class="vehicle-price">{{ v.pricePerHour }} {{ currencyService.currency() }} / hr</span>
                 </div>
               }
             </div>

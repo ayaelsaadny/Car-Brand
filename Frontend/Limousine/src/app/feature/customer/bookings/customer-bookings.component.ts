@@ -6,6 +6,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { CustomerService } from '../../../core/services/customer.service';
 import { PublicService } from '../../../core/services/public.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { CurrencyService } from '../../../core/services/currency.service';
 import { BookingRequestItem } from '../../../core/interfaces/api.models';
 import { AdminLoadingStateComponent } from '../../../shared/components/admin-state/admin-loading-state.component';
 import { AdminErrorStateComponent } from '../../../shared/components/admin-state/admin-error-state.component';
@@ -33,6 +34,7 @@ export class CustomerBookingsComponent implements OnInit {
   private readonly langService = inject(LanguageService);
   private readonly fb = inject(FormBuilder);
   private readonly transloco = inject(TranslocoService);
+  readonly currencyService = inject(CurrencyService);
   private readonly platformId = inject(PLATFORM_ID);
 
   readonly bookings = signal<BookingRequestItem[]>([]);

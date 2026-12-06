@@ -39,6 +39,8 @@ namespace Limousine.API.Controllers.Admin
             [FromQuery] ServiceFilterQueryDto query,
             CancellationToken cancellationToken = default)
         {
+            // Admin portal must see both active and inactive services unless explicitly filtered
+            query.ActiveOnly ??= false;
             var services = await _serviceManagementService.GetAllAsync(query, cancellationToken);
             return HandleResult(services);
         }

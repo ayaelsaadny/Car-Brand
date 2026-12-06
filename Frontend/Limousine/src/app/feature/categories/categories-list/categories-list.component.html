@@ -362,7 +362,7 @@
                     }
                   </div>
                   @if (srv.price) {
-                    <span class="srv-price">{{ srv.price }} SAR</span>
+                    <span class="srv-price">{{ srv.price }} {{ currencyService.currency() }}</span>
                   }
                 </div>
               }

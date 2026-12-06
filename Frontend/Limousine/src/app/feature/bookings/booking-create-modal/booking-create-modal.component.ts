@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BookingsService, GuestBookingRequest } from '../../../core/services/bookings.service';
+import { CurrencyService } from '../../../core/services/currency.service';
 import { AdminServicesService } from '../../../core/services/admin-services.service';
 import { AdminVehiclesService } from '../../../core/services/admin-vehicles.service';
 import { ServiceItem, Vehicle, BookingRequestItem } from '../../../core/interfaces/api.models';
@@ -26,6 +27,7 @@ export class BookingCreateModalComponent implements OnInit {
   private readonly servicesService = inject(AdminServicesService);
   private readonly vehiclesService = inject(AdminVehiclesService);
   private readonly transloco = inject(TranslocoService);
+  readonly currencyService = inject(CurrencyService);
 
   isOpen = input<boolean>(false);
 

@@ -167,7 +167,7 @@
 
             <div class="form-group flex-1">
               <label class="form-label" for="srvPrice">
-                <span>{{ 'servicesPage.price' | transloco }} (SAR)</span>
+                <span>{{ 'servicesPage.price' | transloco }} ({{ currencyService.currency() }})</span>
               </label>
               <input
                 id="srvPrice"
@@ -292,7 +292,7 @@
                   <div class="pcm-row">
                     <strong>{{ previewTitle }}</strong>
                     @if (form.value.price) {
-                      <span class="pcm-price">{{ form.value.price }} SAR</span>
+                      <span class="pcm-price">{{ form.value.price }} {{ currencyService.currency() }}</span>
                     }
                   </div>
                   @if (previewDescription) {

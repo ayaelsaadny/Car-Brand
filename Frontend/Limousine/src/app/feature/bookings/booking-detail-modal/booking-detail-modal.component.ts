@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy, input, output } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
+import { CurrencyService } from '../../../core/services/currency.service';
 import { CommonModule } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { BookingRequestItem } from '../../../core/interfaces/api.models';
@@ -12,6 +13,7 @@ import { BookingRequestItem } from '../../../core/interfaces/api.models';
   styleUrls: ['./booking-detail-modal.component.css']
 })
 export class BookingDetailModalComponent {
+  readonly currencyService = inject(CurrencyService);
   booking = input<BookingRequestItem | null>(null);
   isOpen = input<boolean>(false);
 

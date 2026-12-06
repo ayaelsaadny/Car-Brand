@@ -122,7 +122,9 @@ namespace Limousine.API.Services
 
             var subjectPrefix = isTest ? "[TEST] " : "";
             var subject = $"{subjectPrefix}New Booking Request #{booking.BookingReference} — {booking.CustomerName}";
-            var htmlBody = BuildBookingEmailHtml(booking, adminBookingsUrl, isTest);
+            var currency = settings.FirstOrDefault(s => s.Key == "Currency")?.Value;
+            currency = string.IsNullOrWhiteSpace(currency) ? "SAR" : currency.Trim().ToUpperInvariant();
+            var htmlBody = BuildBookingEmailHtml(booking, adminBookingsUrl, isTest, currency);
 
             try
             {
@@ -191,7 +193,7 @@ namespace Limousine.API.Services
                 .ToList();
         }
 
-        private static string BuildBookingEmailHtml(BookingRequestDto booking, string adminBookingsUrl, bool isTest)
+        private static string BuildBookingEmailHtml(BookingRequestDto booking, string adminBookingsUrl, bool isTest, string currency)
         {
             static string Enc(string? v) => WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(v) ? "—" : v);
 
@@ -199,7 +201,7 @@ namespace Limousine.API.Services
                 ? $"{booking.PickupDate} {booking.PickupTime}".Trim()
                 : booking.PickupDateTime.ToString("yyyy-MM-dd HH:mm");
 
-            var fareDisplay = booking.EstimatedPrice.HasValue ? $"{booking.EstimatedPrice.Value:0.##} SAR" : "Upon Confirmation";
+            var fareDisplay = booking.EstimatedPrice.HasValue ? $"{booking.EstimatedPrice.Value:0.##} {currency}" : "Upon Confirmation";
             var bannerText = isTest ? "TEST BOOKING NOTIFICATION" : "NEW VIP BOOKING REQUEST";
 
             var sb = new StringBuilder();

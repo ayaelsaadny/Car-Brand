@@ -6,6 +6,7 @@ import { VehiclesService } from '../../../core/services/vehicles.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { CurrencyService } from '../../../core/services/currency.service';
 import { Vehicle, CreateVehicleRequest, UpdateVehicleRequest } from '../../../core/interfaces/api.models';
 import { VehicleFormComponent } from '../vehicle-form/vehicle-form.component';
 import { AdminLoadingStateComponent } from '../../../shared/components/admin-state/admin-loading-state.component';
@@ -37,6 +38,7 @@ export class VehiclesListComponent implements OnInit {
   private readonly langService = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
   private readonly toast = inject(ToastService);
+  readonly currencyService = inject(CurrencyService);
   private readonly platformId = inject(PLATFORM_ID);
 
   readonly vehicles = signal<Vehicle[]>([]);
@@ -107,7 +109,7 @@ export class VehiclesListComponent implements OnInit {
   }
 
   exportCsv(): void {
-    const headers = ['Name', 'Make', 'Model', 'Year', 'License Plate', 'Passengers', 'Luggage', 'Hourly Rate (SAR)', 'Active', 'Default'];
+    const headers = ['Name', 'Make', 'Model', 'Year', 'License Plate', 'Passengers', 'Luggage', `Hourly Rate (${this.currencyService.currency()})`, 'Active', 'Default'];
     const rows = this.filteredVehicles().map(v => [
       v.name, v.make, v.model, v.year, v.licensePlate, v.passengerCapacity, v.luggageCapacity, v.pricePerHour, v.isActive ? 'Yes' : 'No', v.isDefault ? 'Yes' : 'No'
     ]);

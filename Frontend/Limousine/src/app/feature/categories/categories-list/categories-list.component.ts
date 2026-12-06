@@ -6,6 +6,7 @@ import { AdminCategoriesService } from '../../../core/services/admin-categories.
 import { AuthService } from '../../../core/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { CurrencyService } from '../../../core/services/currency.service';
 import { Category } from '../../../core/interfaces/api.models';
 import { CategoryFormComponent } from '../category-form/category-form.component';
 import { AdminLoadingStateComponent } from '../../../shared/components/admin-state/admin-loading-state.component';
@@ -35,6 +36,7 @@ export class CategoriesListComponent implements OnInit {
   private readonly langService = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
   private readonly toast = inject(ToastService);
+  readonly currencyService = inject(CurrencyService);
   private readonly platformId = inject(PLATFORM_ID);
 
   readonly categories = signal<Category[]>([]);

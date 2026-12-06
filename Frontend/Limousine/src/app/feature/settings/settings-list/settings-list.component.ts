@@ -6,6 +6,7 @@ import { SettingsService } from '../../../core/services/settings.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { CurrencyService } from '../../../core/services/currency.service';
 import { WebsiteSetting } from '../../../core/interfaces/api.models';
 import { SettingFormComponent } from '../setting-form/setting-form.component';
 import { AdminLoadingStateComponent } from '../../../shared/components/admin-state/admin-loading-state.component';
@@ -34,6 +35,7 @@ export class SettingsListComponent implements OnInit {
   private readonly langService = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
   private readonly toast = inject(ToastService);
+  private readonly currencyService = inject(CurrencyService);
   private readonly platformId = inject(PLATFORM_ID);
 
   readonly settings = signal<WebsiteSetting[]>([]);
@@ -135,6 +137,9 @@ export class SettingsListComponent implements OnInit {
     this.toast.success(msg);
     setTimeout(() => this.successMessage.set(null), 4000);
     this.settings.update(list => list.map(s => s.key === saved.key ? saved : s));
+    if (saved.key === 'Currency') {
+      this.currencyService.setCurrency(saved.value);
+    }
   }
 
   sendTestEmail(): void {

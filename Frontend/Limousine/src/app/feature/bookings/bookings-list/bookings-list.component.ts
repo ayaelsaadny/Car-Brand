@@ -9,6 +9,7 @@ import { AdminBadgeService } from '../../../core/services/admin-badge.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { CurrencyService } from '../../../core/services/currency.service';
 import { BookingRequestItem } from '../../../core/interfaces/api.models';
 import { BookingDetailModalComponent } from '../booking-detail-modal/booking-detail-modal.component';
 import { BookingActionModalComponent, BookingActionType } from '../booking-action-modal/booking-action-modal.component';
@@ -46,6 +47,7 @@ export class BookingsListComponent implements OnInit {
   private readonly langService = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
   private readonly toast = inject(ToastService);
+  readonly currencyService = inject(CurrencyService);
   private readonly route = inject(ActivatedRoute);
   private readonly platformId = inject(PLATFORM_ID);
 
@@ -92,7 +94,7 @@ export class BookingsListComponent implements OnInit {
   }
 
   exportCsv(): void {
-    const headers = ['Reference', 'Client Name', 'Email', 'Phone', 'Service', 'Vehicle', 'Pickup', 'Dropoff', 'Date', 'Fare (SAR)', 'Status'];
+    const headers = ['Reference', 'Client Name', 'Email', 'Phone', 'Service', 'Vehicle', 'Pickup', 'Dropoff', 'Date', `Fare (${this.currencyService.currency()})`, 'Status'];
     const rows = this.filteredBookings().map(b => [
       b.bookingReference,
       b.customerName,

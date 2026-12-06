@@ -264,7 +264,7 @@
               </svg>
               <div class="meta-texts">
                 <span class="meta-k">{{ 'customer.fare' | transloco }}</span>
-                <span class="meta-price">{{ booking.estimatedPrice ? (booking.estimatedPrice + ' SAR') : 'VIP Included' }}</span>
+                <span class="meta-price">{{ booking.estimatedPrice ? (booking.estimatedPrice + ' ' + currencyService.currency()) : 'VIP Included' }}</span>
               </div>
             </div>
           </div>
@@ -397,7 +397,7 @@
               }
               <div class="detail-cell">
                 <span class="cell-label">{{ 'customer.fare' | transloco }}</span>
-                <span class="cell-value text-gold">{{ selectedBooking()!.estimatedPrice ? (selectedBooking()!.estimatedPrice + ' SAR') : 'VIP Inclusive' }}</span>
+                <span class="cell-value text-gold">{{ selectedBooking()!.estimatedPrice ? (selectedBooking()!.estimatedPrice + ' ' + currencyService.currency()) : 'VIP Inclusive' }}</span>
               </div>
             </div>
           </div>

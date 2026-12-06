@@ -266,12 +266,6 @@ namespace Limousine.Infrastracture.Data.Seed
                             s.UpdatedAt = DateTime.UtcNow;
                             legacyUpdates = true;
                         }
-                        else if (s.Key == "Currency" && s.Value == "USD")
-                        {
-                            s.Value = "SAR";
-                            s.UpdatedAt = DateTime.UtcNow;
-                            legacyUpdates = true;
-                        }
                     }
                     if (legacyUpdates)
                     {

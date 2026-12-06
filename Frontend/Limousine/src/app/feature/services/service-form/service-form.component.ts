@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminServicesService } from '../../../core/services/admin-services.service';
+import { CurrencyService } from '../../../core/services/currency.service';
 import { ServiceItem, Category, CreateServiceRequest, UpdateServiceRequest } from '../../../core/interfaces/api.models';
 import { resolveMediaUrl } from '../../../core/utils/media.utils';
 
@@ -22,6 +23,7 @@ export class ServiceFormComponent {
   private readonly fb = inject(FormBuilder);
   private readonly servicesService = inject(AdminServicesService);
   private readonly transloco = inject(TranslocoService);
+  readonly currencyService = inject(CurrencyService);
 
   service = input<ServiceItem | null>(null);
   categories = input<Category[]>([]);

@@ -681,7 +681,7 @@
               <p class="svc-desc">{{ s.description }}</p>
               <div class="svc-footer">
                 <button type="button" class="svc-btn" (click)="openAuthModal('login')">{{ 'servicesSection.bookService' | transloco }} →</button>
-                <div class="svc-price" *ngIf="s.price"><strong>{{ s.price | number:'1.2-2' }}</strong> <small>{{ 'common.currency' | transloco }}</small></div>
+                <div class="svc-price" *ngIf="s.price"><strong>{{ s.price | number:'1.2-2' }}</strong> <small>{{ currencyService.currency() }}</small></div>
               </div>
             </div>
           </article>

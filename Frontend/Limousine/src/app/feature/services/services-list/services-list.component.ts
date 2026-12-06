@@ -12,6 +12,7 @@ import { AdminLoadingStateComponent } from '../../../shared/components/admin-sta
 import { AdminErrorStateComponent } from '../../../shared/components/admin-state/admin-error-state.component';
 import { AdminEmptyStateComponent } from '../../../shared/components/admin-state/admin-empty-state.component';
 import { ToastService } from '../../../core/services/toast.service';
+import { CurrencyService } from '../../../core/services/currency.service';
 import { resolveMediaUrl } from '../../../core/utils/media.utils';
 
 @Component({
@@ -37,6 +38,7 @@ export class ServicesListComponent implements OnInit {
   private readonly langService = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
   private readonly toast = inject(ToastService);
+  readonly currencyService = inject(CurrencyService);
   private readonly platformId = inject(PLATFORM_ID);
 
   readonly draggedServiceId = signal<number | null>(null);
@@ -133,7 +135,7 @@ export class ServicesListComponent implements OnInit {
     });
 
     // 2. Load services (role-aware: /api/admin/services or /api/Services)
-    this.servicesService.getAllServices(undefined, adminRole).subscribe({
+    this.servicesService.getAllServices(adminRole ? { activeOnly: false } : undefined, adminRole).subscribe({
       next: (res) => {
         this.loading.set(false);
         this.loadError.set(false);

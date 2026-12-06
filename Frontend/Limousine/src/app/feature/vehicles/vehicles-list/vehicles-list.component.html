@@ -240,7 +240,7 @@
                   </span>
                 </td>
                 <td [attr.data-label]="'vehiclesPage.priceHour' | transloco">
-                  <span class="price-val">{{ veh.pricePerHour }} SAR / hr</span>
+                  <span class="price-val">{{ veh.pricePerHour }} {{ currencyService.currency() }} / hr</span>
                 </td>
                 <td [attr.data-label]="'vehiclesPage.status' | transloco">
                   <span class="status-indicator" [class.active]="veh.isActive" [class.inactive]="!veh.isActive">

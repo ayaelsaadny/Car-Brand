@@ -279,7 +279,7 @@
 
                 <!-- Price -->
                 <td [attr.data-label]="'bookingsPage.price' | transloco">
-                  <span class="fare-val">{{ b.estimatedPrice || '—' }} SAR</span>
+                  <span class="fare-val">{{ b.estimatedPrice != null ? (b.estimatedPrice + ' ' + currencyService.currency()) : '—' }}</span>
                 </td>
 
                 <!-- Status -->
