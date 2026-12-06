@@ -19,6 +19,16 @@
       </div>
 
       <div class="header-actions">
+        <button type="button" class="btn-luxury-secondary" (click)="exportCsv()" [disabled]="filteredUsers().length === 0">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>{{ 'common.exportCsv' | transloco }}</span>
+        </button>
+        <button type="button" class="btn-luxury-primary" (click)="openCreateModal()">
+          <span>{{ 'users.addUser' | transloco }}</span>
+        </button>
         <button type="button" class="btn-luxury-secondary" (click)="loadUsers()" [disabled]="loading()">
           <svg class="icon-sm" [class.spin]="loading()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
             <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.19"/>
@@ -96,14 +106,14 @@
     </div>
   }
 
-  @if (errorMessage()) {
+  @if ((errorMessage() || errorKey()) && !loadError()) {
     <div class="alert alert-danger">
       <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="10"/>
         <line x1="12" y1="8" x2="12" y2="12"/>
         <line x1="12" y1="16" x2="12.01" y2="16"/>
       </svg>
-      <span>{{ errorMessage() }}</span>
+      <span>{{ errorMessage() || (errorKey()! | transloco) }}</span>
     </div>
   }
 
@@ -152,6 +162,15 @@
         <span class="tab-badge">{{ stats().admins }}</span>
       </button>
 
+      <button
+        type="button"
+        class="tab-pill"
+        [class.active]="selectedRole() === 'employee'"
+        (click)="selectedRole.set('employee')"
+      >
+        <span>{{ 'users.employees' | transloco }}</span>
+        <span class="tab-badge">{{ stats().employees }}</span>
+      </button>
 
       <button
         type="button"
@@ -168,25 +187,23 @@
   <!-- Users Table Card -->
   <section class="table-card">
     @if (loading()) {
-      <div class="loading-state">
-        <div class="spinner-luxury"></div>
-        <p class="loading-text">{{ 'common.loading' | transloco }}</p>
-      </div>
+      <app-admin-loading-state variant="table" messageKey="common.loading" />
+    } @else if (loadError()) {
+      <app-admin-error-state
+        messageKey="users.errorLoading"
+        [rawMessage]="errorMessage()"
+        (retry)="loadUsers()"
+      />
     } @else if (filteredUsers().length === 0) {
-      <div class="empty-state">
-        <div class="empty-icon-wrap">
-          <svg class="empty-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="12"/>
-            <line x1="12" y1="16" x2="12.01" y2="16"/>
-          </svg>
-        </div>
-        <h3 class="empty-title">{{ 'users.noUsersFound' | transloco }}</h3>
-        <p class="empty-desc">No accounts found matching your current query or role selection.</p>
-      </div>
+      <app-admin-empty-state
+        titleKey="users.emptyTitle"
+        descriptionKey="users.emptyDescription"
+        actionLabelKey="users.addUser"
+        (action)="openCreateModal()"
+      />
     } @else {
       <div class="table-responsive">
-        <table class="data-table">
+        <table class="data-table mobile-cards-table">
           <thead>
             <tr>
               <th>{{ 'users.userCol' | transloco }}</th>
@@ -198,62 +215,79 @@
             </tr>
           </thead>
           <tbody>
-            @for (user of filteredUsers(); track user.id) {
+            @for (user of paginatedUsers(); track user.id) {
               <tr [class.row-current-user]="isCurrentUser(user)">
-                <td>
+                <td [attr.data-label]="'users.userCol' | transloco">
                   <div class="user-cell">
-                    <span class="user-avatar" [class.admin-avatar]="getRoleClass(user) === 'admin'">
-                      {{ user.fullName.charAt(0) || 'U' }}
-                    </span>
+                    @if (getUserAvatar(user); as avatar) {
+                      <img class="user-avatar-img" [src]="avatar" [alt]="user.fullName" />
+                    } @else {
+                      <span class="user-avatar" [class.admin-avatar]="getRoleClass(user) === 'admin'">
+                        {{ user.fullName.charAt(0) || 'U' }}
+                      </span>
+                    }
                     <div class="user-meta">
                       <span class="user-fullname">{{ user.fullName }}</span>
                       @if (isCurrentUser(user)) {
-                        <span class="you-badge">You</span>
+                        <span class="you-badge">{{ 'users.selfProtectNote' | transloco }}</span>
                       }
                     </div>
                   </div>
                 </td>
-                <td>
+                <td [attr.data-label]="'auth.email' | transloco">
                   <span class="cell-text font-mono">{{ user.email }}</span>
                 </td>
-                <td>
+                <td [attr.data-label]="'auth.phone' | transloco">
                   <span class="cell-text">{{ user.phoneNumber || '—' }}</span>
                 </td>
-                <td>
-                  <span class="role-badge" [class]="getRoleClass(user)">
-                    {{ getRoleName(user) }}
-                  </span>
+                <td [attr.data-label]="'users.roleCol' | transloco">
+                  @if (!isCurrentUser(user)) {
+                    <select
+                      class="role-select"
+                      [ngModel]="getRoleName(user)"
+                      [disabled]="roleUpdatingId() === user.id"
+                      (ngModelChange)="changeUserRole(user, $event)"
+                      [aria-label]="'users.changeRole' | transloco"
+                    >
+                      <option value="Admin">{{ 'users.roleAdmin' | transloco }}</option>
+                      <option value="Employee">{{ 'users.roleEmployee' | transloco }}</option>
+                      <option value="Customer">{{ 'users.roleCustomer' | transloco }}</option>
+                    </select>
+                  } @else {
+                    <span class="role-badge" [class]="getRoleClass(user)">
+                      {{ getRoleName(user) }}
+                    </span>
+                  }
                 </td>
-                <td>
+                <td [attr.data-label]="'dashboard.status' | transloco">
                   <span class="status-indicator" [class.active]="user.isActive" [class.inactive]="!user.isActive">
                     <span class="status-dot"></span>
                     <span>{{ user.isActive ? ('users.active' | transloco) : ('users.inactive' | transloco) }}</span>
                   </span>
                 </td>
-                <td class="text-right">
+                <td class="text-right" [attr.data-label]="'users.actionCol' | transloco">
                   <div class="actions-group">
                     <button
                       type="button"
-                      class="btn-icon-subtle"
+                      class="btn-action"
                       (click)="openUserModal(user)"
                       [title]="'users.viewDetails' | transloco"
                       aria-label="View user profile"
                     >
-                      <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                        <circle cx="12" cy="12" r="10"/>
-                        <line x1="12" y1="16" x2="12" y2="12"/>
-                        <line x1="12" y1="8" x2="12.01" y2="8"/>
+                      <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                        <circle cx="12" cy="12" r="3"/>
                       </svg>
-                      <span>{{ 'users.viewDetails' | transloco }}</span>
                     </button>
 
                     @if (!isCurrentUser(user)) {
                       <button
                         type="button"
-                        class="btn-toggle"
-                        [class.btn-deactivate]="user.isActive"
-                        [class.btn-activate]="!user.isActive"
+                        class="btn-action"
+                        [class.btn-reject]="user.isActive"
+                        [class.btn-activate-ico]="!user.isActive"
                         [disabled]="togglingId() === user.id"
+                        [title]="(user.isActive ? 'users.deactivate' : 'users.activate') | transloco"
                         (click)="toggleUserStatus(user)"
                       >
                         @if (togglingId() === user.id) {
@@ -268,7 +302,6 @@
                               <polyline points="22 4 12 14.01 9 11.01"/>
                             }
                           </svg>
-                          <span>{{ user.isActive ? ('users.deactivate' | transloco) : ('users.activate' | transloco) }}</span>
                         }
                       </button>
                     }
@@ -279,8 +312,22 @@
           </tbody>
         </table>
       </div>
+      <app-admin-pagination
+        [totalItems]="filteredUsers().length"
+        [pageSize]="pageSize()"
+        [currentPage]="currentPage()"
+        (pageChange)="currentPage.set($event)"
+        (pageSizeChange)="onPageSizeChange($event)"
+      />
     }
   </section>
+
+  <!-- Create User Modal -->
+  <app-user-create-modal
+    [isOpen]="isCreateModalOpen()"
+    (created)="onUserCreated($event)"
+    (closed)="closeCreateModal()"
+  ></app-user-create-modal>
 
   <!-- User Detail Modal Component -->
   <app-user-detail-modal

@@ -52,6 +52,15 @@
             <span class="lang-code">FR</span>
             <span>Français</span>
           </button>
+          <button
+            type="button"
+            class="lang-tab"
+            [class.active]="activeTab() === 'ar'"
+            (click)="activeTab.set('ar')"
+          >
+            <span class="lang-code">AR</span>
+            <span>{{ 'servicesPage.arabicContent' | transloco }}</span>
+          </button>
         </div>
 
         <div class="form-body">
@@ -76,7 +85,7 @@
 
             <div class="form-group">
               <label class="form-label" for="srvDesc">
-                <span>{{ 'categoriesPage.description' | transloco }} (EN)</span>
+                <span>{{ 'servicesPage.description' | transloco }} (EN)</span>
               </label>
               <textarea
                 id="srvDesc"
@@ -86,7 +95,7 @@
                 [placeholder]="'servicesPage.descPlaceholder' | transloco"
               ></textarea>
             </div>
-          } @else {
+          } @else if (activeTab() === 'fr') {
             <!-- French fields -->
             <div class="form-group">
               <label class="form-label" for="srvNameFr">
@@ -111,6 +120,33 @@
                 class="form-control"
                 formControlName="descriptionFr"
                 placeholder="Description du service en français..."
+              ></textarea>
+            </div>
+          } @else {
+            <!-- Arabic fields -->
+            <div class="form-group" dir="rtl">
+              <label class="form-label" for="srvNameAr">
+                <span>{{ 'servicesPage.nameAr' | transloco }}</span>
+              </label>
+              <input
+                id="srvNameAr"
+                type="text"
+                class="form-control"
+                formControlName="nameAr"
+                [placeholder]="'servicesPage.nameArPlaceholder' | transloco"
+              />
+            </div>
+
+            <div class="form-group" dir="rtl">
+              <label class="form-label" for="srvDescAr">
+                <span>{{ 'servicesPage.descriptionAr' | transloco }}</span>
+              </label>
+              <textarea
+                id="srvDescAr"
+                rows="3"
+                class="form-control"
+                formControlName="descriptionAr"
+                [placeholder]="'servicesPage.descriptionArPlaceholder' | transloco"
               ></textarea>
             </div>
           }
@@ -211,7 +247,7 @@
             <div class="image-upload-box">
               @if (previewUrl()) {
                 <div class="preview-wrap">
-                  <img [src]="previewUrl()" alt="Service Preview" class="img-preview" />
+                  <img [src]="previewUrl()" alt="Service Preview" class="img-preview" (error)="previewUrl.set(null)" />
                   <button type="button" class="btn-remove-img" (click)="previewUrl.set(null); selectedFile.set(null); form.patchValue({ imageUrl: '' })">
                     <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <line x1="18" y1="6" x2="6" y2="18"/>
@@ -231,6 +267,47 @@
                 </label>
               }
             </div>
+          </div>
+
+          <!-- Quick Live Card Preview Toggle & Box -->
+          <div class="live-preview-section">
+            <button type="button" class="btn-preview-toggle" (click)="showPreview.set(!showPreview())">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+              <span>{{ (showPreview() ? 'servicesPage.hidePreview' : 'servicesPage.quickPreview') | transloco }}</span>
+            </button>
+
+            @if (showPreview()) {
+              <div class="preview-card-mock" [attr.dir]="activeTab() === 'ar' ? 'rtl' : 'ltr'">
+                <div class="pcm-image-wrap">
+                  @if (previewUrl()) {
+                    <img [src]="previewUrl()" [alt]="previewTitle" class="pcm-img" />
+                  } @else {
+                    <div class="pcm-placeholder">OUDY</div>
+                  }
+                  <span class="pcm-cat-badge">{{ previewCategoryName }}</span>
+                </div>
+                <div class="pcm-body">
+                  <div class="pcm-row">
+                    <strong>{{ previewTitle }}</strong>
+                    @if (form.value.price) {
+                      <span class="pcm-price">{{ form.value.price }} SAR</span>
+                    }
+                  </div>
+                  @if (previewDescription) {
+                    <p class="pcm-desc">{{ previewDescription }}</p>
+                  }
+                  @if (form.value.fromLocation || form.value.toLocation) {
+                    <div class="pcm-route">
+                      <span>{{ form.value.fromLocation || '—' }}</span>
+                      <span>→</span>
+                      <span>{{ form.value.toLocation || '—' }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
           </div>
         </div>
 

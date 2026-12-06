@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminServicesService } from '../../../core/services/admin-services.service';
 import { ServiceItem, Category, CreateServiceRequest, UpdateServiceRequest } from '../../../core/interfaces/api.models';
+import { resolveMediaUrl } from '../../../core/utils/media.utils';
 
 @Component({
   selector: 'app-service-form',
@@ -31,15 +32,37 @@ export class ServiceFormComponent {
 
   readonly saving = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
-  readonly activeTab = signal<'en' | 'fr'>('en');
+  readonly activeTab = signal<'en' | 'fr' | 'ar'>('en');
+  readonly showPreview = signal<boolean>(false);
   readonly selectedFile = signal<File | null>(null);
   readonly previewUrl = signal<string | null>(null);
+
+  get previewTitle(): string {
+    const v = this.form.value;
+    if (this.activeTab() === 'fr') return v.nameFr || v.name || 'Service Preview';
+    if (this.activeTab() === 'ar') return v.nameAr || v.name || 'معاينة الخدمة';
+    return v.name || 'Service Preview';
+  }
+
+  get previewDescription(): string {
+    const v = this.form.value;
+    if (this.activeTab() === 'fr') return v.descriptionFr || v.description || '';
+    if (this.activeTab() === 'ar') return v.descriptionAr || v.description || '';
+    return v.description || '';
+  }
+
+  get previewCategoryName(): string {
+    const catId = Number(this.form.value.categoryId);
+    return this.categories().find(c => c.id === catId)?.name || 'Luxury Fleet';
+  }
 
   readonly form: FormGroup = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
     description: ['', [Validators.maxLength(500)]],
     nameFr: ['', [Validators.maxLength(100)]],
     descriptionFr: ['', [Validators.maxLength(500)]],
+    nameAr: ['', [Validators.maxLength(100)]],
+    descriptionAr: ['', [Validators.maxLength(500)]],
     categoryId: [null, [Validators.required]],
     price: [null, [Validators.min(0)]],
     fromLocation: ['', [Validators.maxLength(250)]],
@@ -58,11 +81,16 @@ export class ServiceFormComponent {
       const srv = this.service();
       const cats = this.categories();
       if (srv) {
+        const transEn = srv.translations?.['en'];
+        const transFr = srv.translations?.['fr'];
+        const transAr = srv.translations?.['ar'];
         this.form.patchValue({
-          name: srv.name,
-          description: srv.description || '',
-          nameFr: '',
-          descriptionFr: '',
+          name: transEn?.name || srv.name,
+          description: transEn?.description ?? srv.description ?? '',
+          nameFr: transFr?.name || '',
+          descriptionFr: transFr?.description || '',
+          nameAr: transAr?.name || '',
+          descriptionAr: transAr?.description || '',
           categoryId: srv.categoryId,
           price: srv.price ?? null,
           fromLocation: srv.fromLocation || '',
@@ -72,7 +100,7 @@ export class ServiceFormComponent {
           isActive: srv.isActive,
           allowVehicleSelection: srv.allowVehicleSelection
         });
-        this.previewUrl.set(srv.imageUrl || srv.image || null);
+        this.previewUrl.set(resolveMediaUrl(srv.imageUrl || srv.image));
       } else {
         const defaultCatId = cats.length > 0 ? cats[0].id : null;
         this.form.reset({
@@ -80,6 +108,8 @@ export class ServiceFormComponent {
           description: '',
           nameFr: '',
           descriptionFr: '',
+          nameAr: '',
+          descriptionAr: '',
           categoryId: defaultCatId,
           price: null,
           fromLocation: '',
@@ -130,6 +160,9 @@ export class ServiceFormComponent {
     }
     if (val.nameFr) {
       translations['fr'] = { name: val.nameFr, description: val.descriptionFr || undefined };
+    }
+    if (val.nameAr) {
+      translations['ar'] = { name: val.nameAr, description: val.descriptionAr || undefined };
     }
 
     if (srv) {

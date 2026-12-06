@@ -43,6 +43,7 @@ namespace Limousine.API
             services.AddScoped<ISettingService, SettingService>();
             services.AddScoped<IJwtTokenService, JwtTokenService>();
             services.AddScoped<IFileService, FileService>();
+            services.AddScoped<IEmailService, EmailService>();
 
             // Localization & Language Resolution
             services.AddHttpContextAccessor();

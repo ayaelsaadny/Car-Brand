@@ -1,18 +1,37 @@
-<div class="layout" [attr.dir]="dir()">
-  <aside class="sidebar" [class.open]="sidebarOpen()">
+<div class="layout" [attr.dir]="dir() || languageService.dir()" [class.sidebar-collapsed]="sidebarCollapsed()">
+  <aside class="sidebar" [class.open]="sidebarOpen()" [class.collapsed]="sidebarCollapsed()">
     <div class="brand">
-      <a [routerLink]="['/' + currentLang()]" class="brand-link" [title]="computedAppName()">
-        @if (computedLogoUrl()) {
+      <a [routerLink]="['/' + currentLang() + '/dashboard']" class="brand-link" [title]="computedAppName()">
+        @if (computedLogoUrl() && !sidebarCollapsed()) {
           <img class="logo-img" [src]="computedLogoUrl()" [alt]="computedAppName()" onerror="this.style.display='none'" />
         } @else {
           <div class="brand-crest">
             <svg class="icon-outline icon-outline-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <path d="M4 18h16M5 15l2-8 5 4 5-4 2 8H5z"/>
             </svg>
-            <span class="logo">{{ computedAppName() }}</span>
+            @if (!sidebarCollapsed()) {
+              <span class="logo">{{ computedAppName() }}</span>
+            }
           </div>
         }
       </a>
+
+      <button
+        type="button"
+        class="collapse-btn"
+        (click)="toggleCollapse()"
+        [title]="(sidebarCollapsed() ? 'nav.expandSidebar' : 'nav.collapseSidebar') | transloco"
+        aria-label="Toggle sidebar"
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          @if (sidebarCollapsed()) {
+            <polyline points="9 18 15 12 9 6"/>
+          } @else {
+            <polyline points="15 18 9 12 15 6"/>
+          }
+        </svg>
+      </button>
+
       <button class="close-btn" (click)="close()" aria-label="Close menu">
         <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M18 6L6 18M6 6l12 12"/>
@@ -21,84 +40,122 @@
     </div>
 
     <nav class="nav">
-      @for (item of computedNavItems(); track item.link) {
-        <a class="nav-item" [routerLink]="item.link" routerLinkActive="active" (click)="close()">
-          <span class="nav-icon">
-            @switch (item.iconKey) {
-              @case ('globe') {
-                <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
-                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-                </svg>
+      @for (group of groupedNav(); track group.key) {
+        @if (group.label && !sidebarCollapsed()) {
+          <div class="nav-group-label">{{ group.label }}</div>
+        }
+        @if (group.label && sidebarCollapsed()) {
+          <div class="nav-group-divider"></div>
+        }
+        @for (item of group.items; track item.link) {
+          <a
+            class="nav-item"
+            [routerLink]="item.link"
+            routerLinkActive="active"
+            [title]="item.label"
+            (click)="close()"
+          >
+            <span class="nav-icon">
+              @switch (item.iconKey) {
+                @case ('dashboard') {
+                  <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/>
+                    <rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>
+                  </svg>
+                }
+                @case ('vehicles') {
+                  <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M5 17h14M4 11l2.5-6h11L20 11M3 11h18v6H3z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>
+                  </svg>
+                }
+                @case ('bookings') {
+                  <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <rect x="3" y="4" width="18" height="17" rx="2"/>
+                    <path d="M8 2v4M16 2v4M3 10h18M8 14h4"/>
+                  </svg>
+                }
+                @case ('services') {
+                  <!-- Briefcase / Executive Service Icon (distinct from Reviews Star) -->
+                  <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <rect x="2" y="7" width="20" height="14" rx="2"/>
+                    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+                    <path d="M2 12h20"/>
+                  </svg>
+                }
+                @case ('categories') {
+                  <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+                    <line x1="7" y1="7" x2="7.01" y2="7"/>
+                  </svg>
+                }
+                @case ('reviews') {
+                  <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                }
+                @case ('users') {
+                  <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                  </svg>
+                }
+                @case ('settings') {
+                  <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                  </svg>
+                }
+                @case ('profile') {
+                  <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                  </svg>
+                }
+                @default {
+                  @if (item.iconClass) { <i [class]="item.iconClass"></i> }
+                }
               }
-              @case ('dashboard') {
-                <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/>
-                  <rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>
-                </svg>
-              }
-              @case ('vehicles') {
-                <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d="M5 17h14M4 11l2.5-6h11L20 11M3 11h18v6H3z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>
-                </svg>
-              }
-              @case ('bookings') {
-                <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
-                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M9 12h6M9 16h6"/>
-                </svg>
-              }
-              @case ('services') {
-                <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                </svg>
-              }
-              @case ('categories') {
-                <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
-                  <line x1="7" y1="7" x2="7.01" y2="7"/>
-                </svg>
-              }
-              @case ('reviews') {
-                <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                </svg>
-              }
-              @case ('users') {
-                <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                </svg>
-              }
-              @case ('settings') {
-                <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <circle cx="12" cy="12" r="3"/>
-                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-                </svg>
-              }
-              @case ('profile') {
-                <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-                </svg>
-              }
-              @default {
-                @if (item.iconClass) { <i [class]="item.iconClass"></i> }
-              }
+            </span>
+            @if (!sidebarCollapsed()) {
+              <span class="nav-label">{{ item.label }}</span>
+              @if (item.badge) { <span class="nav-badge">{{ item.badge }}</span> }
+            } @else if (item.badge) {
+              <span class="nav-badge nav-badge-mini">{{ item.badge }}</span>
             }
-          </span>
-          <span class="nav-label">{{ item.label }}</span>
-          @if (item.badge) { <span class="nav-badge">{{ item.badge }}</span> }
-        </a>
+          </a>
+        }
       }
     </nav>
 
     <div class="sidebar-footer">
-      <button class="nav-item logout" (click)="onLogout()">
+      <!-- Dedicated Public Site button (distinct style from active nav items) -->
+      <a
+        [routerLink]="['/' + currentLang()]"
+        class="public-site-btn"
+        [title]="'nav.publicSite' | transloco"
+        (click)="close()"
+      >
         <span class="nav-icon">
-          <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+        </span>
+        @if (!sidebarCollapsed()) {
+          <span class="nav-label">{{ 'nav.publicSite' | transloco }}</span>
+          <svg class="ext-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+        }
+      </a>
+
+      <button class="nav-item logout" (click)="onLogout()" [title]="computedLogoutLabel()">
+        <span class="nav-icon">
+          <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
             <path d="M12 2v10M18.36 6.64a9 9 0 1 1-12.73 0"/>
           </svg>
         </span>
-        <span>{{ computedLogoutLabel() }}</span>
+        @if (!sidebarCollapsed()) {
+          <span>{{ computedLogoutLabel() }}</span>
+        }
       </button>
     </div>
   </aside>
@@ -114,19 +171,152 @@
         }
       </button>
 
-      <div class="header-slot"><ng-content select="[header-start]" /></div>
+      <!-- Global Search Bar (Staff / Admin) -->
+      <div class="header-slot" (click)="$event.stopPropagation()">
+        <ng-content select="[header-start]" />
+        @if (isStaffOrAdmin()) {
+          <div class="global-search-wrap">
+            <svg class="gs-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              type="text"
+              class="global-search-input"
+              [ngModel]="globalSearchQuery()"
+              (ngModelChange)="globalSearchQuery.set($event)"
+              (focus)="searchFocused.set(true)"
+              (keydown.enter)="onSearchEnter()"
+              [placeholder]="'nav.globalSearchPlaceholder' | transloco"
+            />
+            @if (globalSearchQuery()) {
+              <button type="button" class="gs-clear" (click)="globalSearchQuery.set('')">×</button>
+            }
+
+            @if (searchFocused() && globalSearchQuery().trim().length >= 2) {
+              <div class="global-search-dropdown">
+                @if (globalSearchResults().bookings.length === 0 && globalSearchResults().users.length === 0) {
+                  <div class="gs-empty">{{ 'common.noRecords' | transloco }}</div>
+                } @else {
+                  @if (globalSearchResults().bookings.length > 0) {
+                    <div class="gs-section-title">{{ 'nav.bookings' | transloco }}</div>
+                    @for (b of globalSearchResults().bookings; track b.id) {
+                      <button type="button" class="gs-result-item" (click)="navigateToSearchBooking(b.bookingReference || b.customerName)">
+                        <strong>{{ b.bookingReference }} — {{ b.customerName }}</strong>
+                        <small>{{ b.serviceName }} • {{ b.statusName || b.status }}</small>
+                      </button>
+                    }
+                  }
+                  @if (globalSearchResults().users.length > 0) {
+                    <div class="gs-section-title">{{ 'nav.users' | transloco }}</div>
+                    @for (u of globalSearchResults().users; track u.id) {
+                      <button type="button" class="gs-result-item" (click)="navigateToSearchUser(u.email)">
+                        <strong>{{ u.fullName }}</strong>
+                        <small>{{ u.email }} • {{ u.roleName || u.role }}</small>
+                      </button>
+                    }
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
 
       <div class="header-actions">
-        <app-language-switcher />
+        <!-- Compact Language Dropdown -->
+        <app-language-switcher [compact]="true" />
+
         <ng-content select="[header-actions]" />
+
+        <!-- Notifications Bell (Staff / Admin) -->
+        @if (isStaffOrAdmin()) {
+          <div class="hdr-popover-wrap" (click)="$event.stopPropagation()">
+            <button
+              type="button"
+              class="hdr-icon-btn"
+              (click)="toggleNotifications($event)"
+              [title]="'nav.notifications' | transloco"
+              aria-label="Booking notifications"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+              @if (notificationCount() > 0) {
+                <span class="hdr-bell-badge">{{ notificationCount() }}</span>
+              }
+            </button>
+
+            @if (notificationsOpen()) {
+              <div class="hdr-dropdown notif-dropdown">
+                <div class="hdr-dd-header">
+                  <strong>{{ 'nav.notifications' | transloco }}</strong>
+                  <span class="notif-pill">{{ notificationCount() }}</span>
+                </div>
+                <div class="notif-list">
+                  @if (pendingNotifications().length === 0) {
+                    <div class="notif-empty">{{ 'nav.noNewNotifications' | transloco }}</div>
+                  } @else {
+                    @for (nb of pendingNotifications(); track nb.id) {
+                      <button type="button" class="notif-item" (click)="goToBookingsFromNotifications()">
+                        <span class="notif-dot"></span>
+                        <div class="notif-copy">
+                          <strong>{{ nb.customerName }}</strong>
+                          <small>{{ nb.bookingReference }} • {{ nb.serviceName }}</small>
+                        </div>
+                      </button>
+                    }
+                  }
+                </div>
+                <button type="button" class="notif-footer-btn" (click)="goToBookingsFromNotifications()">
+                  {{ 'nav.viewAllBookings' | transloco }}
+                </button>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Profile Dropdown Menu -->
         @if (currentUserDisplay(); as u) {
-          <div class="user-chip">
-            @if (u.avatarUrl) { <img class="avatar" [src]="u.avatarUrl" [alt]="u.name" /> }
-            @else { <span class="avatar avatar-fallback">{{ u.name.charAt(0) }}</span> }
-            <span class="user-meta">
-              <strong>{{ u.name }}</strong>
-              @if (u.subtitle) { <small>{{ u.subtitle }}</small> }
-            </span>
+          <div class="hdr-popover-wrap" (click)="$event.stopPropagation()">
+            <button type="button" class="user-chip" (click)="toggleProfileMenu($event)">
+              @if (u.avatarUrl) { <img class="avatar" [src]="u.avatarUrl" [alt]="u.name" /> }
+              @else { <span class="avatar avatar-fallback">{{ u.name.charAt(0) }}</span> }
+              <span class="user-meta">
+                <strong>{{ u.name }}</strong>
+                @if (u.subtitle) { <small>{{ u.subtitle }}</small> }
+              </span>
+              <svg class="chip-caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+
+            @if (profileMenuOpen()) {
+              <div class="hdr-dropdown profile-dropdown">
+                <button type="button" class="profile-dd-item" (click)="goToProfile()">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                  </svg>
+                  <span>{{ 'nav.profile' | transloco }}</span>
+                </button>
+                @if (authService.isAdmin()) {
+                  <button type="button" class="profile-dd-item" (click)="goToSettings()">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75">
+                      <circle cx="12" cy="12" r="3"/>
+                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span>{{ 'nav.settings' | transloco }}</span>
+                  </button>
+                }
+                <div class="dd-divider"></div>
+                <button type="button" class="profile-dd-item dd-logout" (click)="onLogout()">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75">
+                    <path d="M12 2v10M18.36 6.64a9 9 0 1 1-12.73 0"/>
+                  </svg>
+                  <span>{{ computedLogoutLabel() }}</span>
+                </button>
+              </div>
+            }
           </div>
         }
       </div>

@@ -6,6 +6,7 @@ using Limousine.Core.Enums;
 using Limousine.Core.Interfaces.Repositories;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
@@ -18,11 +19,13 @@ namespace Limousine.Application.Services
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IJwtTokenService _jwtTokenService;
+        private readonly IFileService _fileService;
 
-        public AuthService(IUnitOfWork unitOfWork, IJwtTokenService jwtTokenService)
+        public AuthService(IUnitOfWork unitOfWork, IJwtTokenService jwtTokenService, IFileService fileService)
         {
             _unitOfWork = unitOfWork;
             _jwtTokenService = jwtTokenService;
+            _fileService = fileService;
         }
 
         public async Task<AuthResponseDto?> LoginAsync(LoginDto dto, CancellationToken cancellationToken = default)
@@ -50,6 +53,7 @@ namespace Limousine.Application.Services
                 FullName = user.FullName,
                 Email = user.Email,
                 Role = user.Role.ToString(),
+                AvatarUrl = user.AvatarUrl,
                 ExpiresAt = DateTime.UtcNow.AddDays(7)
             };
         }
@@ -85,6 +89,7 @@ namespace Limousine.Application.Services
                 FullName = user.FullName,
                 Email = user.Email,
                 Role = user.Role.ToString(),
+                AvatarUrl = user.AvatarUrl,
                 ExpiresAt = DateTime.UtcNow.AddDays(7)
             };
         }
@@ -153,6 +158,7 @@ namespace Limousine.Application.Services
                 FullName = user.FullName,
                 Email = user.Email,
                 Role = user.Role.ToString(),
+                AvatarUrl = user.AvatarUrl,
                 ExpiresAt = DateTime.UtcNow.AddDays(7)
             };
         }
@@ -168,6 +174,7 @@ namespace Limousine.Application.Services
                 FullName = user.FullName,
                 Email = user.Email,
                 PhoneNumber = user.PhoneNumber,
+                AvatarUrl = user.AvatarUrl,
                 Role = user.Role,
                 IsActive = user.IsActive,
                 CreatedAt = user.CreatedAt
@@ -201,6 +208,7 @@ namespace Limousine.Application.Services
                 Email = user.Email ?? string.Empty,
                 PhoneNumber = customer?.PhoneNumber ?? user.PhoneNumber ?? string.Empty,
                 Address = customer?.Address,
+                AvatarUrl = user.AvatarUrl,
                 Role = user.Role.ToString(),
                 CreatedAt = user.CreatedAt,
                 TotalBookings = bookingCount
@@ -252,6 +260,26 @@ namespace Limousine.Application.Services
             return await GetProfileAsync(userId, cancellationToken);
         }
 
+        public async Task<CustomerProfileDto?> UploadAvatarAsync(int userId, Stream imageStream, string fileName, CancellationToken cancellationToken = default)
+        {
+            var user = await _unitOfWork.Repository<ApplicationUser>().GetByIdAsync(userId, cancellationToken);
+            if (user == null) return null;
+
+            var oldAvatarUrl = user.AvatarUrl;
+            var newAvatarUrl = await _fileService.SaveFileAsync(imageStream, fileName, "avatars", cancellationToken);
+            user.AvatarUrl = newAvatarUrl;
+
+            _unitOfWork.Repository<ApplicationUser>().Update(user);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            if (!string.IsNullOrWhiteSpace(oldAvatarUrl) && oldAvatarUrl.StartsWith("/uploads/avatars/"))
+            {
+                _fileService.DeleteFile(oldAvatarUrl);
+            }
+
+            return await GetProfileAsync(userId, cancellationToken);
+        }
+
         public async Task<bool> ChangePasswordAsync(int userId, ChangePasswordDto dto, CancellationToken cancellationToken = default)
         {
             var user = await _unitOfWork.Repository<ApplicationUser>().GetByIdAsync(userId, cancellationToken);
@@ -281,6 +309,7 @@ namespace Limousine.Application.Services
                 FullName = u.FullName,
                 Email = u.Email,
                 PhoneNumber = u.PhoneNumber,
+                AvatarUrl = u.AvatarUrl,
                 Role = u.Role,
                 IsActive = u.IsActive,
                 CreatedAt = u.CreatedAt
@@ -298,6 +327,64 @@ namespace Limousine.Application.Services
                 FullName = user.FullName,
                 Email = user.Email,
                 PhoneNumber = user.PhoneNumber,
+                AvatarUrl = user.AvatarUrl,
+                Role = user.Role,
+                IsActive = user.IsActive,
+                CreatedAt = user.CreatedAt
+            };
+        }
+
+        public async Task<UserDto> CreateUserAsync(CreateUserDto dto, CancellationToken cancellationToken = default)
+        {
+            ValidatePasswordPolicy(dto.Password);
+
+            var email = dto.Email.Trim().ToLower();
+            var exists = await _unitOfWork.Repository<ApplicationUser>()
+                .AnyAsync(u => u.Email == email, cancellationToken);
+
+            if (exists)
+            {
+                throw new InvalidOperationException($"An account with email '{dto.Email}' already exists.");
+            }
+
+            var normalizedPhone = PhoneHelper.NormalizeNorthAmericanPhone(dto.PhoneNumber);
+            var user = new ApplicationUser
+            {
+                FullName = dto.FullName.Trim(),
+                Email = email,
+                PasswordHash = HashPassword(dto.Password),
+                PhoneNumber = normalizedPhone,
+                Role = Enum.IsDefined(typeof(UserRole), dto.Role) ? dto.Role : UserRole.Customer,
+                IsActive = dto.IsActive,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await _unitOfWork.Repository<ApplicationUser>().AddAsync(user, cancellationToken);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            if (user.Role == UserRole.Customer)
+            {
+                var names = user.FullName.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+                var customer = new Customer
+                {
+                    UserId = user.Id,
+                    FirstName = names.Length > 0 ? names[0] : user.FullName,
+                    LastName = names.Length > 1 ? names[1] : string.Empty,
+                    Email = user.Email,
+                    PhoneNumber = normalizedPhone,
+                    CreatedAt = DateTime.UtcNow
+                };
+                await _unitOfWork.Repository<Customer>().AddAsync(customer, cancellationToken);
+                await _unitOfWork.CompleteAsync(cancellationToken);
+            }
+
+            return new UserDto
+            {
+                Id = user.Id,
+                FullName = user.FullName,
+                Email = user.Email,
+                PhoneNumber = user.PhoneNumber,
+                AvatarUrl = user.AvatarUrl,
                 Role = user.Role,
                 IsActive = user.IsActive,
                 CreatedAt = user.CreatedAt
@@ -313,6 +400,33 @@ namespace Limousine.Application.Services
             _unitOfWork.Repository<ApplicationUser>().Update(user);
             await _unitOfWork.CompleteAsync(cancellationToken);
             return true;
+        }
+
+        public async Task<UserDto?> UpdateUserRoleAsync(int id, UserRole role, CancellationToken cancellationToken = default)
+        {
+            if (!Enum.IsDefined(typeof(UserRole), role))
+            {
+                throw new InvalidOperationException("Invalid role specified.");
+            }
+
+            var user = await _unitOfWork.Repository<ApplicationUser>().GetByIdAsync(id, cancellationToken);
+            if (user == null) return null;
+
+            user.Role = role;
+            _unitOfWork.Repository<ApplicationUser>().Update(user);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            return new UserDto
+            {
+                Id = user.Id,
+                FullName = user.FullName,
+                Email = user.Email,
+                PhoneNumber = user.PhoneNumber,
+                AvatarUrl = user.AvatarUrl,
+                Role = user.Role,
+                IsActive = user.IsActive,
+                CreatedAt = user.CreatedAt
+            };
         }
 
         private static void ValidatePasswordPolicy(string password)

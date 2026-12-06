@@ -12,10 +12,12 @@ namespace Limousine.API.Controllers
     public class SettingsController : BaseApiController
     {
         private readonly ISettingService _settingService;
+        private readonly IEmailService _emailService;
 
-        public SettingsController(ISettingService settingService)
+        public SettingsController(ISettingService settingService, IEmailService emailService)
         {
             _settingService = settingService;
+            _emailService = emailService;
         }
 
         [HttpGet]
@@ -43,6 +45,20 @@ namespace Limousine.API.Controllers
         {
             var updated = await _settingService.UpdateSettingAsync(key, dto.Value, cancellationToken);
             return HandleResult(updated, "Setting updated successfully");
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost("test-booking-email")]
+        [ProducesResponseType(typeof(ApiResponse), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        public async Task<ActionResult<ApiResponse>> TestBookingEmail([FromQuery] string? recipient, CancellationToken cancellationToken)
+        {
+            var result = await _emailService.SendTestBookingNotificationAsync(recipient, cancellationToken);
+            if (!result.Sent)
+            {
+                return HandleBadRequest(result.Message);
+            }
+            return HandleSuccess(result.Message);
         }
     }
 }

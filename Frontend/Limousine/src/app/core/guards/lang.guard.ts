@@ -8,7 +8,7 @@ export const langGuard: CanActivateFn = (route, state) => {
 
   const lang = route.paramMap.get('lang')?.toLowerCase();
 
-  if (lang === 'en' || lang === 'fr') {
+  if (lang === 'en' || lang === 'fr' || lang === 'ar') {
     languageService.initLanguageFromRoute(lang);
     return true;
   }

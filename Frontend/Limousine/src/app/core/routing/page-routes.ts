@@ -11,7 +11,7 @@ export type ViewName =
 export type PageView = Exclude<ViewName, 'home'>;
 
 /** The page name in the URL, for each language */
-export const PAGE_SLUGS: Record<PageView, Record<SupportedLanguage, string>> = {
+export const PAGE_SLUGS: Record<PageView, Record<'en' | 'fr', string>> = {
   airport:         { en: "airport-transfers", fr: "transferts-aeroport" },
   experiences:     { en: "private-city-experiences", fr: "experiences-privees-en-ville" },
   cityToCity:      { en: "city-to-city", fr: "transferts-entre-villes" },
@@ -48,7 +48,9 @@ const LEGACY_SLUGS: Record<string, PageView> = {
 };
 
 export function slugFor(view: ViewName, lang: SupportedLanguage): string {
-  return view === 'home' ? '' : PAGE_SLUGS[view][lang];
+  if (view === 'home') return '';
+  const entry = PAGE_SLUGS[view];
+  return lang === 'fr' ? entry.fr : entry.en;
 }
 
 /** ['/', 'fr', 'chauffeur-prive'] ready for routerLink and router.navigate */

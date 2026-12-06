@@ -1,13 +1,22 @@
-import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy, PLATFORM_ID, inject, signal, computed, OnInit } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { UsersService } from '../../../core/services/users.service';
 import { AdminBadgeService } from '../../../core/services/admin-badge.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { resolveMediaUrl } from '../../../core/utils/media.utils';
 import { UserItem } from '../../../core/interfaces/api.models';
 import { UserDetailModalComponent } from '../user-detail-modal/user-detail-modal.component';
+import { UserCreateModalComponent } from '../user-create-modal/user-create-modal.component';
+import { AdminLoadingStateComponent } from '../../../shared/components/admin-state/admin-loading-state.component';
+import { AdminErrorStateComponent } from '../../../shared/components/admin-state/admin-error-state.component';
+import { AdminEmptyStateComponent } from '../../../shared/components/admin-state/admin-empty-state.component';
+import { AdminPaginationComponent } from '../../../shared/components/admin-pagination/admin-pagination.component';
+import { exportToCsv } from '../../../core/utils/export.utils';
 
 @Component({
   selector: 'app-users-list',
@@ -16,7 +25,12 @@ import { UserDetailModalComponent } from '../user-detail-modal/user-detail-modal
     CommonModule,
     FormsModule,
     TranslocoPipe,
-    UserDetailModalComponent
+    UserDetailModalComponent,
+    UserCreateModalComponent,
+    AdminLoadingStateComponent,
+    AdminErrorStateComponent,
+    AdminEmptyStateComponent,
+    AdminPaginationComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './users-list.component.html',
@@ -28,12 +42,18 @@ export class UsersListComponent implements OnInit {
   readonly authService = inject(AuthService);
   private readonly langService = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
+  private readonly toast = inject(ToastService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly platformId = inject(PLATFORM_ID);
 
   readonly users = signal<UserItem[]>([]);
   readonly loading = signal<boolean>(true);
+  readonly loadError = signal<boolean>(false);
+  readonly errorKey = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
   readonly togglingId = signal<number | null>(null);
+  readonly roleUpdatingId = signal<number | null>(null);
 
   // Search & Role filters
   readonly searchQuery = signal<string>('');
@@ -42,6 +62,7 @@ export class UsersListComponent implements OnInit {
   // Modal State
   readonly selectedUserForModal = signal<UserItem | null>(null);
   readonly isModalOpen = signal<boolean>(false);
+  readonly isCreateModalOpen = signal<boolean>(false);
 
   // Current logged in admin
   readonly currentUser = computed(() => this.authService.currentUser());
@@ -55,8 +76,13 @@ export class UsersListComponent implements OnInit {
     if (u.roleName) return u.roleName;
     const r = (u as any).role;
     if (r === 1 || r === '1' || r === 'Admin') return 'Admin';
+    if (r === 3 || r === '3' || r === 'Employee') return 'Employee';
     if (r === 2 || r === '2' || r === 'Customer') return 'Customer';
     return String(r || 'Customer');
+  }
+
+  getUserAvatar(u: UserItem): string | null {
+    return resolveMediaUrl(u.avatarUrl);
   }
 
   readonly filteredUsers = computed(() => {
@@ -81,28 +107,67 @@ export class UsersListComponent implements OnInit {
     return {
       total: all.length,
       admins: all.filter(u => this.getRoleName(u).toLowerCase() === 'admin').length,
+      employees: all.filter(u => this.getRoleName(u).toLowerCase() === 'employee').length,
       customers: all.filter(u => this.getRoleName(u).toLowerCase() === 'customer').length,
       active: all.filter(u => u.isActive).length
     };
   });
 
+  readonly currentPage = signal<number>(1);
+  readonly pageSize = signal<number>(10);
+
+  readonly paginatedUsers = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize();
+    return this.filteredUsers().slice(start, start + this.pageSize());
+  });
+
+  onPageSizeChange(size: number): void {
+    this.pageSize.set(size);
+    this.currentPage.set(1);
+  }
+
+  exportCsv(): void {
+    const headers = ['Full Name', 'Email', 'Phone', 'Role', 'Status', 'Created At'];
+    const rows = this.filteredUsers().map(u => [
+      u.fullName, u.email, u.phoneNumber || '', this.getRoleName(u), u.isActive ? 'Active' : 'Inactive', u.createdAt
+    ]);
+    exportToCsv(`users-${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
+    this.toast.success(this.transloco.translate('common.exportSuccess'));
+  }
+
   ngOnInit(): void {
-    this.loadUsers();
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadUsers();
+    }
+    this.route.queryParams.subscribe(params => {
+      if (typeof params['search'] === 'string') {
+        this.searchQuery.set(params['search']);
+        this.currentPage.set(1);
+      }
+    });
   }
 
   loadUsers(): void {
     this.loading.set(true);
+    this.loadError.set(false);
+    this.errorKey.set(null);
     this.errorMessage.set(null);
 
     this.usersService.getUsers().subscribe({
       next: (res) => {
         this.loading.set(false);
+        this.loadError.set(false);
         this.users.set(res.data || []);
       },
       error: (err) => {
         this.loading.set(false);
-        const msg = err?.error?.message || this.transloco.translate('users.errorLoading');
-        this.errorMessage.set(msg);
+        this.loadError.set(true);
+        const serverMsg = err?.error?.message;
+        if (serverMsg) {
+          this.errorMessage.set(serverMsg);
+        } else {
+          this.errorKey.set('users.errorLoading');
+        }
       }
     });
   }
@@ -117,6 +182,24 @@ export class UsersListComponent implements OnInit {
     this.selectedUserForModal.set(null);
   }
 
+  openCreateModal(): void {
+    this.isCreateModalOpen.set(true);
+  }
+
+  closeCreateModal(): void {
+    this.isCreateModalOpen.set(false);
+  }
+
+  onUserCreated(createdUser: UserItem): void {
+    this.closeCreateModal();
+    if (createdUser) {
+      this.users.update(list => [createdUser, ...list]);
+    } else {
+      this.loadUsers();
+    }
+    this.adminBadgeService.refresh();
+  }
+
   isCurrentUser(user: UserItem | null): boolean {
     if (!user) return false;
     const cur = this.currentUser();
@@ -125,7 +208,9 @@ export class UsersListComponent implements OnInit {
 
   toggleUserStatus(user: UserItem): void {
     if (this.isCurrentUser(user)) {
-      this.errorMessage.set(this.transloco.translate('users.cannotDeactivateSelf'));
+      const msg = this.transloco.translate('users.cannotDeactivateSelf');
+      this.errorMessage.set(msg);
+      this.toast.error(msg);
       return;
     }
 
@@ -141,19 +226,42 @@ export class UsersListComponent implements OnInit {
           list.map(u => u.id === user.id ? { ...u, isActive: nextStatus } : u)
         );
 
-        // Also update modal selected user if open
         const curModal = this.selectedUserForModal();
         if (curModal && curModal.id === user.id) {
           this.selectedUserForModal.set({ ...curModal, isActive: nextStatus });
         }
 
-        this.successMessage.set(this.transloco.translate('users.statusUpdatedSuccess'));
+        const msg = this.transloco.translate('users.statusUpdatedSuccess');
+        this.successMessage.set(msg);
+        this.toast.success(msg);
         setTimeout(() => this.successMessage.set(null), 4000);
       },
       error: (err) => {
         this.togglingId.set(null);
         const msg = err?.error?.message || this.transloco.translate('users.statusUpdateError');
         this.errorMessage.set(msg);
+        this.toast.error(msg);
+      }
+    });
+  }
+
+  changeUserRole(user: UserItem, newRole: string): void {
+    if (this.isCurrentUser(user) || this.getRoleName(user) === newRole) return;
+
+    this.roleUpdatingId.set(user.id);
+    this.usersService.updateRole(user.id, newRole).subscribe({
+      next: (res) => {
+        this.roleUpdatingId.set(null);
+        const updatedRole = res.data?.roleName || res.data?.role || newRole;
+        this.users.update(list =>
+          list.map(u => u.id === user.id ? { ...u, role: updatedRole, roleName: updatedRole } : u)
+        );
+        this.toast.success(this.transloco.translate('users.roleUpdatedSuccess'));
+      },
+      error: (err) => {
+        this.roleUpdatingId.set(null);
+        this.toast.error(err?.error?.message || this.transloco.translate('users.roleUpdateError'));
+        this.loadUsers();
       }
     });
   }

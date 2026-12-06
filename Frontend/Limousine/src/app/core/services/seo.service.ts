@@ -7,7 +7,11 @@ import { ViewName, slugFor } from '../routing/page-routes';
 // Change it to the real site domain (used on the server when window is not available)
 const SITE_URL = 'https://limousine.example.com';
 
-type PageMeta = Record<SupportedLanguage, { title: string; description: string }>;
+type PageMeta = {
+  en: { title: string; description: string };
+  fr: { title: string; description: string };
+  ar?: { title: string; description: string };
+};
 
 const PAGE_META: Record<ViewName, PageMeta> = {
   home: {
@@ -120,13 +124,15 @@ export class SeoService {
 
   /** Title + description + canonical + hreflang for one page in one language */
   updateSeo(lang: SupportedLanguage, view: ViewName): void {
-    const meta = (PAGE_META[view] ?? PAGE_META.home)[lang];
+    const entry = PAGE_META[view] ?? PAGE_META.home;
+    const meta = entry[lang] ?? entry.en;
 
     this.titleService.setTitle(meta.title);
     this.metaService.updateTag({ name: 'description', content: meta.description });
     this.metaService.updateTag({ property: 'og:title', content: meta.title });
     this.metaService.updateTag({ property: 'og:description', content: meta.description });
-    this.metaService.updateTag({ property: 'og:locale', content: lang === 'fr' ? 'fr_CA' : 'en_CA' });
+    const ogLocale = lang === 'fr' ? 'fr_CA' : lang === 'ar' ? 'ar_SA' : 'en_CA';
+    this.metaService.updateTag({ property: 'og:locale', content: ogLocale });
 
     this.updateLinkTags(lang, view);
   }
@@ -177,6 +183,7 @@ clearFaqSchema(): void {
     this.setOrUpdateLinkTag('canonical', url(lang));
     this.setOrUpdateLinkTag('alternate', url('en'), 'en');
     this.setOrUpdateLinkTag('alternate', url('fr'), 'fr');
+    this.setOrUpdateLinkTag('alternate', url('ar'), 'ar');
     this.setOrUpdateLinkTag('alternate', url('en'), 'x-default');
   }
 

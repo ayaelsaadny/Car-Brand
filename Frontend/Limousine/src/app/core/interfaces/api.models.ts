@@ -90,6 +90,7 @@ export interface ServiceItem {
   createdAt?: string;
   updatedAt?: string;
   totalBookings?: number;
+  translations?: Record<string, EntityTranslation>;
 }
 
 export interface CreateServiceRequest {
@@ -155,6 +156,7 @@ export interface Category {
   servicesCount?: number;
   createdAt?: string;
   updatedAt?: string;
+  translations?: Record<string, EntityTranslation>;
 }
 
 export interface CreateCategoryRequest {
@@ -191,7 +193,7 @@ export interface WebsiteSetting {
   group?: string;
 }
 
-export type RoleType = 'Admin' | 'Customer';
+export type RoleType = 'Admin' | 'Employee' | 'Customer';
 
 export interface User {
   id: number;
@@ -199,6 +201,7 @@ export interface User {
   email: string;
   role: RoleType | string;
   phoneNumber?: string;
+  avatarUrl?: string;
   token?: string;
 }
 
@@ -208,6 +211,7 @@ export interface AuthResponse {
   fullName?: string;
   email?: string;
   role?: string;
+  avatarUrl?: string;
   user?: User;
   expiresAt?: string;
 }
@@ -221,6 +225,7 @@ export interface CustomerProfile {
   firstName: string;
   lastName: string;
   address?: string;
+  avatarUrl?: string;
   role: string;
   createdAt: string;
   totalBookings: number;
@@ -245,10 +250,24 @@ export interface UserItem {
   fullName: string;
   email: string;
   phoneNumber?: string;
+  avatarUrl?: string;
   role: string;
   roleName?: string;
   isActive: boolean;
   createdAt: string;
+}
+
+export interface CreateUserRequest {
+  fullName: string;
+  email: string;
+  phoneNumber: string;
+  password: string;
+  role: string;
+  isActive: boolean;
+}
+
+export interface UpdateUserRoleRequest {
+  role: string;
 }
 
 export interface ToggleUserStatusRequest {

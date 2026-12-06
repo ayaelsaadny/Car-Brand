@@ -3,7 +3,11 @@ using Limousine.API.Extensions;
 using Limousine.Application.DTOs;
 using Limousine.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -12,6 +16,13 @@ namespace Limousine.API.Controllers
     [Authorize]
     public class AccountController : BaseApiController
     {
+        private static readonly HashSet<string> AllowedAvatarExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".jpg", ".jpeg", ".png", ".webp"
+        };
+
+        private const long MaxAvatarSizeBytes = 5 * 1024 * 1024; // 5 MB
+
         private readonly IAuthService _authService;
 
         public AccountController(IAuthService authService)
@@ -59,6 +70,40 @@ namespace Limousine.API.Controllers
 
             var updatedProfile = await _authService.UpdateProfileAsync(userId.Value, dto, cancellationToken);
             return HandleResult(updatedProfile, "Profile updated successfully");
+        }
+
+        [HttpPost("avatar")]
+        [Consumes("multipart/form-data")]
+        [ProducesResponseType(typeof(ApiResponse<CustomerProfileDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        public async Task<ActionResult<ApiResponse<CustomerProfileDto>>> UploadAvatar(IFormFile file, CancellationToken cancellationToken)
+        {
+            var userId = User.GetUserId();
+            if (!userId.HasValue)
+            {
+                return Unauthorized(new ApiResponse(401, "User ID not found in claims."));
+            }
+
+            if (file == null || file.Length == 0)
+            {
+                return BadRequest(new ApiResponse(400, "No image file was uploaded."));
+            }
+
+            if (file.Length > MaxAvatarSizeBytes)
+            {
+                return BadRequest(new ApiResponse(400, $"Image file size exceeds the maximum limit of {MaxAvatarSizeBytes / (1024 * 1024)}MB."));
+            }
+
+            var extension = Path.GetExtension(file.FileName);
+            if (string.IsNullOrWhiteSpace(extension) || !AllowedAvatarExtensions.Contains(extension))
+            {
+                return BadRequest(new ApiResponse(400, "Invalid image format. Allowed formats: .jpg, .jpeg, .png, .webp."));
+            }
+
+            using var stream = file.OpenReadStream();
+            var updatedProfile = await _authService.UploadAvatarAsync(userId.Value, stream, file.FileName, cancellationToken);
+            return HandleResult(updatedProfile, "Profile photo updated successfully");
         }
 
         [HttpPost("change-password")]

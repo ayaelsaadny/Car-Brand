@@ -31,4 +31,13 @@ export class AccountService {
   changePassword(dto: ChangePasswordRequest): Observable<ApiResponse<void>> {
     return this.http.post<ApiResponse<void>>(`${this.apiUrl}/Account/change-password`, dto);
   }
+
+  /**
+   * Uploads a profile avatar image for the current user
+   */
+  uploadAvatar(file: File): Observable<ApiResponse<{ avatarUrl: string }>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<ApiResponse<{ avatarUrl: string }>>(`${this.apiUrl}/Account/avatar`, formData);
+  }
 }

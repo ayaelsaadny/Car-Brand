@@ -744,6 +744,79 @@
   background: #20ba5a;
 }
 
+.btn-unpublish {
+  flex: 1;
+  background: #f8fafc;
+  color: #b45309;
+  border: 1px solid #f59e0b;
+}
+
+.btn-unpublish:hover:not(:disabled) {
+  background: #fffbeb;
+}
+
+.modal-confirm {
+  max-width: 440px;
+}
+
+.modal-body-confirm {
+  padding: 20px 24px;
+}
+
+.confirm-msg {
+  color: #334155;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  margin: 0 0 14px 0;
+}
+
+.review-preview-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.85rem;
+  color: #0a1f44;
+}
+
+.preview-comment {
+  margin: 6px 0 0 0;
+  color: #5b6679;
+  font-style: italic;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.btn-modal-secondary {
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0a1f44;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-modal-danger {
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: none;
+  background: #dc2626;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-modal-danger:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
 .spinner-sm {
   width: 18px;
   height: 18px;

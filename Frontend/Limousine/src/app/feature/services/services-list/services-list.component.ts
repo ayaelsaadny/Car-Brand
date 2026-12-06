@@ -1,5 +1,5 @@
-import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy, PLATFORM_ID, inject, signal, computed, OnInit } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminServicesService } from '../../../core/services/admin-services.service';
@@ -8,6 +8,11 @@ import { AuthService } from '../../../core/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { ServiceItem, Category } from '../../../core/interfaces/api.models';
 import { ServiceFormComponent } from '../service-form/service-form.component';
+import { AdminLoadingStateComponent } from '../../../shared/components/admin-state/admin-loading-state.component';
+import { AdminErrorStateComponent } from '../../../shared/components/admin-state/admin-error-state.component';
+import { AdminEmptyStateComponent } from '../../../shared/components/admin-state/admin-empty-state.component';
+import { ToastService } from '../../../core/services/toast.service';
+import { resolveMediaUrl } from '../../../core/utils/media.utils';
 
 @Component({
   selector: 'app-services-list',
@@ -16,7 +21,10 @@ import { ServiceFormComponent } from '../service-form/service-form.component';
     CommonModule,
     FormsModule,
     TranslocoPipe,
-    ServiceFormComponent
+    ServiceFormComponent,
+    AdminLoadingStateComponent,
+    AdminErrorStateComponent,
+    AdminEmptyStateComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './services-list.component.html',
@@ -28,12 +36,21 @@ export class ServicesListComponent implements OnInit {
   readonly authService = inject(AuthService);
   private readonly langService = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
+  private readonly toast = inject(ToastService);
+  private readonly platformId = inject(PLATFORM_ID);
+
+  readonly draggedServiceId = signal<number | null>(null);
+  readonly dragOverServiceId = signal<number | null>(null);
+  readonly reorderingId = signal<number | null>(null);
 
   readonly services = signal<ServiceItem[]>([]);
   readonly categories = signal<Category[]>([]);
   readonly loading = signal<boolean>(true);
+  readonly loadError = signal<boolean>(false);
+  readonly errorKey = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
+  readonly failedImages = signal<Record<number, boolean>>({});
 
   // Form Modal State
   readonly isFormOpen = signal<boolean>(false);
@@ -94,12 +111,17 @@ export class ServicesListComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loadData();
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadData();
+    }
   }
 
   loadData(): void {
     this.loading.set(true);
+    this.loadError.set(false);
+    this.errorKey.set(null);
     this.errorMessage.set(null);
+    this.failedImages.set({});
 
     const adminRole = this.isAdmin();
 
@@ -114,12 +136,18 @@ export class ServicesListComponent implements OnInit {
     this.servicesService.getAllServices(undefined, adminRole).subscribe({
       next: (res) => {
         this.loading.set(false);
+        this.loadError.set(false);
         this.services.set(res.data || []);
       },
       error: (err: any) => {
         this.loading.set(false);
-        const msg = err?.error?.message || this.transloco.translate('servicesPage.errorLoading');
-        this.errorMessage.set(msg);
+        this.loadError.set(true);
+        const serverMsg = err?.error?.message;
+        if (serverMsg) {
+          this.errorMessage.set(serverMsg);
+        } else {
+          this.errorKey.set('servicesPage.errorLoading');
+        }
       }
     });
   }
@@ -140,10 +168,12 @@ export class ServicesListComponent implements OnInit {
   }
 
   onServiceSaved(savedService: ServiceItem): void {
-    this.closeFormModal();
     const isEdit = !!this.editingService();
+    this.closeFormModal();
     const key = isEdit ? 'servicesPage.updatedSuccess' : 'servicesPage.createdSuccess';
-    this.successMessage.set(this.transloco.translate(key));
+    const msg = this.transloco.translate(key);
+    this.successMessage.set(msg);
+    this.toast.success(msg);
     setTimeout(() => this.successMessage.set(null), 4000);
     this.loadData();
   }
@@ -159,12 +189,15 @@ export class ServicesListComponent implements OnInit {
         this.services.update(list =>
           list.map(s => s.id === service.id ? { ...s, isActive: nextStatus } : s)
         );
-        this.successMessage.set(this.transloco.translate('servicesPage.statusSuccess'));
+        const msg = this.transloco.translate('servicesPage.statusSuccess');
+        this.successMessage.set(msg);
+        this.toast.success(msg);
         setTimeout(() => this.successMessage.set(null), 3000);
       },
       error: (err: any) => {
         const msg = err?.error?.message || this.transloco.translate('servicesPage.errorSaving');
         this.errorMessage.set(msg);
+        this.toast.error(msg);
       }
     });
   }
@@ -188,13 +221,80 @@ export class ServicesListComponent implements OnInit {
       next: () => {
         this.closeDeleteConfirm();
         this.services.update(list => list.filter(s => s.id !== id));
-        this.successMessage.set(this.transloco.translate('servicesPage.deletedSuccess'));
+        const msg = this.transloco.translate('servicesPage.deletedSuccess');
+        this.successMessage.set(msg);
+        this.toast.success(msg);
         setTimeout(() => this.successMessage.set(null), 4000);
       },
       error: (err: any) => {
         this.closeDeleteConfirm();
         const msg = err?.error?.message || this.transloco.translate('servicesPage.errorDeleting');
         this.errorMessage.set(msg);
+        this.toast.error(msg);
+      }
+    });
+  }
+
+  onDragStart(id: number): void {
+    if (!this.isAdmin()) return;
+    this.draggedServiceId.set(id);
+  }
+
+  onDragOver(event: DragEvent, targetId: number): void {
+    if (!this.isAdmin() || this.draggedServiceId() === null) return;
+    event.preventDefault();
+    if (this.dragOverServiceId() !== targetId) {
+      this.dragOverServiceId.set(targetId);
+    }
+  }
+
+  onDragEnd(): void {
+    this.draggedServiceId.set(null);
+    this.dragOverServiceId.set(null);
+  }
+
+  onDrop(event: DragEvent, targetId: number): void {
+    event.preventDefault();
+    const sourceId = this.draggedServiceId();
+    this.onDragEnd();
+    if (!this.isAdmin() || sourceId === null || sourceId === targetId) return;
+
+    this.reorderServices(sourceId, targetId);
+  }
+
+  moveOrder(service: ServiceItem, delta: -1 | 1): void {
+    if (!this.isAdmin()) return;
+    const list = this.filteredServices();
+    const idx = list.findIndex(s => s.id === service.id);
+    const targetIdx = idx + delta;
+    if (idx < 0 || targetIdx < 0 || targetIdx >= list.length) return;
+
+    this.reorderServices(service.id, list[targetIdx].id);
+  }
+
+  private reorderServices(sourceId: number, targetId: number): void {
+    const all = [...this.services()].sort((a, b) => a.displayOrder - b.displayOrder || a.id - b.id);
+    const fromIdx = all.findIndex(s => s.id === sourceId);
+    const toIdx = all.findIndex(s => s.id === targetId);
+    if (fromIdx < 0 || toIdx < 0) return;
+
+    const [moved] = all.splice(fromIdx, 1);
+    all.splice(toIdx, 0, moved);
+
+    const updated = all.map((item, idx) => ({ ...item, displayOrder: idx + 1 }));
+    this.services.set(updated);
+    this.reorderingId.set(sourceId);
+
+    this.servicesService.updateDisplayOrder(sourceId, toIdx + 1).subscribe({
+      next: () => {
+        this.reorderingId.set(null);
+        this.toast.success(this.transloco.translate('servicesPage.orderUpdated'));
+        this.loadData();
+      },
+      error: (err: any) => {
+        this.reorderingId.set(null);
+        this.toast.error(err?.error?.message || this.transloco.translate('servicesPage.errorSaving'));
+        this.loadData();
       }
     });
   }
@@ -225,5 +325,14 @@ export class ServicesListComponent implements OnInit {
   closeVehiclesModal(): void {
     this.selectedServiceForVehicles.set(null);
     this.availableVehiclesList.set([]);
+  }
+
+  getServiceImage(service: ServiceItem): string | null {
+    if (this.failedImages()[service.id]) return null;
+    return resolveMediaUrl(service.imageUrl || service.image);
+  }
+
+  markImageFailed(serviceId: number): void {
+    this.failedImages.update(map => ({ ...map, [serviceId]: true }));
   }
 }

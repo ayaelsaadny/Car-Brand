@@ -44,6 +44,7 @@ namespace Limousine.Application.DTOs
         public string FullName { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public string Role { get; set; } = string.Empty;
+        public string? AvatarUrl { get; set; }
         public DateTime ExpiresAt { get; set; }
     }
 
@@ -53,6 +54,7 @@ namespace Limousine.Application.DTOs
         public string FullName { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public string? PhoneNumber { get; set; }
+        public string? AvatarUrl { get; set; }
         public UserRole Role { get; set; }
         public string RoleName => Role.ToString();
         public bool IsActive { get; set; }
@@ -69,6 +71,7 @@ namespace Limousine.Application.DTOs
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
         public string? Address { get; set; }
+        public string? AvatarUrl { get; set; }
         public string Role { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
         public int TotalBookings { get; set; }
@@ -126,5 +129,34 @@ namespace Limousine.Application.DTOs
     public class ToggleUserStatusDto
     {
         public bool IsActive { get; set; }
+    }
+
+    public class CreateUserDto
+    {
+        [Required(ErrorMessage = "Full name is required")]
+        [StringLength(150, MinimumLength = 3, ErrorMessage = "Full name must be between 3 and 150 characters")]
+        public string FullName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Invalid email address format")]
+        [StringLength(150, ErrorMessage = "Email cannot exceed 150 characters")]
+        public string Email { get; set; } = string.Empty;
+
+        [NorthAmericanPhone]
+        [StringLength(30, ErrorMessage = "Phone number cannot exceed 30 characters")]
+        public string? PhoneNumber { get; set; }
+
+        [Required(ErrorMessage = "Password is required")]
+        [StringLength(100, MinimumLength = 6, ErrorMessage = "Password must be at least 6 characters long")]
+        public string Password { get; set; } = string.Empty;
+
+        public UserRole Role { get; set; } = UserRole.Customer;
+        public bool IsActive { get; set; } = true;
+    }
+
+    public class UpdateUserRoleDto
+    {
+        [Required]
+        public UserRole Role { get; set; }
     }
 }
