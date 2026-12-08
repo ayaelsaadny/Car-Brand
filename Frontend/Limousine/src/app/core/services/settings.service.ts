@@ -48,4 +48,14 @@ export class SettingsService {
     const requests = items.map(item => this.updateSetting(item.key, item.value));
     return forkJoin(requests);
   }
+
+  /**
+   * Sends a test new-booking email to the configured owner address (Admin only)
+   */
+  testBookingEmail(recipient?: string): Observable<ApiResponse<void>> {
+    const url = recipient
+      ? `${this.endpoint}/test-booking-email?recipient=${encodeURIComponent(recipient)}`
+      : `${this.endpoint}/test-booking-email`;
+    return this.http.post<ApiResponse<void>>(url, {});
+  }
 }

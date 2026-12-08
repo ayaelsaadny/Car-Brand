@@ -117,7 +117,7 @@
             @if (b.estimatedPrice) {
               <div class="detail-row">
                 <span class="detail-label">{{ 'bookingsPage.price' | transloco }}:</span>
-                <span class="detail-val gold">{{ b.estimatedPrice }} SAR</span>
+                <span class="detail-val gold">{{ b.estimatedPrice }} {{ currencyService.currency() }}</span>
               </div>
             }
           </div>

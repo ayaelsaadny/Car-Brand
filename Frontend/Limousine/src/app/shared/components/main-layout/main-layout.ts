@@ -1,10 +1,13 @@
-import { Component, HostListener, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { Component, HostListener, OnInit, PLATFORM_ID, computed, inject, input, output, signal } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LanguageService } from '../../../core/services/language.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { AdminBadgeService } from '../../../core/services/admin-badge.service';
 import { PublicService } from '../../../core/services/public.service';
+import { resolveMediaUrl } from '../../../core/utils/media.utils';
 import { LanguageSwitcherComponent } from '../language-switcher/language-switcher.component';
 
 export interface NavItem {
@@ -14,6 +17,13 @@ export interface NavItem {
   iconClass?: string;
   iconKey?: 'globe' | 'dashboard' | 'vehicles' | 'bookings' | 'services' | 'categories' | 'users' | 'settings' | 'profile' | 'reviews';
   badge?: string | number;
+  group?: 'main' | 'operations' | 'content' | 'management' | 'account';
+}
+
+export interface NavGroup {
+  key: string;
+  label: string;
+  items: NavItem[];
 }
 
 export interface LayoutUser {
@@ -26,9 +36,12 @@ export interface LayoutUser {
   selector: 'app-main-layout',
   standalone: true,
   imports: [
+    CommonModule,
+    FormsModule,
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
+    TranslocoPipe,
     LanguageSwitcherComponent
   ],
   templateUrl: './main-layout.html',
@@ -41,6 +54,7 @@ export class MainLayoutComponent implements OnInit {
   readonly adminBadgeService = inject(AdminBadgeService);
   private readonly publicService = inject(PublicService);
   private readonly router = inject(Router);
+  private readonly platformId = inject(PLATFORM_ID);
 
   readonly currentLang = this.languageService.currentLang;
 
@@ -48,7 +62,7 @@ export class MainLayoutComponent implements OnInit {
   logoUrl = input<string | null>(null);
   navItems = input<NavItem[] | null>(null);
   user = input<LayoutUser | null>(null);
-  dir = input<'rtl' | 'ltr'>('ltr');
+  dir = input<'rtl' | 'ltr' | null>(null);
   logoutLabel = input<string | null>(null);
 
   logout = output<void>();
@@ -56,7 +70,23 @@ export class MainLayoutComponent implements OnInit {
   readonly siteName = signal<string>('OUDY');
   readonly dynamicLogoUrl = signal<string>('assets/logo/logo-white.png');
 
+  // Admin Sidebar & Header Interactive States
+  readonly sidebarOpen = signal(false);
+  readonly sidebarCollapsed = signal(false);
+  readonly globalSearchQuery = signal<string>('');
+  readonly searchFocused = signal<boolean>(false);
+  readonly notificationsOpen = signal<boolean>(false);
+  readonly profileMenuOpen = signal<boolean>(false);
+
   ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      try {
+        this.sidebarCollapsed.set(localStorage.getItem('admin_sidebar_collapsed') === 'true');
+      } catch {
+        // ignore storage errors
+      }
+    }
+
     this.publicService.getSettings().subscribe({
       next: (data) => {
         const comp = data.find(s => s.key === 'CompanyName')?.value;
@@ -65,6 +95,18 @@ export class MainLayoutComponent implements OnInit {
         if (logo) this.dynamicLogoUrl.set(logo);
       }
     });
+  }
+
+  toggleCollapse(): void {
+    const next = !this.sidebarCollapsed();
+    this.sidebarCollapsed.set(next);
+    if (isPlatformBrowser(this.platformId)) {
+      try {
+        localStorage.setItem('admin_sidebar_collapsed', String(next));
+      } catch {
+        // ignore
+      }
+    }
   }
 
   readonly computedAppName = computed<string>(() => {
@@ -77,7 +119,6 @@ export class MainLayoutComponent implements OnInit {
     return this.logoUrl() || this.dynamicLogoUrl();
   });
 
-  // Current active user for header display
   readonly currentUserDisplay = computed<LayoutUser>(() => {
     const custom = this.user();
     if (custom) return custom;
@@ -86,7 +127,8 @@ export class MainLayoutComponent implements OnInit {
     if (u) {
       return {
         name: u.fullName,
-        subtitle: u.role
+        subtitle: u.role,
+        avatarUrl: resolveMediaUrl(u.avatarUrl) || undefined
       };
     }
     return {
@@ -95,105 +137,247 @@ export class MainLayoutComponent implements OnInit {
     };
   });
 
-  // Reactive computed nav items that update dynamically based on user role and language
-  readonly computedNavItems = computed<NavItem[]>(() => {
-    const custom = this.navItems();
-    if (custom && custom.length > 0) return custom;
+  readonly isStaffOrAdmin = computed(() => this.authService.isAdmin() || this.authService.isEmployee());
 
+  readonly groupedNav = computed<NavGroup[]>(() => {
+    const custom = this.navItems();
     const lang = this.languageService.currentLang();
+
+    if (custom && custom.length > 0) {
+      return [{ key: 'custom', label: '', items: custom }];
+    }
+
     const isAdmin = this.authService.isAdmin();
     const isEmployee = this.authService.isEmployee();
     const isCustomer = this.authService.isCustomer();
 
-    const items: NavItem[] = [
-      { label: this.transloco.translate('nav.publicSite'), link: `/${lang}`, iconKey: 'globe' }
-    ];
-
-    // Admin sees all operational pages + Users Management + Settings + Profile
-    const bookingsBadge = this.adminBadgeService.bookingsBadge();
+    const bookingsBadge = this.adminBadgeService.bookingsBadge() || this.adminBadgeService.pendingBookings().length;
     const reviewsBadge = this.adminBadgeService.reviewsBadge();
     const usersBadge = this.adminBadgeService.usersBadge();
 
     if (isAdmin) {
-      items.push(
-        { label: this.transloco.translate('nav.dashboard'), link: `/${lang}/dashboard`, iconKey: 'dashboard' },
-        { label: this.transloco.translate('nav.vehicles'), link: `/${lang}/vehicles`, iconKey: 'vehicles' },
+      return [
         {
-          label: this.transloco.translate('nav.bookings'),
-          link: `/${lang}/bookings`,
-          iconKey: 'bookings',
-          badge: bookingsBadge > 0 ? bookingsBadge : undefined
-        },
-        { label: this.transloco.translate('nav.services'), link: `/${lang}/services`, iconKey: 'services' },
-        { label: this.transloco.translate('nav.categories'), link: `/${lang}/categories`, iconKey: 'categories' },
-        {
-          label: this.transloco.translate('nav.reviews'),
-          link: `/${lang}/reviews`,
-          iconKey: 'reviews',
-          badge: reviewsBadge > 0 ? reviewsBadge : undefined
+          key: 'main',
+          label: '',
+          items: [
+            { label: this.transloco.translate('nav.dashboard'), link: `/${lang}/dashboard`, iconKey: 'dashboard' }
+          ]
         },
         {
-          label: this.transloco.translate('nav.users'),
-          link: `/${lang}/users`,
-          iconKey: 'users',
-          badge: usersBadge > 0 ? usersBadge : undefined
+          key: 'operations',
+          label: this.transloco.translate('nav.groupOperations'),
+          items: [
+            {
+              label: this.transloco.translate('nav.bookings'),
+              link: `/${lang}/bookings`,
+              iconKey: 'bookings',
+              badge: bookingsBadge > 0 ? bookingsBadge : undefined
+            },
+            { label: this.transloco.translate('nav.vehicles'), link: `/${lang}/vehicles`, iconKey: 'vehicles' }
+          ]
         },
-        { label: this.transloco.translate('nav.settings'), link: `/${lang}/settings`, iconKey: 'settings' },
-        { label: this.transloco.translate('nav.profile'), link: `/${lang}/account/profile`, iconKey: 'profile' }
-      );
-    } else if (isEmployee) {
-      // Employee sees fleet operations but NOT Users management or Settings
-      items.push(
-        { label: this.transloco.translate('nav.dashboard'), link: `/${lang}/dashboard`, iconKey: 'dashboard' },
-        { label: this.transloco.translate('nav.vehicles'), link: `/${lang}/vehicles`, iconKey: 'vehicles' },
         {
-          label: this.transloco.translate('nav.bookings'),
-          link: `/${lang}/bookings`,
-          iconKey: 'bookings',
-          badge: bookingsBadge > 0 ? bookingsBadge : undefined
+          key: 'content',
+          label: this.transloco.translate('nav.groupContent'),
+          items: [
+            { label: this.transloco.translate('nav.services'), link: `/${lang}/services`, iconKey: 'services' },
+            { label: this.transloco.translate('nav.categories'), link: `/${lang}/categories`, iconKey: 'categories' },
+            {
+              label: this.transloco.translate('nav.reviews'),
+              link: `/${lang}/reviews`,
+              iconKey: 'reviews',
+              badge: reviewsBadge > 0 ? reviewsBadge : undefined
+            }
+          ]
         },
-        { label: this.transloco.translate('nav.services'), link: `/${lang}/services`, iconKey: 'services' },
-        { label: this.transloco.translate('nav.categories'), link: `/${lang}/categories`, iconKey: 'categories' },
-        { label: this.transloco.translate('nav.profile'), link: `/${lang}/account/profile`, iconKey: 'profile' }
-      );
-    } else if (isCustomer) {
-      // Customer sees their bookings & customer profile
-      items.push(
-        { label: this.transloco.translate('nav.myBookings'), link: `/${lang}/customer/bookings`, iconKey: 'bookings' },
-        { label: this.transloco.translate('nav.profile'), link: `/${lang}/customer/profile`, iconKey: 'profile' }
-      );
-    } else {
-      // Unauthenticated fallback
-      items.push(
-        { label: this.transloco.translate('nav.login'), link: `/${lang}/auth/login`, iconKey: 'profile' }
-      );
+        {
+          key: 'management',
+          label: this.transloco.translate('nav.groupManagement'),
+          items: [
+            {
+              label: this.transloco.translate('nav.users'),
+              link: `/${lang}/users`,
+              iconKey: 'users',
+              badge: usersBadge > 0 ? usersBadge : undefined
+            },
+            { label: this.transloco.translate('nav.settings'), link: `/${lang}/settings`, iconKey: 'settings' }
+          ]
+        }
+      ];
     }
 
-    return items;
+    if (isEmployee) {
+      return [
+        {
+          key: 'main',
+          label: '',
+          items: [
+            { label: this.transloco.translate('nav.dashboard'), link: `/${lang}/dashboard`, iconKey: 'dashboard' }
+          ]
+        },
+        {
+          key: 'operations',
+          label: this.transloco.translate('nav.groupOperations'),
+          items: [
+            {
+              label: this.transloco.translate('nav.bookings'),
+              link: `/${lang}/bookings`,
+              iconKey: 'bookings',
+              badge: bookingsBadge > 0 ? bookingsBadge : undefined
+            },
+            { label: this.transloco.translate('nav.vehicles'), link: `/${lang}/vehicles`, iconKey: 'vehicles' }
+          ]
+        },
+        {
+          key: 'content',
+          label: this.transloco.translate('nav.groupContent'),
+          items: [
+            { label: this.transloco.translate('nav.services'), link: `/${lang}/services`, iconKey: 'services' },
+            { label: this.transloco.translate('nav.categories'), link: `/${lang}/categories`, iconKey: 'categories' }
+          ]
+        }
+      ];
+    }
+
+    if (isCustomer) {
+      return [
+        {
+          key: 'account',
+          label: '',
+          items: [
+            { label: this.transloco.translate('nav.myBookings'), link: `/${lang}/customer/bookings`, iconKey: 'bookings' },
+            { label: this.transloco.translate('nav.profile'), link: `/${lang}/customer/profile`, iconKey: 'profile' }
+          ]
+        }
+      ];
+    }
+
+    return [
+      {
+        key: 'auth',
+        label: '',
+        items: [
+          { label: this.transloco.translate('nav.login'), link: `/${lang}/auth/login`, iconKey: 'profile' }
+        ]
+      }
+    ];
   });
+
+  readonly globalSearchResults = computed(() => {
+    const q = this.globalSearchQuery().trim().toLowerCase();
+    if (!q || q.length < 2) return { bookings: [], users: [] };
+
+    const matchedBookings = this.adminBadgeService.recentBookings()
+      .filter(b =>
+        b.bookingReference?.toLowerCase().includes(q) ||
+        b.customerName?.toLowerCase().includes(q) ||
+        b.customerPhone?.toLowerCase().includes(q) ||
+        b.serviceName?.toLowerCase().includes(q)
+      )
+      .slice(0, 4);
+
+    const matchedUsers = this.authService.isAdmin()
+      ? this.adminBadgeService.recentUsers()
+          .filter(u =>
+            u.fullName?.toLowerCase().includes(q) ||
+            u.email?.toLowerCase().includes(q) ||
+            u.phoneNumber?.toLowerCase().includes(q)
+          )
+          .slice(0, 4)
+      : [];
+
+    return { bookings: matchedBookings, users: matchedUsers };
+  });
+
+  readonly pendingNotifications = computed(() => this.adminBadgeService.pendingBookings().slice(0, 5));
+
+  readonly notificationCount = computed(() =>
+    this.adminBadgeService.bookingsBadge() || this.adminBadgeService.pendingBookings().length
+  );
 
   readonly computedLogoutLabel = computed<string>(() => {
     const custom = this.logoutLabel();
     if (custom) return custom;
-    // Dependency on currentLang signal to recompute on language switch
     const _ = this.languageService.currentLang();
     return this.transloco.translate('nav.logout') || 'Logout';
   });
 
-  sidebarOpen = signal(false);
+  navigateToSearchBooking(term: string): void {
+    this.searchFocused.set(false);
+    this.globalSearchQuery.set('');
+    this.router.navigate([`/${this.currentLang()}/bookings`], { queryParams: { search: term } });
+  }
+
+  navigateToSearchUser(term: string): void {
+    this.searchFocused.set(false);
+    this.globalSearchQuery.set('');
+    this.router.navigate([`/${this.currentLang()}/users`], { queryParams: { search: term } });
+  }
+
+  onSearchEnter(): void {
+    const q = this.globalSearchQuery().trim();
+    if (!q) return;
+    this.navigateToSearchBooking(q);
+  }
+
+  toggleNotifications(event: Event): void {
+    event.stopPropagation();
+    this.profileMenuOpen.set(false);
+    this.notificationsOpen.update(v => !v);
+  }
+
+  toggleProfileMenu(event: Event): void {
+    event.stopPropagation();
+    this.notificationsOpen.set(false);
+    this.profileMenuOpen.update(v => !v);
+  }
+
+  goToBookingsFromNotifications(): void {
+    this.notificationsOpen.set(false);
+    this.adminBadgeService.markBookingsAsSeen();
+    this.router.navigate([`/${this.currentLang()}/bookings`]);
+  }
+
+  goToProfile(): void {
+    this.profileMenuOpen.set(false);
+    const target = this.authService.isCustomer()
+      ? `/${this.currentLang()}/customer/profile`
+      : `/${this.currentLang()}/account/profile`;
+    this.router.navigate([target]);
+  }
+
+  goToSettings(): void {
+    this.profileMenuOpen.set(false);
+    this.router.navigate([`/${this.currentLang()}/settings`]);
+  }
+
   toggle() { this.sidebarOpen.update(v => !v); }
   close()  { this.sidebarOpen.set(false); }
 
   onLogout(): void {
+    this.profileMenuOpen.set(false);
     this.logout.emit();
     this.authService.logout();
     const lang = this.languageService.currentLang();
     this.router.navigateByUrl(`/${lang}`);
   }
 
+  @HostListener('document:click')
+  onDocClick(): void {
+    this.searchFocused.set(false);
+    this.notificationsOpen.set(false);
+    this.profileMenuOpen.set(false);
+  }
+
   @HostListener('window:resize')
   onResize() { if (window.innerWidth > 992) this.close(); }
 
   @HostListener('document:keydown.escape')
-  onEsc() { this.close(); }
+  onEsc() {
+    this.close();
+    this.searchFocused.set(false);
+    this.notificationsOpen.set(false);
+    this.profileMenuOpen.set(false);
+  }
 }

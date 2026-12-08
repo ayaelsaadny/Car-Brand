@@ -1,5 +1,5 @@
-import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy, PLATFORM_ID, inject, signal, computed, OnInit } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -8,10 +8,17 @@ import { PublicService } from '../../../core/services/public.service';
 import { AdminBadgeService } from '../../../core/services/admin-badge.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { CurrencyService } from '../../../core/services/currency.service';
 import { BookingRequestItem } from '../../../core/interfaces/api.models';
 import { BookingDetailModalComponent } from '../booking-detail-modal/booking-detail-modal.component';
 import { BookingActionModalComponent, BookingActionType } from '../booking-action-modal/booking-action-modal.component';
 import { BookingCreateModalComponent } from '../booking-create-modal/booking-create-modal.component';
+import { AdminLoadingStateComponent } from '../../../shared/components/admin-state/admin-loading-state.component';
+import { AdminErrorStateComponent } from '../../../shared/components/admin-state/admin-error-state.component';
+import { AdminEmptyStateComponent } from '../../../shared/components/admin-state/admin-empty-state.component';
+import { AdminPaginationComponent } from '../../../shared/components/admin-pagination/admin-pagination.component';
+import { exportToCsv } from '../../../core/utils/export.utils';
 
 @Component({
   selector: 'app-bookings-list',
@@ -22,7 +29,11 @@ import { BookingCreateModalComponent } from '../booking-create-modal/booking-cre
     TranslocoPipe,
     BookingDetailModalComponent,
     BookingActionModalComponent,
-    BookingCreateModalComponent
+    BookingCreateModalComponent,
+    AdminLoadingStateComponent,
+    AdminErrorStateComponent,
+    AdminEmptyStateComponent,
+    AdminPaginationComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bookings-list.component.html',
@@ -35,11 +46,16 @@ export class BookingsListComponent implements OnInit {
   readonly authService = inject(AuthService);
   private readonly langService = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
+  private readonly toast = inject(ToastService);
+  readonly currencyService = inject(CurrencyService);
   private readonly route = inject(ActivatedRoute);
+  private readonly platformId = inject(PLATFORM_ID);
 
   readonly bookings = signal<BookingRequestItem[]>([]);
   readonly loading = signal<boolean>(true);
   readonly actionLoading = signal<boolean>(false);
+  readonly loadError = signal<boolean>(false);
+  readonly errorKey = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
   readonly copiedReviewBookingId = signal<number | null>(null);
@@ -54,6 +70,47 @@ export class BookingsListComponent implements OnInit {
   // Filter & Search Signals
   readonly searchQuery = signal<string>('');
   readonly statusFilter = signal<string>('all');
+  readonly currentPage = signal<number>(1);
+  readonly pageSize = signal<number>(10);
+
+  readonly paginatedBookings = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize();
+    return this.filteredBookings().slice(start, start + this.pageSize());
+  });
+
+  onSearchChange(q: string): void {
+    this.searchQuery.set(q);
+    this.currentPage.set(1);
+  }
+
+  onStatusFilterChange(status: string): void {
+    this.statusFilter.set(status);
+    this.currentPage.set(1);
+  }
+
+  onPageSizeChange(size: number): void {
+    this.pageSize.set(size);
+    this.currentPage.set(1);
+  }
+
+  exportCsv(): void {
+    const headers = ['Reference', 'Client Name', 'Email', 'Phone', 'Service', 'Vehicle', 'Pickup', 'Dropoff', 'Date', `Fare (${this.currencyService.currency()})`, 'Status'];
+    const rows = this.filteredBookings().map(b => [
+      b.bookingReference,
+      b.customerName,
+      b.customerEmail,
+      b.customerPhone,
+      b.serviceName,
+      b.vehicleName || '',
+      b.pickupLocation,
+      b.dropoffLocation,
+      b.pickupDateTime || b.pickupDate,
+      b.estimatedPrice ?? '',
+      b.statusName || b.status
+    ]);
+    exportToCsv(`bookings-${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
+    this.toast.success(this.transloco.translate('common.exportSuccess'));
+  }
 
   // Role permissions
   readonly isStaff = computed(() => this.authService.isStaff());
@@ -101,10 +158,16 @@ export class BookingsListComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loadBookings();
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadBookings();
+    }
     this.route.queryParams.subscribe(params => {
       if (params['create'] === 'true') {
         this.openCreateModal();
+      }
+      if (typeof params['search'] === 'string') {
+        this.searchQuery.set(params['search']);
+        this.currentPage.set(1);
       }
     });
   }
@@ -119,13 +182,17 @@ export class BookingsListComponent implements OnInit {
 
   onBookingCreated(item: BookingRequestItem): void {
     this.closeCreateModal();
-    this.successMessage.set(this.transloco.translate('bookingsPage.createdSuccess') || 'Booking reservation created successfully.');
+    const msg = this.transloco.translate('bookingsPage.createdSuccess') || 'Booking reservation created successfully.';
+    this.successMessage.set(msg);
+    this.toast.success(msg);
     setTimeout(() => this.successMessage.set(null), 4000);
     this.loadBookings();
   }
 
   loadBookings(): void {
     this.loading.set(true);
+    this.loadError.set(false);
+    this.errorKey.set(null);
     this.errorMessage.set(null);
 
     // If customer, fetch user's own bookings; if staff/admin, fetch all fleet bookings
@@ -136,12 +203,18 @@ export class BookingsListComponent implements OnInit {
     fetchObs.subscribe({
       next: (res) => {
         this.loading.set(false);
+        this.loadError.set(false);
         this.bookings.set(res.data || []);
       },
       error: (err) => {
         this.loading.set(false);
-        const msg = err?.error?.message || this.transloco.translate('bookingsPage.errorLoading');
-        this.errorMessage.set(msg);
+        this.loadError.set(true);
+        const serverMsg = err?.error?.message;
+        if (serverMsg) {
+          this.errorMessage.set(serverMsg);
+        } else {
+          this.errorKey.set('bookingsPage.errorLoading');
+        }
       }
     });
   }
@@ -202,15 +275,19 @@ export class BookingsListComponent implements OnInit {
   private handleActionSuccess(updated: BookingRequestItem, msgKey: string): void {
     this.actionLoading.set(false);
     this.closeActionModal();
-    this.successMessage.set(this.transloco.translate(msgKey));
+    const msg = this.transloco.translate(msgKey);
+    this.successMessage.set(msg);
+    this.toast.success(msg);
     setTimeout(() => this.successMessage.set(null), 4000);
     this.bookings.update(list => list.map(b => b.id === updated.id ? updated : b));
+    this.adminBadgeService.refresh();
   }
 
   private handleActionError(err: any): void {
     this.actionLoading.set(false);
     const msg = err?.error?.message || this.transloco.translate('bookingsPage.errorAction');
     this.errorMessage.set(msg);
+    this.toast.error(msg);
   }
 
   copyReviewLink(booking: BookingRequestItem): void {
@@ -221,7 +298,9 @@ export class BookingsListComponent implements OnInit {
           const reviewUrl = origin ? `${origin}/${this.currentLang}/review?token=${res.data.token}` : res.data.reviewUrl;
           navigator.clipboard.writeText(reviewUrl).then(() => {
             this.copiedReviewBookingId.set(booking.id);
-            this.successMessage.set(this.transloco.translate('reviews.admin.copied') || 'Review link copied!');
+            const msg = this.transloco.translate('reviews.admin.copied') || 'Review link copied!';
+            this.successMessage.set(msg);
+            this.toast.success(msg);
             setTimeout(() => {
               this.copiedReviewBookingId.set(null);
               this.successMessage.set(null);
@@ -232,6 +311,7 @@ export class BookingsListComponent implements OnInit {
       error: (err: any) => {
         const msg = err?.error?.message || 'Failed to retrieve review link';
         this.errorMessage.set(msg);
+        this.toast.error(msg);
       }
     });
   }

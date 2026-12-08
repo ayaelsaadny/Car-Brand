@@ -132,7 +132,7 @@
         <div class="form-row form-row-3">
           <div class="form-group flex-1">
             <label class="form-label" for="vehPrice">
-              <span>{{ 'vehiclesPage.priceHour' | transloco }} (SAR)</span>
+              <span>{{ 'vehiclesPage.priceHour' | transloco }} ({{ currencyService.currency() }})</span>
               <span class="required-star">*</span>
             </label>
             <input

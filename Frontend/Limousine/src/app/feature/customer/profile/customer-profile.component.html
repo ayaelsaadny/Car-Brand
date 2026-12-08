@@ -69,13 +69,23 @@
       <div class="profile-overview-card">
         <div class="avatar-wrap">
           <div class="avatar-circle">
-            <svg class="icon-xl text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-              <circle cx="12" cy="7" r="4"/>
-            </svg>
+            @if (avatarPreviewUrl; as avatar) {
+              <img [src]="avatar" [alt]="profile()?.fullName || 'Avatar'" class="avatar-img" />
+            } @else {
+              <svg class="icon-xl text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            }
           </div>
           <span class="vip-crest-badge">VIP</span>
         </div>
+
+        <label class="btn-upload-avatar" [class.disabled]="uploadingAvatar()">
+          <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onAvatarSelected($event)" [disabled]="uploadingAvatar()" hidden />
+          <span>{{ (uploadingAvatar() ? 'account.photoUploading' : (avatarPreviewUrl ? 'account.changePhoto' : 'account.uploadPhoto')) | transloco }}</span>
+        </label>
+        <span class="avatar-hint">{{ 'account.photoHint' | transloco }}</span>
 
         <h3 class="overview-name">{{ profile()?.fullName }}</h3>
         <span class="overview-email">{{ profile()?.email }}</span>

@@ -18,6 +18,14 @@
       </div>
 
       <div class="header-actions">
+        <button type="button" class="btn-luxury-secondary" (click)="exportCsv()" [disabled]="filteredVehicles().length === 0">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>{{ 'common.exportCsv' | transloco }}</span>
+        </button>
+
         <button type="button" class="btn-luxury-secondary" (click)="loadVehicles()" [disabled]="loading()">
           <svg class="icon-sm" [class.spin]="loading()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
             <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.19"/>
@@ -93,14 +101,14 @@
     </div>
   }
 
-  @if (errorMessage()) {
+  @if ((errorMessage() || errorKey()) && !loadError()) {
     <div class="alert alert-danger">
       <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="10"/>
         <line x1="12" y1="8" x2="12" y2="12"/>
         <line x1="12" y1="16" x2="12.01" y2="16"/>
       </svg>
-      <span>{{ errorMessage() }}</span>
+      <span>{{ errorMessage() || (errorKey()! | transloco) }}</span>
     </div>
   }
 
@@ -164,24 +172,23 @@
   <!-- Table Card -->
   <section class="table-card">
     @if (loading()) {
-      <div class="loading-state">
-        <div class="spinner-luxury"></div>
-        <p class="loading-text">{{ 'common.loading' | transloco }}</p>
-      </div>
+      <app-admin-loading-state variant="table" messageKey="common.loading" />
+    } @else if (loadError()) {
+      <app-admin-error-state
+        messageKey="vehiclesPage.errorLoading"
+        [rawMessage]="errorMessage()"
+        (retry)="loadVehicles()"
+      />
     } @else if (filteredVehicles().length === 0) {
-      <div class="empty-state">
-        <div class="empty-icon-wrap">
-          <svg class="empty-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="8" y1="12" x2="16" y2="12"/>
-          </svg>
-        </div>
-        <h3 class="empty-title">{{ 'vehiclesPage.noVehicles' | transloco }}</h3>
-        <p class="empty-desc">No executive vehicles found matching your current filter.</p>
-      </div>
+      <app-admin-empty-state
+        titleKey="vehiclesPage.emptyTitle"
+        descriptionKey="vehiclesPage.emptyDescription"
+        [actionLabelKey]="isAdmin() ? 'vehiclesPage.addVehicle' : ''"
+        (action)="openCreateModal()"
+      />
     } @else {
       <div class="table-responsive">
-        <table class="data-table">
+        <table class="data-table mobile-cards-table">
           <thead>
             <tr>
               <th>{{ 'vehiclesPage.name' | transloco }}</th>
@@ -196,9 +203,9 @@
             </tr>
           </thead>
           <tbody>
-            @for (veh of filteredVehicles(); track veh.id) {
+            @for (veh of paginatedVehicles(); track veh.id) {
               <tr>
-                <td>
+                <td [attr.data-label]="'vehiclesPage.name' | transloco">
                   <div class="veh-cell">
                     <div class="veh-avatar" [class.showcase-border]="veh.isDefault">
                       <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -218,24 +225,24 @@
                     </div>
                   </div>
                 </td>
-                <td>
+                <td [attr.data-label]="'vehiclesPage.make' | transloco">
                   <div class="model-cell">
                     <span class="make-text">{{ veh.make }} {{ veh.model }}</span>
                     <span class="year-text">Model {{ veh.year }}</span>
                   </div>
                 </td>
-                <td>
+                <td [attr.data-label]="'vehiclesPage.plate' | transloco">
                   <span class="plate-badge">{{ veh.licensePlate }}</span>
                 </td>
-                <td>
+                <td [attr.data-label]="'vehiclesPage.capacity' | transloco">
                   <span class="capacity-pill">
                     {{ veh.passengerCapacity }} Seats • {{ veh.luggageCapacity }} Luggage
                   </span>
                 </td>
-                <td>
-                  <span class="price-val">{{ veh.pricePerHour }} SAR / hr</span>
+                <td [attr.data-label]="'vehiclesPage.priceHour' | transloco">
+                  <span class="price-val">{{ veh.pricePerHour }} {{ currencyService.currency() }} / hr</span>
                 </td>
-                <td>
+                <td [attr.data-label]="'vehiclesPage.status' | transloco">
                   <span class="status-indicator" [class.active]="veh.isActive" [class.inactive]="!veh.isActive">
                     <span class="status-dot"></span>
                     <span>{{ veh.isActive ? ('vehiclesPage.active' | transloco) : ('vehiclesPage.inactive' | transloco) }}</span>
@@ -244,7 +251,7 @@
 
                 <!-- Admin Action Buttons -->
                 @if (isAdmin()) {
-                  <td class="text-right">
+                  <td class="text-right" [attr.data-label]="'vehiclesPage.actions' | transloco">
                     <div class="action-buttons">
                       <button
                         type="button"
@@ -309,6 +316,13 @@
           </tbody>
         </table>
       </div>
+      <app-admin-pagination
+        [totalItems]="filteredVehicles().length"
+        [pageSize]="pageSize()"
+        [currentPage]="currentPage()"
+        (pageChange)="currentPage.set($event)"
+        (pageSizeChange)="onPageSizeChange($event)"
+      />
     }
   </section>
 

@@ -8,6 +8,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PublicService } from '../../core/services/public.service';
 import { AuthService } from '../../core/services/auth.service';
 import { LanguageService } from '../../core/services/language.service';
+import { CurrencyService } from '../../core/services/currency.service';
 import { SeoService } from '../../core/services/seo.service';
 import { ViewName, linkFor, viewForPath, serviceViewFor, isServiceView } from '../../core/routing/page-routes';
 import { RevealDirective } from './reveal.directive';
@@ -56,6 +57,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly adminBadgeService = inject(AdminBadgeService);
   readonly authService = inject(AuthService);
   readonly langService = inject(LanguageService);
+  readonly currencyService = inject(CurrencyService);
   private readonly transloco = inject(TranslocoService);
   private readonly seoService = inject(SeoService);
     private readonly titleService = inject(Title);

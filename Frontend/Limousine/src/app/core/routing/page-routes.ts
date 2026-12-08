@@ -18,7 +18,7 @@ export const isServiceView = (v: string): v is ServiceView => v.startsWith('svc:
 export const serviceViewFor = (slug: string): ServiceView => `svc:${slug.trim().toLowerCase()}`;
 
 /** The page name in the URL, for each language */
-export const PAGE_SLUGS: Record<PageView, Record<SupportedLanguage, string>> = {
+export const PAGE_SLUGS: Record<PageView, Record<'en' | 'fr', string>> = {
   airport:         { en: "airport-transfers", fr: "transferts-aeroport" },
   experiences:     { en: "private-city-experiences", fr: "experiences-privees-en-ville" },
   cityToCity:      { en: "city-to-city", fr: "transferts-entre-villes" },
@@ -57,7 +57,8 @@ const LEGACY_SLUGS: Record<string, PageView> = {
 export function slugFor(view: ViewName, lang: SupportedLanguage): string {
   if (view === 'home') return '';
   if (isServiceView(view)) return `${SERVICE_PATH}/${view.slice(4)}`;
-  return PAGE_SLUGS[view][lang];
+  const entry = PAGE_SLUGS[view];
+  return lang === 'fr' ? entry.fr : entry.en;
 }
 
 /** ['/', 'fr', 'chauffeur-prive'] ready for routerLink and router.navigate */

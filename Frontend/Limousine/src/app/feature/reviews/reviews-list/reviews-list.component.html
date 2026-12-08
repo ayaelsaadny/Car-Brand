@@ -2,8 +2,8 @@
   <!-- Page Header -->
   <div class="page-header">
     <div>
-      <h1 class="page-title">Client Reviews</h1>
-      <p class="page-subtitle">View and moderate client feedback and ratings</p>
+      <h1 class="page-title">{{ 'reviews.admin.title' | transloco }}</h1>
+      <p class="page-subtitle">{{ 'reviews.admin.subtitle' | transloco }}</p>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-create-invite" (click)="copyDirectReviewLink()">
@@ -11,14 +11,14 @@
           <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
           <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
         </svg>
-        <span>{{ copiedLink() ? 'Copied Link!' : 'Copy Review Link' }}</span>
+        <span>{{ (copiedLink() ? 'reviews.admin.inviteCopiedBtn' : 'reviews.admin.generateLinkBtn') | transloco }}</span>
       </button>
 
       <button type="button" class="btn-create-invite btn-wa-header" (click)="shareDirectWhatsApp()">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
           <path d="M17.472 14.382c-.301-.15-1.78-.877-2.056-.977-.276-.1-.477-.15-.678.15-.2.3-.778.977-.954 1.177-.175.2-.351.226-.652.075-.3-.15-1.266-.467-2.41-1.487-.89-.793-1.49-1.773-1.666-2.073-.175-.3-.019-.462.13-.611.136-.134.301-.351.451-.527.151-.176.201-.301.302-.502.1-.2.05-.376-.026-.526-.075-.15-.677-1.631-.928-2.235-.244-.588-.493-.508-.678-.518l-.578-.01c-.2 0-.527.075-.803.376s-1.054 1.029-1.054 2.508 1.079 2.91 1.23 3.111c.15.201 2.124 3.243 5.145 4.55.719.31 1.28.497 1.718.636.722.23 1.378.197 1.898.119.579-.087 1.78-.727 2.03-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.351zM12.04 2C6.52 2 2.04 6.48 2.04 12c0 1.94.55 3.75 1.51 5.28L2 22l4.88-1.52C8.36 21.43 10.14 22 12.04 22c5.52 0 10-4.48 10-10S17.56 2 12.04 2z"/>
         </svg>
-        <span>Share via WhatsApp</span>
+        <span>{{ 'reviews.admin.inviteSendWhatsapp' | transloco }}</span>
       </button>
     </div>
   </div>
@@ -26,19 +26,19 @@
   <!-- Status Tabs -->
   <div class="filter-tabs">
     <button type="button" class="tab-btn" [class.active]="currentTab() === 'all'" (click)="setTab('all')">
-      All Reviews
+      {{ 'reviews.status.all' | transloco }}
       <span class="tab-count">{{ counts().all }}</span>
     </button>
     <button type="button" class="tab-btn tab-pending" [class.active]="currentTab() === 'pending'" (click)="setTab('pending')">
-      Pending
+      {{ 'reviews.admin.statusPending' | transloco }}
       <span class="tab-count badge-warning">{{ counts().pending }}</span>
     </button>
     <button type="button" class="tab-btn tab-approved" [class.active]="currentTab() === 'approved'" (click)="setTab('approved')">
-      Approved
+      {{ 'reviews.admin.statusApproved' | transloco }}
       <span class="tab-count badge-success">{{ counts().approved }}</span>
     </button>
     <button type="button" class="tab-btn tab-rejected" [class.active]="currentTab() === 'rejected'" (click)="setTab('rejected')">
-      Rejected
+      {{ 'reviews.admin.statusRejected' | transloco }}
       <span class="tab-count badge-danger">{{ counts().rejected }}</span>
     </button>
   </div>
@@ -136,21 +136,25 @@
   </div>
 
   <!-- Loading State -->
-  <div *ngIf="loading()" class="loading-state">
-    <div class="spinner"></div>
-    <span>Loading reviews...</span>
-  </div>
+  <app-admin-loading-state *ngIf="loading()" variant="grid" messageKey="common.loading" />
+
+  <!-- Error State -->
+  <app-admin-error-state
+    *ngIf="!loading() && loadError()"
+    messageKey="reviews.admin.errorLoading"
+    [rawMessage]="errorMessage()"
+    (retry)="loadReviews()"
+  />
 
   <!-- Empty State -->
-  <div *ngIf="!loading() && filteredReviews().length === 0" class="empty-state">
-    <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
-      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-    </svg>
-    <p>No reviews found matching your filter criteria.</p>
-  </div>
+  <app-admin-empty-state
+    *ngIf="!loading() && !loadError() && filteredReviews().length === 0"
+    titleKey="reviews.admin.emptyTitle"
+    descriptionKey="reviews.admin.emptyDesc"
+  />
 
   <!-- Reviews Cards Grid -->
-  <div *ngIf="!loading() && filteredReviews().length > 0" class="reviews-grid">
+  <div *ngIf="!loading() && !loadError() && filteredReviews().length > 0" class="reviews-grid">
     <div *ngFor="let r of filteredReviews()" class="admin-review-card" [class.pending-card]="!r.isApproved && !r.reviewedAt">
       <div class="card-top">
         <div class="author-block">
@@ -159,7 +163,7 @@
             <div class="author-name-row">
               <strong class="author-name">{{ r.authorName }}</strong>
               <span class="author-type-badge" [class.guest-badge]="r.isGuest">
-                {{ r.isGuest ? 'Guest Client' : 'Registered Client' }}
+                {{ (r.isGuest ? 'reviews.admin.guest' : 'reviews.admin.registered') | transloco }}
               </span>
             </div>
             <span class="author-meta">
@@ -171,13 +175,13 @@
         <!-- Status Badge -->
         <div>
           <span *ngIf="!r.isApproved && !r.reviewedAt" class="status-badge badge-pending">
-            Pending
+            {{ 'reviews.admin.statusPending' | transloco }}
           </span>
           <span *ngIf="r.isApproved" class="status-badge badge-approved">
-            Approved
+            {{ 'reviews.admin.statusApproved' | transloco }}
           </span>
           <span *ngIf="!r.isApproved && !!r.reviewedAt" class="status-badge badge-rejected">
-            Rejected
+            {{ 'reviews.admin.statusRejected' | transloco }}
           </span>
         </div>
       </div>
@@ -233,7 +237,7 @@
 
       <!-- Actions Toolbar -->
       <div class="card-actions">
-        <!-- Approve button -->
+        <!-- Pending or Rejected -> Approve -->
         <button *ngIf="!r.isApproved"
                 type="button"
                 class="btn-action btn-approve"
@@ -242,11 +246,11 @@
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
             <polyline points="20 6 9 17 4 12"/>
           </svg>
-          <span>Approve</span>
+          <span>{{ 'reviews.admin.approveBtn' | transloco }}</span>
         </button>
 
-        <!-- Reject button -->
-        <button *ngIf="r.isApproved || (!r.isApproved && !r.reviewedAt)"
+        <!-- Pending -> Reject (strong) -->
+        <button *ngIf="!r.isApproved && !r.reviewedAt"
                 type="button"
                 class="btn-action btn-reject"
                 [disabled]="actionLoadingId() === r.id"
@@ -255,19 +259,63 @@
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
-          <span>Reject</span>
+          <span>{{ 'reviews.admin.rejectBtn' | transloco }}</span>
         </button>
 
-        <!-- Delete button -->
+        <!-- Already Approved -> Subtle Hide / Unpublish toggle -->
+        <button *ngIf="r.isApproved"
+                type="button"
+                class="btn-action btn-unpublish"
+                [disabled]="actionLoadingId() === r.id"
+                (click)="reject(r)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+          <span>{{ 'reviews.admin.unpublishBtn' | transloco }}</span>
+        </button>
+
+        <!-- Delete button -> Opens Confirmation Modal -->
         <button type="button"
                 class="btn-action btn-delete"
                 [disabled]="actionLoadingId() === r.id"
-                (click)="deleteReview(r)"
-                aria-label="Delete review">
+                (click)="openDeleteConfirm(r)"
+                [attr.aria-label]="'reviews.admin.deleteBtn' | transloco">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="3 6 5 6 21 6"></polyline>
             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
           </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Luxury Delete Confirmation Modal -->
+  <div *ngIf="deletingReview() as target" class="modal-backdrop" (click)="closeDeleteConfirm()">
+    <div class="modal-card modal-confirm" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h2>{{ 'reviews.admin.deleteModalTitle' | transloco }}</h2>
+        </div>
+        <button type="button" class="btn-close-modal" (click)="closeDeleteConfirm()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body-confirm">
+        <p class="confirm-msg">{{ 'reviews.admin.deleteModalMessage' | transloco }}</p>
+        <div class="review-preview-box">
+          <strong>{{ target.authorName }}</strong> — {{ target.rating }}/5 ★
+          <p *ngIf="target.comment" class="preview-comment">“{{ target.comment }}”</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-modal-secondary" (click)="closeDeleteConfirm()">
+          {{ 'common.cancel' | transloco }}
+        </button>
+        <button type="button" class="btn-modal-danger" [disabled]="actionLoadingId() === target.id" (click)="executeDelete()">
+          {{ 'reviews.admin.confirmDeleteBtn' | transloco }}
         </button>
       </div>
     </div>

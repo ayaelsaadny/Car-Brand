@@ -213,15 +213,72 @@ namespace Limousine.Infrastracture.Data.Seed
 
                     var settings = new List<WebsiteSetting>
                     {
-                        new WebsiteSetting { Key = "CompanyName", Value = "Premier Limousine Luxury Fleet", Description = "Company business title", Group = "General" },
-                        new WebsiteSetting { Key = "ContactEmail", Value = "support@limousine.com", Description = "Primary support email address", Group = "Contact" },
-                        new WebsiteSetting { Key = "ContactPhone", Value = "+1 (800) 555-0199", Description = "24/7 Dispatch phone line", Group = "Contact" },
-                        new WebsiteSetting { Key = "Currency", Value = "USD", Description = "Base billing currency", Group = "Billing" },
+                        new WebsiteSetting { Key = "CompanyName", Value = "OUDY Executive Fleet", Description = "Company business title", Group = "General" },
+                        new WebsiteSetting { Key = "ContactEmail", Value = "Mo.waheed80@gmail.com", Description = "Primary support email address", Group = "Contact" },
+                        new WebsiteSetting { Key = "BookingNotificationEmail", Value = "Mo.waheed80@gmail.com", Description = "Site owner email(s) notified on every new booking (comma-separated)", Group = "Contact" },
+                        new WebsiteSetting { Key = "AdminPortalBaseUrl", Value = "http://localhost:4200", Description = "Base URL of the Admin Portal used in booking notification email links", Group = "General" },
+                        new WebsiteSetting { Key = "ContactPhone", Value = "+1 438 989 1189", Description = "24/7 Dispatch phone line", Group = "Contact" },
+                        new WebsiteSetting { Key = "Currency", Value = "SAR", Description = "Base billing currency", Group = "Billing" },
                         new WebsiteSetting { Key = "DefaultVehicleId", Value = defaultVehicle?.Id.ToString() ?? "1", Description = "System default vehicle ID for single-vehicle operations", Group = "Booking" }
                     };
 
                     await context.WebsiteSettings.AddRangeAsync(settings);
                     await context.SaveChangesAsync();
+                }
+                else
+                {
+                    var existingSettings = await context.WebsiteSettings.ToListAsync();
+                    var legacyUpdates = false;
+                    foreach (var s in existingSettings)
+                    {
+                        if (s.Key == "CompanyName" && s.Value == "Premier Limousine Luxury Fleet")
+                        {
+                            s.Value = "OUDY Executive Fleet";
+                            s.UpdatedAt = DateTime.UtcNow;
+                            legacyUpdates = true;
+                        }
+                        else if (s.Key == "ContactEmail" && s.Value == "support@limousine.com")
+                        {
+                            s.Value = "Mo.waheed80@gmail.com";
+                            s.UpdatedAt = DateTime.UtcNow;
+                            legacyUpdates = true;
+                        }
+                        else if (s.Key == "ContactPhone" && s.Value == "+1 (800) 555-0199")
+                        {
+                            s.Value = "+1 438 989 1189";
+                            s.UpdatedAt = DateTime.UtcNow;
+                            legacyUpdates = true;
+                        }
+                    }
+                    if (legacyUpdates)
+                    {
+                        await context.SaveChangesAsync();
+                    }
+
+                    if (!existingSettings.Any(s => s.Key == "BookingNotificationEmail"))
+                    {
+                        var contactEmail = existingSettings.FirstOrDefault(s => s.Key == "ContactEmail")?.Value ?? "Mo.waheed80@gmail.com";
+                        await context.WebsiteSettings.AddAsync(new WebsiteSetting
+                        {
+                            Key = "BookingNotificationEmail",
+                            Value = contactEmail,
+                            Description = "Site owner email(s) notified on every new booking (comma-separated)",
+                            Group = "Contact"
+                        });
+                        await context.SaveChangesAsync();
+                    }
+
+                    if (!existingSettings.Any(s => s.Key == "AdminPortalBaseUrl"))
+                    {
+                        await context.WebsiteSettings.AddAsync(new WebsiteSetting
+                        {
+                            Key = "AdminPortalBaseUrl",
+                            Value = "http://localhost:4200",
+                            Description = "Base URL of the Admin Portal used in booking notification email links",
+                            Group = "General"
+                        });
+                        await context.SaveChangesAsync();
+                    }
                 }
 
                 // 5b. Add-only: contact keys used by the website (adds only what is missing, never overwrites)
@@ -284,6 +341,33 @@ namespace Limousine.Infrastracture.Data.Seed
                             Description = frDesc
                         });
                     }
+
+                    if (!await context.CategoryTranslations.AnyAsync(t => t.CategoryId == cat.Id && t.LanguageCode == "ar"))
+                    {
+                        var arName = cat.Name switch
+                        {
+                            "Airport Transfer" => "توصيل المطار",
+                            "Corporate Travel" => "تنقلات رجال الأعمال",
+                            "Special Events & VIP" => "المناسبات الخاصة وكبار الشخصيات",
+                            "Corporate Transportation" => "النقل التنفيذي للشركات",
+                            _ => cat.Name
+                        };
+                        var arDesc = cat.Description switch
+                        {
+                            "Punctual, stress-free transfers to and from international and private airports." => "رحلات دقيقة ومريحة من وإلى المطارات الدولية والخاصة.",
+                            "Executive transportation for business meetings, conferences, and roadshows." => "خدمة نقل تنفيذية لاجتماعات الأعمال والمؤتمرات والجولات الرسمية.",
+                            "Luxury chauffeur service for galas, weddings, and exclusive private celebrations." => "خدمة سائق خاص فاخرة للحفلات والمناسبات الخاصة وكبار الشخصيات.",
+                            _ => cat.Description
+                        };
+
+                        await context.CategoryTranslations.AddAsync(new CategoryTranslation
+                        {
+                            CategoryId = cat.Id,
+                            LanguageCode = "ar",
+                            Name = arName,
+                            Description = arDesc
+                        });
+                    }
                 }
                 await context.SaveChangesAsync();
 
@@ -324,6 +408,32 @@ namespace Limousine.Infrastracture.Data.Seed
                             LanguageCode = "fr",
                             Name = frName,
                             Description = frDesc
+                        });
+                    }
+
+                    if (!await context.ServiceTranslations.AnyAsync(t => t.ServiceId == srv.Id && t.LanguageCode == "ar"))
+                    {
+                        var arName = srv.Name switch
+                        {
+                            "VIP Airport Meet & Greet" => "استقبال VIP في المطار",
+                            "Executive Hourly Chauffeur" => "سائق تنفيذي بالساعة",
+                            "Executive Boardroom Chauffeur" => "سائق تنفيذي لمجالس الإدارة",
+                            _ => srv.Name
+                        };
+                        var arDesc = srv.Description switch
+                        {
+                            "Premium curb-side or gate meet-and-greet with flight tracking and luggage assistance." => "استقبال فاخر عند البوابة أو الصالة مع متابعة الرحلة والمساعدة في الأمتعة.",
+                            "Dedicated executive chauffeur by the hour for seamless point-to-point business travel." => "سائق تنفيذي مخصص بالساعة لتنقلات الأعمال السلسة بين الوجهات.",
+                            "Dedicated discreet chauffeur service for VIP executives and corporate delegations." => "خدمة سائق خاص بخصوصية عالية لكبار التنفيذيين والوفود الرسمية.",
+                            _ => srv.Description
+                        };
+
+                        await context.ServiceTranslations.AddAsync(new ServiceTranslation
+                        {
+                            ServiceId = srv.Id,
+                            LanguageCode = "ar",
+                            Name = arName,
+                            Description = arDesc
                         });
                     }
                 }

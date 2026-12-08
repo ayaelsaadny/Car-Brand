@@ -1,12 +1,17 @@
-import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy, PLATFORM_ID, inject, signal, computed, OnInit } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { SettingsService } from '../../../core/services/settings.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { CurrencyService } from '../../../core/services/currency.service';
 import { WebsiteSetting } from '../../../core/interfaces/api.models';
 import { SettingFormComponent } from '../setting-form/setting-form.component';
+import { AdminLoadingStateComponent } from '../../../shared/components/admin-state/admin-loading-state.component';
+import { AdminErrorStateComponent } from '../../../shared/components/admin-state/admin-error-state.component';
+import { AdminEmptyStateComponent } from '../../../shared/components/admin-state/admin-empty-state.component';
 
 @Component({
   selector: 'app-settings-list',
@@ -15,7 +20,10 @@ import { SettingFormComponent } from '../setting-form/setting-form.component';
     CommonModule,
     FormsModule,
     TranslocoPipe,
-    SettingFormComponent
+    SettingFormComponent,
+    AdminLoadingStateComponent,
+    AdminErrorStateComponent,
+    AdminEmptyStateComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './settings-list.component.html',
@@ -26,10 +34,16 @@ export class SettingsListComponent implements OnInit {
   readonly authService = inject(AuthService);
   private readonly langService = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
+  private readonly toast = inject(ToastService);
+  private readonly currencyService = inject(CurrencyService);
+  private readonly platformId = inject(PLATFORM_ID);
 
   readonly settings = signal<WebsiteSetting[]>([]);
   readonly loading = signal<boolean>(true);
   readonly saving = signal<boolean>(false);
+  readonly testingEmail = signal<boolean>(false);
+  readonly loadError = signal<boolean>(false);
+  readonly errorKey = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
 
@@ -75,22 +89,32 @@ export class SettingsListComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loadSettings();
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadSettings();
+    }
   }
 
   loadSettings(): void {
     this.loading.set(true);
+    this.loadError.set(false);
+    this.errorKey.set(null);
     this.errorMessage.set(null);
 
     this.settingsService.getAllSettings().subscribe({
       next: (res) => {
         this.loading.set(false);
+        this.loadError.set(false);
         this.settings.set(res.data || []);
       },
       error: (err: any) => {
         this.loading.set(false);
-        const msg = err?.error?.message || this.transloco.translate('settingsPage.errorLoading');
-        this.errorMessage.set(msg);
+        this.loadError.set(true);
+        const serverMsg = err?.error?.message;
+        if (serverMsg) {
+          this.errorMessage.set(serverMsg);
+        } else {
+          this.errorKey.set('settingsPage.errorLoading');
+        }
       }
     });
   }
@@ -108,8 +132,32 @@ export class SettingsListComponent implements OnInit {
 
   onSettingSaved(saved: WebsiteSetting): void {
     this.closeFormModal();
-    this.successMessage.set(this.transloco.translate('settingsPage.savedSuccess'));
+    const msg = this.transloco.translate('settingsPage.savedSuccess');
+    this.successMessage.set(msg);
+    this.toast.success(msg);
     setTimeout(() => this.successMessage.set(null), 4000);
     this.settings.update(list => list.map(s => s.key === saved.key ? saved : s));
+    if (saved.key === 'Currency') {
+      this.currencyService.setCurrency(saved.value);
+    }
+  }
+
+  sendTestEmail(): void {
+    if (!this.isAdmin() || this.testingEmail()) return;
+    this.testingEmail.set(true);
+    const notifEmail = this.settings().find(s => s.key === 'BookingNotificationEmail')?.value;
+
+    this.settingsService.testBookingEmail(notifEmail).subscribe({
+      next: (res) => {
+        this.testingEmail.set(false);
+        const msg = res?.message || this.transloco.translate('settingsPage.testEmailSent');
+        this.toast.success(msg);
+      },
+      error: (err: any) => {
+        this.testingEmail.set(false);
+        const msg = err?.error?.message || this.transloco.translate('settingsPage.testEmailFailed');
+        this.toast.error(msg);
+      }
+    });
   }
 }

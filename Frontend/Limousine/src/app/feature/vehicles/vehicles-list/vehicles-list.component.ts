@@ -1,12 +1,19 @@
-import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy, PLATFORM_ID, inject, signal, computed, OnInit } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { VehiclesService } from '../../../core/services/vehicles.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { CurrencyService } from '../../../core/services/currency.service';
 import { Vehicle, CreateVehicleRequest, UpdateVehicleRequest } from '../../../core/interfaces/api.models';
 import { VehicleFormComponent } from '../vehicle-form/vehicle-form.component';
+import { AdminLoadingStateComponent } from '../../../shared/components/admin-state/admin-loading-state.component';
+import { AdminErrorStateComponent } from '../../../shared/components/admin-state/admin-error-state.component';
+import { AdminEmptyStateComponent } from '../../../shared/components/admin-state/admin-empty-state.component';
+import { AdminPaginationComponent } from '../../../shared/components/admin-pagination/admin-pagination.component';
+import { exportToCsv } from '../../../core/utils/export.utils';
 
 @Component({
   selector: 'app-vehicles-list',
@@ -15,7 +22,11 @@ import { VehicleFormComponent } from '../vehicle-form/vehicle-form.component';
     CommonModule,
     FormsModule,
     TranslocoPipe,
-    VehicleFormComponent
+    VehicleFormComponent,
+    AdminLoadingStateComponent,
+    AdminErrorStateComponent,
+    AdminEmptyStateComponent,
+    AdminPaginationComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './vehicles-list.component.html',
@@ -26,10 +37,15 @@ export class VehiclesListComponent implements OnInit {
   readonly authService = inject(AuthService);
   private readonly langService = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
+  private readonly toast = inject(ToastService);
+  readonly currencyService = inject(CurrencyService);
+  private readonly platformId = inject(PLATFORM_ID);
 
   readonly vehicles = signal<Vehicle[]>([]);
   readonly loading = signal<boolean>(true);
   readonly saving = signal<boolean>(false);
+  readonly loadError = signal<boolean>(false);
+  readonly errorKey = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
 
@@ -79,23 +95,55 @@ export class VehiclesListComponent implements OnInit {
     };
   });
 
+  readonly currentPage = signal<number>(1);
+  readonly pageSize = signal<number>(10);
+
+  readonly paginatedVehicles = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize();
+    return this.filteredVehicles().slice(start, start + this.pageSize());
+  });
+
+  onPageSizeChange(size: number): void {
+    this.pageSize.set(size);
+    this.currentPage.set(1);
+  }
+
+  exportCsv(): void {
+    const headers = ['Name', 'Make', 'Model', 'Year', 'License Plate', 'Passengers', 'Luggage', `Hourly Rate (${this.currencyService.currency()})`, 'Active', 'Default'];
+    const rows = this.filteredVehicles().map(v => [
+      v.name, v.make, v.model, v.year, v.licensePlate, v.passengerCapacity, v.luggageCapacity, v.pricePerHour, v.isActive ? 'Yes' : 'No', v.isDefault ? 'Yes' : 'No'
+    ]);
+    exportToCsv(`fleet-${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
+    this.toast.success(this.transloco.translate('common.exportSuccess'));
+  }
+
   ngOnInit(): void {
-    this.loadVehicles();
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadVehicles();
+    }
   }
 
   loadVehicles(): void {
     this.loading.set(true);
+    this.loadError.set(false);
+    this.errorKey.set(null);
     this.errorMessage.set(null);
 
     this.vehiclesService.getAllFleetVehicles(false).subscribe({
       next: (res) => {
         this.loading.set(false);
+        this.loadError.set(false);
         this.vehicles.set(res.data || []);
       },
       error: (err) => {
         this.loading.set(false);
-        const msg = err?.error?.message || this.transloco.translate('vehiclesPage.errorLoading');
-        this.errorMessage.set(msg);
+        this.loadError.set(true);
+        const serverMsg = err?.error?.message;
+        if (serverMsg) {
+          this.errorMessage.set(serverMsg);
+        } else {
+          this.errorKey.set('vehiclesPage.errorLoading');
+        }
       }
     });
   }
@@ -126,7 +174,9 @@ export class VehiclesListComponent implements OnInit {
         next: (res) => {
           this.saving.set(false);
           this.closeFormModal();
-          this.successMessage.set(this.transloco.translate('vehiclesPage.updatedSuccess'));
+          const msg = this.transloco.translate('vehiclesPage.updatedSuccess');
+          this.successMessage.set(msg);
+          this.toast.success(msg);
           setTimeout(() => this.successMessage.set(null), 4000);
           if (res.data) {
             this.vehicles.update(list => list.map(v => v.id === event.id ? res.data : v));
@@ -138,6 +188,7 @@ export class VehiclesListComponent implements OnInit {
           this.saving.set(false);
           const msg = err?.error?.message || this.transloco.translate('vehiclesPage.errorSaving');
           this.errorMessage.set(msg);
+          this.toast.error(msg);
         }
       });
     } else {
@@ -146,7 +197,9 @@ export class VehiclesListComponent implements OnInit {
         next: (res) => {
           this.saving.set(false);
           this.closeFormModal();
-          this.successMessage.set(this.transloco.translate('vehiclesPage.createdSuccess'));
+          const msg = this.transloco.translate('vehiclesPage.createdSuccess');
+          this.successMessage.set(msg);
+          this.toast.success(msg);
           setTimeout(() => this.successMessage.set(null), 4000);
           if (res.data) {
             this.vehicles.update(list => [...list, res.data]);
@@ -158,6 +211,7 @@ export class VehiclesListComponent implements OnInit {
           this.saving.set(false);
           const msg = err?.error?.message || this.transloco.translate('vehiclesPage.errorSaving');
           this.errorMessage.set(msg);
+          this.toast.error(msg);
         }
       });
     }
@@ -174,12 +228,15 @@ export class VehiclesListComponent implements OnInit {
         this.vehicles.update(list =>
           list.map(v => v.id === vehicle.id ? { ...v, isActive: nextStatus } : v)
         );
-        this.successMessage.set(this.transloco.translate('vehiclesPage.statusSuccess'));
+        const msg = this.transloco.translate('vehiclesPage.statusSuccess');
+        this.successMessage.set(msg);
+        this.toast.success(msg);
         setTimeout(() => this.successMessage.set(null), 4000);
       },
       error: (err) => {
         const msg = err?.error?.message || this.transloco.translate('vehiclesPage.errorSaving');
         this.errorMessage.set(msg);
+        this.toast.error(msg);
       }
     });
   }
@@ -226,13 +283,16 @@ export class VehiclesListComponent implements OnInit {
       next: () => {
         this.closeDeleteConfirm();
         this.vehicles.update(list => list.filter(v => v.id !== id));
-        this.successMessage.set(this.transloco.translate('vehiclesPage.deletedSuccess'));
+        const msg = this.transloco.translate('vehiclesPage.deletedSuccess');
+        this.successMessage.set(msg);
+        this.toast.success(msg);
         setTimeout(() => this.successMessage.set(null), 4000);
       },
       error: (err) => {
         this.closeDeleteConfirm();
         const msg = err?.error?.message || this.transloco.translate('vehiclesPage.errorDeleting');
         this.errorMessage.set(msg);
+        this.toast.error(msg);
       }
     });
   }

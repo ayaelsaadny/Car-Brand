@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminServicesService } from '../../../core/services/admin-services.service';
+import { CurrencyService } from '../../../core/services/currency.service';
 import {
   ServiceItem,
   Category,
@@ -10,6 +11,7 @@ import {
   UpdateServiceRequest,
   EntityTranslation
 } from '../../../core/interfaces/api.models';
+import { resolveMediaUrl } from '../../../core/utils/media.utils';
 
 @Component({
   selector: 'app-service-form',
@@ -27,6 +29,7 @@ export class ServiceFormComponent {
   private readonly fb = inject(FormBuilder);
   private readonly servicesService = inject(AdminServicesService);
   private readonly transloco = inject(TranslocoService);
+  readonly currencyService = inject(CurrencyService);
 
   service = input<ServiceItem | null>(null);
   categories = input<Category[]>([]);
@@ -37,7 +40,8 @@ export class ServiceFormComponent {
 
   readonly saving = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
-  readonly activeTab = signal<'en' | 'fr'>('en');
+  readonly activeTab = signal<'en' | 'fr' | 'ar'>('en');
+  readonly showPreview = signal<boolean>(false);
   readonly selectedFile = signal<File | null>(null);
   readonly previewUrl = signal<string | null>(null);
   readonly galleryBusy = signal<boolean>(false);
@@ -45,6 +49,25 @@ export class ServiceFormComponent {
   // When editing, saving stays disabled until the raw EN/FR translations are loaded,
   // otherwise a quick save would overwrite the stored translations with empty values.
   readonly detailsReady = signal<boolean>(true);
+
+  get previewTitle(): string {
+    const v = this.form.value;
+    if (this.activeTab() === 'fr') return v.nameFr || v.name || 'Service Preview';
+    if (this.activeTab() === 'ar') return v.nameAr || v.name || 'معاينة الخدمة';
+    return v.name || 'Service Preview';
+  }
+
+  get previewDescription(): string {
+    const v = this.form.value;
+    if (this.activeTab() === 'fr') return v.descriptionFr || v.description || '';
+    if (this.activeTab() === 'ar') return v.descriptionAr || v.description || '';
+    return v.description || '';
+  }
+
+  get previewCategoryName(): string {
+    const catId = Number(this.form.value.categoryId);
+    return this.categories().find(c => c.id === catId)?.name || 'Luxury Fleet';
+  }
 
   readonly form: FormGroup = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
@@ -57,6 +80,8 @@ export class ServiceFormComponent {
     buttonTextFr: [''],
     slug: ['', [Validators.maxLength(150), Validators.pattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)]],
     gallery: [''],
+    nameAr: ['', [Validators.maxLength(100)]],
+    descriptionAr: ['', [Validators.maxLength(500)]],
     categoryId: [null, [Validators.required]],
     price: [null, [Validators.min(0)]],
     fromLocation: ['', [Validators.maxLength(250)]],
@@ -75,6 +100,9 @@ export class ServiceFormComponent {
       const srv = this.service();
       const cats = this.categories();
       if (srv) {
+        const transEn = srv.translations?.['en'];
+        const transFr = srv.translations?.['fr'];
+        const transAr = srv.translations?.['ar'];
         this.form.patchValue({
           name: srv.name,
           description: srv.description || '',
@@ -84,6 +112,8 @@ export class ServiceFormComponent {
           descriptionFr: '',
           pageContentFr: '',
           buttonTextFr: '',
+          nameAr: transAr?.name || '',
+          descriptionAr: transAr?.description || '',
           slug: srv.slug || '',
           gallery: this.parseGallery(srv.galleryJson).join('\n'),
           categoryId: srv.categoryId,
@@ -95,7 +125,7 @@ export class ServiceFormComponent {
           isActive: srv.isActive,
           allowVehicleSelection: srv.allowVehicleSelection
         });
-        this.previewUrl.set(srv.imageUrl || srv.image || null);
+        this.previewUrl.set(resolveMediaUrl(srv.imageUrl || srv.image));
         this.detailsReady.set(false);
         this.loadDetails(srv.id);
       } else {
@@ -111,6 +141,8 @@ export class ServiceFormComponent {
           buttonTextFr: '',
           slug: '',
           gallery: '',
+          nameAr: '',
+          descriptionAr: '',
           categoryId: defaultCatId,
           price: null,
           fromLocation: '',
@@ -230,6 +262,12 @@ export class ServiceFormComponent {
         description: val.descriptionFr || undefined,
         pageContent: val.pageContentFr || '',
         buttonText: val.buttonTextFr || ''
+      };
+    }
+    if (val.nameAr || val.descriptionAr) {
+      translations['ar'] = {
+        name: val.nameAr || val.name,
+        description: val.descriptionAr || undefined
       };
     }
 

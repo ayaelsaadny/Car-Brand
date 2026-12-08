@@ -19,11 +19,16 @@ namespace Limousine.Application.Services
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IVehicleService _vehicleService;
+        private readonly IEmailService? _emailService;
 
-        public BookingService(IUnitOfWork unitOfWork, IVehicleService vehicleService)
+        public BookingService(
+            IUnitOfWork unitOfWork,
+            IVehicleService vehicleService,
+            IEmailService? emailService = null)
         {
             _unitOfWork = unitOfWork;
             _vehicleService = vehicleService;
+            _emailService = emailService;
         }
 
         private static bool IsVehicleEligible(Vehicle vehicle, CreateBookingRequestDto dto)
@@ -499,9 +504,23 @@ namespace Limousine.Application.Services
 
             await _unitOfWork.CompleteAsync(cancellationToken);
 
-            // 11. Fetch and return complete booking
+            // 11. Fetch complete booking and notify site owner by email
             var createdBooking = await _unitOfWork.BookingRequests.GetByIdWithDetailsAsync(booking.Id, cancellationToken);
-            return MapToDto(createdBooking ?? booking);
+            var bookingDto = MapToDto(createdBooking ?? booking, isAdmin: true);
+
+            if (_emailService != null)
+            {
+                try
+                {
+                    await _emailService.SendNewBookingNotificationAsync(bookingDto, cancellationToken);
+                }
+                catch
+                {
+                    // Booking creation must succeed even if email delivery fails temporarily
+                }
+            }
+
+            return bookingDto;
         }
 
         public async Task<BookingRequestDto> CreateGuestBookingAsync(GuestBookingRequestDto dto, CancellationToken cancellationToken = default)

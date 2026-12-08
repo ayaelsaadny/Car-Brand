@@ -1,12 +1,15 @@
-import { Component, ChangeDetectionStrategy, inject, signal, computed, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy, PLATFORM_ID, inject, signal, computed, OnInit } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterLink, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { CustomerService } from '../../../core/services/customer.service';
 import { PublicService } from '../../../core/services/public.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { CurrencyService } from '../../../core/services/currency.service';
 import { BookingRequestItem } from '../../../core/interfaces/api.models';
+import { AdminLoadingStateComponent } from '../../../shared/components/admin-state/admin-loading-state.component';
+import { AdminErrorStateComponent } from '../../../shared/components/admin-state/admin-error-state.component';
 
 @Component({
   selector: 'app-customer-bookings',
@@ -16,7 +19,9 @@ import { BookingRequestItem } from '../../../core/interfaces/api.models';
     FormsModule,
     ReactiveFormsModule,
     RouterLink,
-    TranslocoPipe
+    TranslocoPipe,
+    AdminLoadingStateComponent,
+    AdminErrorStateComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './customer-bookings.component.html',
@@ -29,10 +34,14 @@ export class CustomerBookingsComponent implements OnInit {
   private readonly langService = inject(LanguageService);
   private readonly fb = inject(FormBuilder);
   private readonly transloco = inject(TranslocoService);
+  readonly currencyService = inject(CurrencyService);
+  private readonly platformId = inject(PLATFORM_ID);
 
   readonly bookings = signal<BookingRequestItem[]>([]);
   readonly loading = signal<boolean>(true);
   readonly actionLoading = signal<boolean>(false);
+  readonly loadError = signal<boolean>(false);
+  readonly errorKey = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
 
@@ -93,22 +102,32 @@ export class CustomerBookingsComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loadBookings();
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadBookings();
+    }
   }
 
   loadBookings(): void {
     this.loading.set(true);
+    this.loadError.set(false);
+    this.errorKey.set(null);
     this.errorMessage.set(null);
 
     this.customerService.getMyBookings().subscribe({
       next: (res) => {
         this.loading.set(false);
+        this.loadError.set(false);
         this.bookings.set(res.data || []);
       },
       error: (err: any) => {
         this.loading.set(false);
-        const msg = err?.error?.message || this.transloco.translate('customer.errorLoading');
-        this.errorMessage.set(msg);
+        this.loadError.set(true);
+        const serverMsg = err?.error?.message;
+        if (serverMsg) {
+          this.errorMessage.set(serverMsg);
+        } else {
+          this.errorKey.set('customer.errorLoading');
+        }
       }
     });
   }

@@ -61,10 +61,10 @@ namespace Limousine.Application.Services
             {
                 if (catTransLookup.TryGetValue(c.Id, out var transList))
                 {
-                    if (currentLang == "fr")
+                    if (currentLang == "fr" || currentLang == "ar")
                     {
-                        var fr = transList.FirstOrDefault(t => t.LanguageCode == "fr");
-                        if (fr != null && !string.IsNullOrWhiteSpace(fr.Name)) return fr.Name;
+                        var localized = transList.FirstOrDefault(t => t.LanguageCode == currentLang);
+                        if (localized != null && !string.IsNullOrWhiteSpace(localized.Name)) return localized.Name;
                     }
                     var en = transList.FirstOrDefault(t => t.LanguageCode == "en");
                     if (en != null && !string.IsNullOrWhiteSpace(en.Name)) return en.Name;
@@ -160,12 +160,12 @@ namespace Limousine.Application.Services
             {
                 if (serviceTransLookup.TryGetValue(s.Id, out var transList))
                 {
-                    if (currentLang == "fr")
+                    if (currentLang == "fr" || currentLang == "ar")
                     {
-                        var fr = transList.FirstOrDefault(t => t.LanguageCode == "fr");
-                        if (fr != null && !string.IsNullOrWhiteSpace(fr.Name))
+                        var localized = transList.FirstOrDefault(t => t.LanguageCode == currentLang);
+                        if (localized != null && !string.IsNullOrWhiteSpace(localized.Name))
                         {
-                            return (fr.Name, fr.Description ?? s.Description);
+                            return (localized.Name, localized.Description ?? s.Description);
                         }
                     }
                     var en = transList.FirstOrDefault(t => t.LanguageCode == "en");
@@ -189,6 +189,17 @@ namespace Limousine.Application.Services
             {
                 var (svcName, svcDesc) = ResolveServiceText(s);
                 var (svcPage, svcButton) = ResolveServiceExtra(s);
+                var translationsDict = serviceTransLookup.TryGetValue(s.Id, out var sTrans)
+                    ? sTrans
+                        .GroupBy(t => t.LanguageCode)
+                        .ToDictionary(g => g.Key, g => new EntityTranslationDto
+                        {
+                            Name = g.First().Name,
+                            Description = g.First().Description,
+                            PageContent = g.First().PageContent,
+                            ButtonText = g.First().ButtonText
+                        })
+                    : null;
                 return new ServiceDto
                 {
                     Id = s.Id,
@@ -209,7 +220,8 @@ namespace Limousine.Application.Services
         GalleryJson = s.GalleryJson,
                     PageContent = svcPage,
                     ButtonText = svcButton,
-                    TotalBookings = bookingCounts.TryGetValue(s.Id, out var count) ? count : 0
+                    TotalBookings = bookingCounts.TryGetValue(s.Id, out var count) ? count : 0,
+                    Translations = translationsDict
                 };
             }).ToList();
         }
@@ -238,13 +250,22 @@ namespace Limousine.Application.Services
 
             string svcName = service.Name;
             string? svcDesc = service.Description;
-            if (currentLang == "fr")
+            if (currentLang == "fr" || currentLang == "ar")
             {
-                var fr = serviceTranslations.FirstOrDefault(t => t.LanguageCode == "fr");
-                if (fr != null && !string.IsNullOrWhiteSpace(fr.Name))
+                var localized = serviceTranslations.FirstOrDefault(t => t.LanguageCode == currentLang);
+                if (localized != null && !string.IsNullOrWhiteSpace(localized.Name))
                 {
-                    svcName = fr.Name;
-                    svcDesc = fr.Description ?? service.Description;
+                    svcName = localized.Name;
+                    svcDesc = localized.Description ?? service.Description;
+                }
+                else
+                {
+                    var en = serviceTranslations.FirstOrDefault(t => t.LanguageCode == "en");
+                    if (en != null && !string.IsNullOrWhiteSpace(en.Name))
+                    {
+                        svcName = en.Name;
+                        svcDesc = en.Description ?? service.Description;
+                    }
                 }
             }
             else
@@ -261,10 +282,18 @@ namespace Limousine.Application.Services
         string catName = category?.Name ?? string.Empty;
             if (category != null)
             {
-                if (currentLang == "fr")
+                if (currentLang == "fr" || currentLang == "ar")
                 {
-                    var frCat = categoryTranslations.FirstOrDefault(t => t.LanguageCode == "fr");
-                    if (frCat != null && !string.IsNullOrWhiteSpace(frCat.Name)) catName = frCat.Name;
+                    var localizedCat = categoryTranslations.FirstOrDefault(t => t.LanguageCode == currentLang);
+                    if (localizedCat != null && !string.IsNullOrWhiteSpace(localizedCat.Name))
+                    {
+                        catName = localizedCat.Name;
+                    }
+                    else
+                    {
+                        var enCat = categoryTranslations.FirstOrDefault(t => t.LanguageCode == "en");
+                        if (enCat != null && !string.IsNullOrWhiteSpace(enCat.Name)) catName = enCat.Name;
+                    }
                 }
                 else
                 {
@@ -274,6 +303,13 @@ namespace Limousine.Application.Services
             }
 
             var bookingCount = await _unitOfWork.BookingRequests.CountAsync(b => b.ServiceId == service.Id, cancellationToken);
+            var translationsDict = serviceTranslations
+                .GroupBy(t => t.LanguageCode)
+                .ToDictionary(g => g.Key, g => new EntityTranslationDto
+                {
+                    Name = g.First().Name,
+                    Description = g.First().Description
+                });
 
             return new ServiceDto
             {
@@ -289,12 +325,12 @@ namespace Limousine.Application.Services
                 FromLocation = service.FromLocation,
                 ToLocation = service.ToLocation,
                 IsActive = service.IsActive,
+                AllowVehicleSelection = service.AllowVehicleSelection,
                 DisplayOrder = service.DisplayOrder,
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
         Slug = service.Slug,
         GalleryJson = service.GalleryJson,
-                AllowVehicleSelection = service.AllowVehicleSelection,
                 TotalBookings = bookingCount,
                 Translations = activeOnly == false
                     ? serviceTranslations

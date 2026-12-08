@@ -1,11 +1,15 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, PLATFORM_ID, inject, signal, computed } from '@angular/core';
+import { CommonModule, DatePipe, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminReviewsService } from '../../../core/services/admin-reviews.service';
 import { AdminBadgeService } from '../../../core/services/admin-badge.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { ToastService } from '../../../core/services/toast.service';
 import { Review, ReviewInvitation } from '../../../core/interfaces/api.models';
+import { AdminLoadingStateComponent } from '../../../shared/components/admin-state/admin-loading-state.component';
+import { AdminErrorStateComponent } from '../../../shared/components/admin-state/admin-error-state.component';
+import { AdminEmptyStateComponent } from '../../../shared/components/admin-state/admin-empty-state.component';
 
 type FilterTab = 'all' | 'pending' | 'approved' | 'rejected';
 type DateQuickFilter = 'all' | 'today' | '7days' | '30days' | 'custom';
@@ -13,7 +17,15 @@ type DateQuickFilter = 'all' | 'today' | '7days' | '30days' | 'custom';
 @Component({
   selector: 'app-reviews-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoPipe],
+  imports: [
+    CommonModule,
+    FormsModule,
+    TranslocoPipe,
+    DatePipe,
+    AdminLoadingStateComponent,
+    AdminErrorStateComponent,
+    AdminEmptyStateComponent
+  ],
   templateUrl: './reviews-list.component.html',
   styleUrls: ['./reviews-list.component.css']
 })
@@ -22,6 +34,8 @@ export class ReviewsListComponent implements OnInit {
   private readonly adminBadgeService = inject(AdminBadgeService);
   private readonly langService = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
+  private readonly toast = inject(ToastService);
+  private readonly platformId = inject(PLATFORM_ID);
 
   get currentLang(): string {
     return this.langService.currentLang();
@@ -29,6 +43,8 @@ export class ReviewsListComponent implements OnInit {
 
   readonly reviews = signal<Review[]>([]);
   readonly loading = signal(true);
+  readonly loadError = signal(false);
+  readonly errorMessage = signal<string | null>(null);
   readonly currentTab = signal<FilterTab>('all');
   readonly actionLoadingId = signal<number | null>(null);
 
@@ -39,6 +55,7 @@ export class ReviewsListComponent implements OnInit {
   readonly toDate = signal<string>('');
 
   readonly copiedLink = signal<boolean>(false);
+  readonly deletingReview = signal<Review | null>(null);
 
   // Expanded criteria breakdown map: review.id -> boolean
   readonly expandedCriteria = signal<Record<number, boolean>>({});
@@ -93,19 +110,26 @@ export class ReviewsListComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loadReviews();
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadReviews();
+    }
   }
 
   loadReviews(): void {
     this.loading.set(true);
+    this.loadError.set(false);
+    this.errorMessage.set(null);
     this.adminReviewsService.getAllReviews().subscribe({
       next: (res) => {
         this.reviews.set(res.data || []);
         this.loading.set(false);
+        this.loadError.set(false);
       },
       error: (err) => {
         console.error('Error fetching admin reviews:', err);
         this.loading.set(false);
+        this.loadError.set(true);
+        this.errorMessage.set(err?.error?.message || null);
       }
     });
   }
@@ -157,6 +181,7 @@ export class ReviewsListComponent implements OnInit {
     const url = `${origin}/${this.currentLang}/review`;
     navigator.clipboard.writeText(url).then(() => {
       this.copiedLink.set(true);
+      this.toast.success(this.transloco.translate('reviews.admin.copied'));
       setTimeout(() => this.copiedLink.set(false), 3000);
     });
   }
@@ -176,10 +201,13 @@ export class ReviewsListComponent implements OnInit {
           list.map(r => r.id === review.id ? { ...r, isApproved: true, reviewedAt: new Date().toISOString() } : r)
         );
         this.actionLoadingId.set(null);
+        this.toast.success(this.transloco.translate('reviews.admin.approvedSuccess'));
+        this.adminBadgeService.refresh();
       },
       error: (err) => {
         console.error('Error approving review:', err);
         this.actionLoadingId.set(null);
+        this.toast.error(err?.error?.message || this.transloco.translate('reviews.admin.actionError'));
       }
     });
   }
@@ -192,28 +220,43 @@ export class ReviewsListComponent implements OnInit {
           list.map(r => r.id === review.id ? { ...r, isApproved: false, reviewedAt: new Date().toISOString() } : r)
         );
         this.actionLoadingId.set(null);
+        this.toast.info(this.transloco.translate('reviews.admin.rejectedSuccess'));
+        this.adminBadgeService.refresh();
       },
       error: (err) => {
         console.error('Error rejecting review:', err);
         this.actionLoadingId.set(null);
+        this.toast.error(err?.error?.message || this.transloco.translate('reviews.admin.actionError'));
       }
     });
   }
 
-  deleteReview(review: Review): void {
-    if (!confirm('Are you sure you want to delete this review permanently?')) {
-      return;
-    }
+  openDeleteConfirm(review: Review): void {
+    this.deletingReview.set(review);
+  }
+
+  closeDeleteConfirm(): void {
+    this.deletingReview.set(null);
+  }
+
+  executeDelete(): void {
+    const review = this.deletingReview();
+    if (!review) return;
 
     this.actionLoadingId.set(review.id);
     this.adminReviewsService.deleteReview(review.id).subscribe({
       next: () => {
         this.reviews.update(list => list.filter(r => r.id !== review.id));
         this.actionLoadingId.set(null);
+        this.deletingReview.set(null);
+        this.toast.success(this.transloco.translate('reviews.admin.deletedSuccess'));
+        this.adminBadgeService.refresh();
       },
       error: (err) => {
         console.error('Error deleting review:', err);
         this.actionLoadingId.set(null);
+        this.deletingReview.set(null);
+        this.toast.error(err?.error?.message || this.transloco.translate('reviews.admin.actionError'));
       }
     });
   }

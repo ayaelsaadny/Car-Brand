@@ -24,8 +24,19 @@
     <div class="profile-grid">
       <!-- Profile Card -->
       <div class="card card-summary">
-        <div class="avatar-large">
-          <span class="avatar-letter">{{ profile()?.fullName?.charAt(0) || 'U' }}</span>
+        <div class="avatar-upload-box">
+          <div class="avatar-large">
+            @if (avatarPreviewUrl; as avatar) {
+              <img [src]="avatar" [alt]="profile()?.fullName || 'Avatar'" class="avatar-img" />
+            } @else {
+              <span class="avatar-letter">{{ profile()?.fullName?.charAt(0) || 'U' }}</span>
+            }
+          </div>
+          <label class="btn-upload-avatar" [class.disabled]="uploadingAvatar()">
+            <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onAvatarSelected($event)" [disabled]="uploadingAvatar()" hidden />
+            <span>{{ (uploadingAvatar() ? 'account.photoUploading' : (avatarPreviewUrl ? 'account.changePhoto' : 'account.uploadPhoto')) | transloco }}</span>
+          </label>
+          <span class="avatar-hint">{{ 'account.photoHint' | transloco }}</span>
         </div>
         <h3 class="user-name">{{ profile()?.fullName }}</h3>
         <p class="user-email">{{ profile()?.email }}</p>

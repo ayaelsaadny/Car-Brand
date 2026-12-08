@@ -121,7 +121,7 @@
             </label>
             <select id="serviceSelect" formControlName="serviceId" class="form-control">
               @for (srv of services(); track srv.id) {
-                <option [ngValue]="srv.id">{{ srv.name }} ({{ srv.price ? srv.price + ' SAR' : 'Rate on inquiry' }})</option>
+                <option [ngValue]="srv.id">{{ srv.name }} ({{ srv.price ? srv.price + ' ' + currencyService.currency() : 'Rate on inquiry' }})</option>
               }
             </select>
           </div>
@@ -259,7 +259,7 @@
         <!-- Modal Footer Actions -->
         <div class="modal-footer">
           <button type="button" class="btn-cancel" (click)="onClose()" [disabled]="saving()">
-            {{ 'vehiclesPage.cancel' | transloco }}
+            {{ 'common.cancel' | transloco }}
           </button>
 
           <button type="submit" class="btn-submit" [disabled]="saving() || form.invalid">

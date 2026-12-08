@@ -23,6 +23,10 @@ export class AdminBadgeService {
   readonly reviewsBadge = signal<number>(0);
   readonly usersBadge = signal<number>(0);
 
+  readonly recentBookings = signal<BookingRequestItem[]>([]);
+  readonly pendingBookings = signal<BookingRequestItem[]>([]);
+  readonly recentUsers = signal<UserItem[]>([]);
+
   readonly totalBadge = computed(() => this.bookingsBadge() + this.reviewsBadge() + this.usersBadge());
 
   private pollInterval: ReturnType<typeof setInterval> | null = null;
@@ -89,6 +93,13 @@ export class AdminBadgeService {
     this.adminBookingsService.getAllBookings().subscribe({
       next: (res) => {
         this.latestBookings = res.data || [];
+        this.recentBookings.set(this.latestBookings);
+        this.pendingBookings.set(
+          this.latestBookings.filter(b => {
+            const st = String(b.statusName || b.status || '').toLowerCase();
+            return st === 'pending' || st === '1';
+          })
+        );
         this.updateBookingsBadge(currentUrl);
       },
       error: () => {}
@@ -108,6 +119,7 @@ export class AdminBadgeService {
       this.usersService.getUsers().subscribe({
         next: (res) => {
           this.latestUsers = res.data || [];
+          this.recentUsers.set(this.latestUsers);
           this.updateUsersBadge(currentUrl);
         },
         error: () => {}

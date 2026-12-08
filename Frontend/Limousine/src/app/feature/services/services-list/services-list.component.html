@@ -19,7 +19,7 @@
           <polyline points="1 20 1 14 7 14"/>
           <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
         </svg>
-        <span>{{ 'common.loading' | transloco }}</span>
+        <span>{{ 'servicesPage.refresh' | transloco }}</span>
       </button>
 
       <!-- Add Service is strictly restricted to Admin -->
@@ -46,14 +46,14 @@
     </div>
   }
 
-  @if (errorMessage()) {
+  @if ((errorMessage() || errorKey()) && !loadError()) {
     <div class="alert alert-danger">
       <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="10"/>
         <line x1="12" y1="8" x2="12" y2="12"/>
         <line x1="12" y1="16" x2="12.01" y2="16"/>
       </svg>
-      <span>{{ errorMessage() }}</span>
+      <span>{{ errorMessage() || (errorKey()! | transloco) }}</span>
     </div>
   }
 
@@ -108,7 +108,7 @@
       </svg>
       <input
         type="text"
-        [placeholder]="'users.searchPlaceholder' | transloco"
+        [placeholder]="'servicesPage.searchPlaceholder' | transloco"
         [value]="searchQuery()"
         (input)="searchQuery.set($any($event.target).value)"
         class="search-input"
@@ -130,7 +130,7 @@
         [ngModel]="selectedCategoryId()"
         (ngModelChange)="selectedCategoryId.set($event)"
       >
-        <option value="all">All Categories</option>
+        <option value="all">{{ 'servicesPage.filterAllCategories' | transloco }}</option>
         @for (cat of categories(); track cat.id) {
           <option [value]="cat.id">{{ cat.name }}</option>
         }
@@ -152,41 +152,41 @@
 
   <!-- Loading State -->
   @if (loading()) {
-    <div class="loading-state">
-      <svg class="icon-lg spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-        <circle cx="12" cy="12" r="10" stroke-opacity="0.2"/>
-        <path d="M12 2a10 10 0 0 1 10 10"/>
-      </svg>
-      <span>{{ 'common.loading' | transloco }}</span>
-    </div>
+    <app-admin-loading-state variant="grid" messageKey="common.loading" />
+  } @else if (loadError()) {
+    <app-admin-error-state
+      messageKey="servicesPage.errorLoading"
+      [rawMessage]="errorMessage()"
+      (retry)="loadData()"
+    />
   } @else if (filteredServices().length === 0) {
-    <!-- Empty State -->
-    <div class="empty-state">
-      <div class="empty-icon-wrap">
-        <svg class="icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-        </svg>
-      </div>
-      <h3 class="empty-title">{{ 'servicesPage.noServices' | transloco }}</h3>
-      <p class="empty-desc">Create executive chauffeur packages and city transfers linked to your luxury fleet.</p>
-      @if (isAdmin()) {
-        <button class="btn-primary" (click)="openCreateModal()">
-          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="12" y1="5" x2="12" y2="19"/>
-            <line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
-          <span>{{ 'servicesPage.addService' | transloco }}</span>
-        </button>
-      }
-    </div>
+    <app-admin-empty-state
+      titleKey="servicesPage.emptyTitle"
+      descriptionKey="servicesPage.emptyDescription"
+      [actionLabelKey]="isAdmin() ? 'servicesPage.addService' : ''"
+      (action)="openCreateModal()"
+    />
   } @else {
+    @if (isAdmin()) {
+      <p class="reorder-hint">{{ 'servicesPage.dragToReorder' | transloco }}</p>
+    }
     <!-- Services Grid -->
     <div class="services-grid">
-      @for (service of filteredServices(); track service.id) {
-        <div class="service-card" [class.card-inactive]="!service.isActive">
+      @for (service of filteredServices(); track service.id; let idx = $index; let last = $last) {
+        <div
+          class="service-card"
+          [class.card-inactive]="!service.isActive"
+          [class.card-dragging]="draggedServiceId() === service.id"
+          [class.card-drag-over]="dragOverServiceId() === service.id"
+          [attr.draggable]="isAdmin() ? 'true' : null"
+          (dragstart)="onDragStart(service.id)"
+          (dragover)="onDragOver($event, service.id)"
+          (drop)="onDrop($event, service.id)"
+          (dragend)="onDragEnd()"
+        >
           <div class="card-visual">
-            @if (service.imageUrl || service.image) {
-              <img [src]="service.imageUrl || service.image" [alt]="service.name" class="srv-image" />
+            @if (getServiceImage(service); as imgSrc) {
+              <img [src]="imgSrc" [alt]="service.name" class="srv-image" (error)="markImageFailed(service.id)" />
             } @else {
               <div class="srv-fallback-icon">
                 <svg class="icon-xl text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -206,7 +206,7 @@
             <div class="card-title-row">
               <h3 class="service-name">{{ service.name }}</h3>
               <div class="service-price">
-                <span class="price-val">{{ service.price ? (service.price + ' SAR') : 'Custom Fare' }}</span>
+                <span class="price-val">{{ service.price ? (service.price + ' ' + currencyService.currency()) : 'Custom Fare' }}</span>
               </div>
             </div>
 
@@ -241,10 +241,28 @@
                     <path d="M5 17h14M4 11l2.5-6h11L20 11M3 11h18v6H3z"/>
                     <circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>
                   </svg>
-                  <span>Vehicle Selection</span>
+                  <span>{{ 'servicesPage.allowVehicleSelectionHint' | transloco }}</span>
                 </span>
               }
-              <span class="tag-order">#Order: {{ service.displayOrder }}</span>
+              @if (isAdmin()) {
+                <span class="drag-grip-pill" [title]="'servicesPage.dragToReorder' | transloco">⋮⋮</span>
+                <div class="order-steppers">
+                  <button
+                    type="button"
+                    class="btn-step"
+                    [disabled]="idx === 0 || reorderingId() === service.id"
+                    (click)="moveOrder(service, -1)"
+                    [title]="'servicesPage.moveUp' | transloco"
+                  >↑</button>
+                  <button
+                    type="button"
+                    class="btn-step"
+                    [disabled]="last || reorderingId() === service.id"
+                    (click)="moveOrder(service, 1)"
+                    [title]="'servicesPage.moveDown' | transloco"
+                  >↓</button>
+                </div>
+              }
             </div>
           </div>
 
@@ -254,7 +272,7 @@
                 <path d="M5 17h14M4 11l2.5-6h11L20 11M3 11h18v6H3z"/>
                 <circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>
               </svg>
-              <span>Available Fleet</span>
+              <span>{{ 'vehiclesPage.activeCount' | transloco }}</span>
             </button>
 
             <!-- Admin Actions: Status Toggle, Edit, Delete -->
@@ -383,7 +401,7 @@
                     <span class="vehicle-name">{{ v.name }}</span>
                     <span class="vehicle-meta">{{ v.make }} {{ v.model }} ({{ v.year }}) - {{ v.passengerCapacity }} Pax</span>
                   </div>
-                  <span class="vehicle-price">{{ v.pricePerHour }} SAR / hr</span>
+                  <span class="vehicle-price">{{ v.pricePerHour }} {{ currencyService.currency() }} / hr</span>
                 </div>
               }
             </div>

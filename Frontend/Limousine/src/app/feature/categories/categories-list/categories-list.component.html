@@ -47,14 +47,14 @@
     </div>
   }
 
-  @if (errorMessage()) {
+  @if ((errorMessage() || errorKey()) && !loadError()) {
     <div class="alert alert-danger">
       <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="10"/>
         <line x1="12" y1="8" x2="12" y2="12"/>
         <line x1="12" y1="16" x2="12.01" y2="16"/>
       </svg>
-      <span>{{ errorMessage() }}</span>
+      <span>{{ errorMessage() || (errorKey()! | transloco) }}</span>
     </div>
   }
 
@@ -110,7 +110,7 @@
       </svg>
       <input
         type="text"
-        [placeholder]="'users.searchPlaceholder' | transloco"
+        [placeholder]="'categoriesPage.searchPlaceholder' | transloco"
         [value]="searchQuery()"
         (input)="searchQuery.set($any($event.target).value)"
         class="search-input"
@@ -140,42 +140,41 @@
 
   <!-- Loading State -->
   @if (loading()) {
-    <div class="loading-state">
-      <svg class="icon-lg spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-        <circle cx="12" cy="12" r="10" stroke-opacity="0.2"/>
-        <path d="M12 2a10 10 0 0 1 10 10"/>
-      </svg>
-      <span>{{ 'common.loading' | transloco }}</span>
-    </div>
+    <app-admin-loading-state variant="grid" messageKey="common.loading" />
+  } @else if (loadError()) {
+    <app-admin-error-state
+      messageKey="categoriesPage.errorLoading"
+      [rawMessage]="errorMessage()"
+      (retry)="loadCategories()"
+    />
   } @else if (filteredCategories().length === 0) {
-    <!-- Empty State -->
-    <div class="empty-state">
-      <div class="empty-icon-wrap">
-        <svg class="icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
-          <line x1="7" y1="7" x2="7.01" y2="7"/>
-        </svg>
-      </div>
-      <h3 class="empty-title">{{ 'categoriesPage.noCategories' | transloco }}</h3>
-      <p class="empty-desc">Create distinct luxury categories to classify executive sedans, luxury vehicles, and SUVs.</p>
-      @if (isAdmin()) {
-        <button class="btn-primary" (click)="openCreateModal()">
-          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="12" y1="5" x2="12" y2="19"/>
-            <line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
-          <span>{{ 'categoriesPage.addCategory' | transloco }}</span>
-        </button>
-      }
-    </div>
+    <app-admin-empty-state
+      titleKey="categoriesPage.emptyTitle"
+      descriptionKey="categoriesPage.emptyDescription"
+      [actionLabelKey]="isAdmin() ? 'categoriesPage.addCategory' : ''"
+      (action)="openCreateModal()"
+    />
   } @else {
+    @if (isAdmin()) {
+      <p class="reorder-hint">{{ 'servicesPage.dragToReorder' | transloco }}</p>
+    }
     <!-- Categories Grid -->
     <div class="categories-grid">
-      @for (category of filteredCategories(); track category.id) {
-        <div class="category-card" [class.card-inactive]="!category.isActive">
+      @for (category of filteredCategories(); track category.id; let idx = $index; let last = $last) {
+        <div
+          class="category-card"
+          [class.card-inactive]="!category.isActive"
+          [class.card-dragging]="draggedCategoryId() === category.id"
+          [class.card-drag-over]="dragOverCategoryId() === category.id"
+          [attr.draggable]="isAdmin() ? 'true' : null"
+          (dragstart)="onDragStart(category.id)"
+          (dragover)="onDragOver($event, category.id)"
+          (drop)="onDrop($event, category.id)"
+          (dragend)="onDragEnd()"
+        >
           <div class="card-visual">
-            @if (category.imageUrl || category.image) {
-              <img [src]="category.imageUrl || category.image" [alt]="category.name" class="cat-image" />
+            @if (getCategoryImage(category); as imgSrc) {
+              <img [src]="imgSrc" [alt]="category.name" class="cat-image" (error)="markImageFailed(category.id)" />
             } @else {
               <div class="cat-fallback-icon">
                 <svg class="icon-xl text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -185,7 +184,9 @@
               </div>
             }
             <div class="visual-badges">
-              <span class="badge-order">#{{ category.displayOrder }}</span>
+              @if (isAdmin()) {
+                <span class="drag-grip-pill" [title]="'servicesPage.dragToReorder' | transloco">⋮⋮</span>
+              }
               <span class="badge-status" [class.badge-active]="category.isActive" [class.badge-inactive]="!category.isActive">
                 {{ (category.isActive ? 'categoriesPage.active' : 'categoriesPage.inactive') | transloco }}
               </span>
@@ -218,9 +219,25 @@
               <span>Services</span>
             </button>
 
-            <!-- Admin Only Actions: Edit, Delete, Status Toggle -->
+            <!-- Admin Only Actions: Reorder, Edit, Delete, Status Toggle -->
             @if (isAdmin()) {
               <div class="admin-actions-group">
+                <div class="order-steppers">
+                  <button
+                    type="button"
+                    class="btn-step"
+                    [disabled]="idx === 0 || reorderingId() === category.id"
+                    (click)="moveOrder(category, -1)"
+                    [title]="'servicesPage.moveUp' | transloco"
+                  >↑</button>
+                  <button
+                    type="button"
+                    class="btn-step"
+                    [disabled]="last || reorderingId() === category.id"
+                    (click)="moveOrder(category, 1)"
+                    [title]="'servicesPage.moveDown' | transloco"
+                  >↓</button>
+                </div>
                 <!-- Status Toggle Switch -->
                 <button
                   type="button"
@@ -345,7 +362,7 @@
                     }
                   </div>
                   @if (srv.price) {
-                    <span class="srv-price">{{ srv.price }} SAR</span>
+                    <span class="srv-price">{{ srv.price }} {{ currencyService.currency() }}</span>
                   }
                 </div>
               }
