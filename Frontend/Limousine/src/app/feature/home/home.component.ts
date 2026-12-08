@@ -754,7 +754,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   // Setting keys: ContactEmail, WhatsAppUser, WhatsAppNumber (country code + number, digits only)
   private readonly contactDefaults = {
     email: 'Mo.waheed80@gmail.com',
-    whatsappUser: 'mo.waheed',
+    whatsappUser: '1 263 8999998',
     whatsappNumber: '12638999998'
   };
   readonly contactInfo = computed(() => {
