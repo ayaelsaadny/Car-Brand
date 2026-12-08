@@ -205,6 +205,59 @@ namespace Limousine.Infrastracture.Data.Seed
                     await context.SaveChangesAsync();
                 }
 
+// 4c. Seed the five fleet vehicles
+var fleet = new[]
+{
+    (Name: "Chevrolet Suburban", Make: "Chevrolet", Model: "Suburban", Plate: "LIM-7002", Image: "chevrolet-suburban-main.jpg", IsDefault: true),
+    (Name: "Kia EV9", Make: "Kia", Model: "EV9", Plate: "LIM-7003", Image: "kia-ev9-main.jpg", IsDefault: false),
+    (Name: "Cadillac Lyriq", Make: "Cadillac", Model: "Lyriq", Plate: "LIM-7004", Image: "cadillac-lyriq-main.jpg", IsDefault: false),
+    (Name: "Cadillac Vistiq", Make: "Cadillac", Model: "Vistiq", Plate: "LIM-7005", Image: "cadillac-vistiq-main.jpg", IsDefault: false),
+    (Name: "Cadillac Escalade", Make: "Cadillac", Model: "Escalade", Plate: "LIM-7006", Image: "cadillac-escalade-main.jpg", IsDefault: false)
+};
+
+// Make Chevrolet Suburban the only default vehicle
+var existingVehicles = await context.Vehicles.ToListAsync();
+foreach (var vehicle in existingVehicles)
+{
+    vehicle.IsDefault = false;
+}
+
+foreach (var f in fleet)
+{
+    var vehicle = await context.Vehicles
+        .FirstOrDefaultAsync(v => v.LicensePlate == f.Plate);
+
+    if (vehicle == null)
+    {
+        vehicle = new Vehicle
+        {
+            Name = f.Name,
+            Make = f.Make,
+            Model = f.Model,
+            Year = 2025,
+            LicensePlate = f.Plate,
+            PricePerHour = 0m,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        vehicle.Images.Add(new VehicleImage
+        {
+            ImageUrl = "/images/vehicles/" + f.Image,
+            IsPrimary = true,
+            DisplayOrder = 1,
+            CreatedAt = DateTime.UtcNow
+        });
+
+        await context.Vehicles.AddAsync(vehicle);
+    }
+
+    vehicle.IsDefault = f.IsDefault;
+}
+
+await context.SaveChangesAsync();
+
+
                 // 5. Seed Website Settings
                 if (!await context.WebsiteSettings.AnyAsync())
                 {
