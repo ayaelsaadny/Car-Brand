@@ -20,15 +20,18 @@ namespace Limousine.Application.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IVehicleService _vehicleService;
         private readonly IEmailService? _emailService;
+        private readonly ITelegramNotifier? _telegramNotifier;
 
         public BookingService(
             IUnitOfWork unitOfWork,
             IVehicleService vehicleService,
-            IEmailService? emailService = null)
+            IEmailService? emailService = null,
+            ITelegramNotifier? telegramNotifier = null)
         {
             _unitOfWork = unitOfWork;
             _vehicleService = vehicleService;
             _emailService = emailService;
+            _telegramNotifier = telegramNotifier;
         }
 
         private static bool IsVehicleEligible(Vehicle vehicle, CreateBookingRequestDto dto)
@@ -519,6 +522,18 @@ namespace Limousine.Application.Services
                 catch
                 {
                     // Booking creation must succeed even if email delivery fails temporarily
+                }
+            }
+
+            if (_telegramNotifier != null)
+            {
+                try
+                {
+                    await _telegramNotifier.SendNewBookingAsync(bookingDto, cancellationToken);
+                }
+                catch
+                {
+                    // Booking creation must succeed even if Telegram delivery fails
                 }
             }
 

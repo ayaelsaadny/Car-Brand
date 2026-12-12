@@ -1,0 +1,86 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using Limousine.Application.DTOs;
+using Limousine.Application.Interfaces;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+
+namespace Limousine.Application.Services
+{
+    public class TelegramNotifier : ITelegramNotifier
+    {
+        private readonly HttpClient _http;
+        private readonly ILogger<TelegramNotifier> _logger;
+        private readonly string? _botToken;
+        private readonly string[] _chatIds;
+
+        public TelegramNotifier(HttpClient http, IConfiguration config, ILogger<TelegramNotifier> logger)
+        {
+            _http = http;
+            _logger = logger;
+            _botToken = config["Telegram:BotToken"];
+            _chatIds = config.GetSection("Telegram:ChatIds").Get<string[]>() ?? Array.Empty<string>();
+        }
+
+        public async Task SendNewBookingAsync(BookingRequestDto b, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(_botToken) || _chatIds.Length == 0)
+            {
+                _logger.LogWarning("Telegram is not configured (BotToken/ChatIds missing).");
+                return;
+            }
+
+            static string E(string? s) => WebUtility.HtmlEncode(s ?? string.Empty);
+
+            var lines = new List<string>
+            {
+                "🚖 <b>حجز جديد</b>",
+                $"<b>رقم الحجز:</b> {E(b.BookingReference)}",
+                $"<b>الاسم:</b> {E(b.CustomerName)}",
+                $"<b>التليفون:</b> {E(b.CustomerPhone)}",
+                $"<b>الإيميل:</b> {E(b.CustomerEmail)}",
+                $"<b>الخدمة:</b> {E(b.ServiceName)}",
+                $"<b>من:</b> {E(b.PickupLocation)}",
+                $"<b>إلى:</b> {E(b.DropoffLocation)}",
+                $"<b>الميعاد:</b> {b.PickupDateTime:yyyy-MM-dd HH:mm}",
+                $"<b>الركاب:</b> {b.NumberOfPassengers}"
+            };
+
+            if (!string.IsNullOrWhiteSpace(b.CustomerNotes))
+                lines.Add($"<b>ملاحظات:</b> {E(b.CustomerNotes)}");
+
+            var text = string.Join("\n", lines);
+            var url = $"https://api.telegram.org/bot{_botToken}/sendMessage";
+
+            foreach (var chatId in _chatIds.Where(c => !string.IsNullOrWhiteSpace(c)))
+            {
+                try
+                {
+                    var res = await _http.PostAsJsonAsync(url, new
+                    {
+                        chat_id = chatId,
+                        text,
+                        parse_mode = "HTML",
+                        disable_web_page_preview = true
+                    }, cancellationToken);
+
+                    if (!res.IsSuccessStatusCode)
+                    {
+                        var body = await res.Content.ReadAsStringAsync(cancellationToken);
+                        _logger.LogWarning("Telegram send failed for chat {ChatId}: {Status} {Body}", chatId, (int)res.StatusCode, body);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Telegram send error for chat {ChatId}", chatId);
+                }
+            }
+        }
+    }
+}
