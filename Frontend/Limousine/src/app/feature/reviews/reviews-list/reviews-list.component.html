@@ -5,22 +5,6 @@
       <h1 class="page-title">{{ 'reviews.admin.title' | transloco }}</h1>
       <p class="page-subtitle">{{ 'reviews.admin.subtitle' | transloco }}</p>
     </div>
-    <div class="header-actions">
-      <button type="button" class="btn-create-invite" (click)="copyDirectReviewLink()">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-        </svg>
-        <span>{{ (copiedLink() ? 'reviews.admin.inviteCopiedBtn' : 'reviews.admin.generateLinkBtn') | transloco }}</span>
-      </button>
-
-      <button type="button" class="btn-create-invite btn-wa-header" (click)="shareDirectWhatsApp()">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-          <path d="M17.472 14.382c-.301-.15-1.78-.877-2.056-.977-.276-.1-.477-.15-.678.15-.2.3-.778.977-.954 1.177-.175.2-.351.226-.652.075-.3-.15-1.266-.467-2.41-1.487-.89-.793-1.49-1.773-1.666-2.073-.175-.3-.019-.462.13-.611.136-.134.301-.351.451-.527.151-.176.201-.301.302-.502.1-.2.05-.376-.026-.526-.075-.15-.677-1.631-.928-2.235-.244-.588-.493-.508-.678-.518l-.578-.01c-.2 0-.527.075-.803.376s-1.054 1.029-1.054 2.508 1.079 2.91 1.23 3.111c.15.201 2.124 3.243 5.145 4.55.719.31 1.28.497 1.718.636.722.23 1.378.197 1.898.119.579-.087 1.78-.727 2.03-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.351zM12.04 2C6.52 2 2.04 6.48 2.04 12c0 1.94.55 3.75 1.51 5.28L2 22l4.88-1.52C8.36 21.43 10.14 22 12.04 22c5.52 0 10-4.48 10-10S17.56 2 12.04 2z"/>
-        </svg>
-        <span>{{ 'reviews.admin.inviteSendWhatsapp' | transloco }}</span>
-      </button>
-    </div>
   </div>
 
   <!-- Status Tabs -->
@@ -45,16 +29,38 @@
 
   <!-- Advanced Filters Toolbar (Stars & Dates) -->
   <div class="advanced-filter-card">
-    <!-- Star Rating Filter -->
+    <!-- Criterion Filter -->
+    <div class="filter-section criterion-section">
+      <span class="filter-label">{{ 'reviews.admin.scoreBy' | transloco }}:</span>
+      <div class="star-filter-pills">
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="criterionFilter() === null"
+          (click)="setCriterionFilter(null)">
+          {{ 'reviews.overallExperience' | transloco }}
+        </button>
+        <button
+          type="button"
+          *ngFor="let c of criteria"
+          class="pill-btn"
+          [class.active]="criterionFilter() === c.id"
+          (click)="setCriterionFilter(c.id)">
+          {{ c.labelKey | transloco }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Star Rating Filter (applies to the score chosen above) -->
     <div class="filter-section">
-      <span class="filter-label">Rating:</span>
+      <span class="filter-label">{{ 'reviews.admin.rating' | transloco }}:</span>
       <div class="star-filter-pills">
         <button
           type="button"
           class="pill-btn"
           [class.active]="ratingFilter() === null"
           (click)="setRatingFilter(null)">
-          All Stars
+          {{ 'reviews.admin.allStars' | transloco }}
         </button>
         <button
           type="button"
@@ -70,35 +76,35 @@
 
     <!-- Date Quick Filters -->
     <div class="filter-section">
-      <span class="filter-label">Date:</span>
+      <span class="filter-label">{{ 'reviews.admin.date' | transloco }}:</span>
       <div class="date-filter-pills">
         <button
           type="button"
           class="pill-btn"
           [class.active]="dateQuickFilter() === 'all'"
           (click)="setDateQuickFilter('all')">
-          All Time
+          {{ 'reviews.admin.allTime' | transloco }}
         </button>
         <button
           type="button"
           class="pill-btn"
           [class.active]="dateQuickFilter() === 'today'"
           (click)="setDateQuickFilter('today')">
-          Today
+          {{ 'reviews.admin.today' | transloco }}
         </button>
         <button
           type="button"
           class="pill-btn"
           [class.active]="dateQuickFilter() === '7days'"
           (click)="setDateQuickFilter('7days')">
-          Last 7 Days
+          {{ 'reviews.admin.last7Days' | transloco }}
         </button>
         <button
           type="button"
           class="pill-btn"
           [class.active]="dateQuickFilter() === '30days'"
           (click)="setDateQuickFilter('30days')">
-          Last 30 Days
+          {{ 'reviews.admin.last30Days' | transloco }}
         </button>
       </div>
     </div>
@@ -106,7 +112,7 @@
     <!-- Custom Date Range Inputs -->
     <div class="filter-section date-range-group">
       <div class="date-input-wrap">
-        <label>From</label>
+        <label>{{ 'reviews.admin.from' | transloco }}</label>
         <input
           type="date"
           [ngModel]="fromDate()"
@@ -114,7 +120,7 @@
           class="date-input" />
       </div>
       <div class="date-input-wrap">
-        <label>To</label>
+        <label>{{ 'reviews.admin.to' | transloco }}</label>
         <input
           type="date"
           [ngModel]="toDate()"
@@ -123,14 +129,14 @@
       </div>
       <button
         type="button"
-        *ngIf="ratingFilter() !== null || fromDate() || toDate() || currentTab() !== 'all'"
+        *ngIf="ratingFilter() !== null || criterionFilter() !== null || fromDate() || toDate() || currentTab() !== 'all'"
         class="btn-clear-filters"
         (click)="clearFilters()">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
-        <span>Clear Filters</span>
+        <span>{{ 'reviews.admin.clearFilters' | transloco }}</span>
       </button>
     </div>
   </div>
@@ -169,6 +175,9 @@
             <span class="author-meta">
               {{ r.city || '-' }} • {{ r.createdAt | date:'mediumDate' }}
             </span>
+            <span class="author-meta booking-ref" *ngIf="r.bookingReference">
+              {{ 'reviews.bookingRef' | transloco }}: <strong dir="ltr">{{ r.bookingReference }}</strong>
+            </span>
           </div>
         </div>
 
@@ -192,38 +201,13 @@
           <span *ngFor="let s of [1,2,3,4,5]" class="star-icon" [class.filled]="s <= r.rating">★</span>
           <span class="rating-number">({{ r.rating }} / 5)</span>
         </div>
-        <button
-          type="button"
-          class="btn-toggle-criteria"
-          (click)="toggleCriteria(r.id)">
-          <span>{{ expandedCriteria()[r.id] ? 'Hide Details' : 'View Criteria Breakdown' }}</span>
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" [style.transform]="expandedCriteria()[r.id] ? 'rotate(180deg)' : 'none'">
-            <polyline points="6 9 12 15 18 9"/>
-          </svg>
-        </button>
       </div>
 
-      <!-- 5 Review Criteria Breakdown (Expandable) -->
-      <div *ngIf="expandedCriteria()[r.id]" class="criteria-breakdown-box">
-        <div class="criteria-chip">
-          <span class="chip-label">⏱️ Punctuality & Reliability</span>
-          <span class="chip-score">{{ r.punctualityRating || r.rating }}/5 ★</span>
-        </div>
-        <div class="criteria-chip">
-          <span class="chip-label">👔 Professionalism</span>
-          <span class="chip-score">{{ r.professionalismRating || r.rating }}/5 ★</span>
-        </div>
-        <div class="criteria-chip">
-          <span class="chip-label">🛋️ Comfort & Cleanliness</span>
-          <span class="chip-score">{{ r.comfortRating || r.rating }}/5 ★</span>
-        </div>
-        <div class="criteria-chip">
-          <span class="chip-label">🛡️ Safety & Discretion</span>
-          <span class="chip-score">{{ r.safetyRating || r.rating }}/5 ★</span>
-        </div>
-        <div class="criteria-chip">
-          <span class="chip-label">🌟 Personalized Experience</span>
-          <span class="chip-score">{{ r.personalizedRating || r.rating }}/5 ★</span>
+      <!-- 5 Review Criteria Breakdown -->
+      <div class="criteria-breakdown-box">
+        <div class="criteria-chip" *ngFor="let c of criteria" [class.selected]="criterionFilter() === c.id">
+          <span class="chip-label">{{ c.icon }} {{ c.labelKey | transloco }}</span>
+          <span class="chip-score">{{ scoreOf(r, c.id) }}/5 ★</span>
         </div>
       </div>
 
@@ -232,7 +216,7 @@
         “{{ r.comment }}”
       </p>
       <p class="card-comment no-comment" *ngIf="!r.comment">
-        <em>No written comments provided.</em>
+        <em>{{ 'reviews.admin.noComment' | transloco }}</em>
       </p>
 
       <!-- Actions Toolbar -->

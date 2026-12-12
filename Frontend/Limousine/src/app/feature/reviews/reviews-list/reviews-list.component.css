@@ -825,3 +825,25 @@
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
+
+.criterion-section {
+  flex-basis: 100%;
+  flex-wrap: wrap;
+}
+
+.criterion-section .star-filter-pills {
+  flex-wrap: wrap;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+.booking-ref {
+  display: block;
+}
+
+.criteria-chip.selected {
+  border-radius: 6px;
+  outline: 2px solid var(--c-blue, #0a5cb8);
+  outline-offset: 3px;
+}

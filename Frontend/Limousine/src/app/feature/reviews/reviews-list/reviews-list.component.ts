@@ -4,15 +4,15 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminReviewsService } from '../../../core/services/admin-reviews.service';
 import { AdminBadgeService } from '../../../core/services/admin-badge.service';
-import { LanguageService } from '../../../core/services/language.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { Review, ReviewInvitation } from '../../../core/interfaces/api.models';
+import { Review } from '../../../core/interfaces/api.models';
 import { AdminLoadingStateComponent } from '../../../shared/components/admin-state/admin-loading-state.component';
 import { AdminErrorStateComponent } from '../../../shared/components/admin-state/admin-error-state.component';
 import { AdminEmptyStateComponent } from '../../../shared/components/admin-state/admin-empty-state.component';
 
 type FilterTab = 'all' | 'pending' | 'approved' | 'rejected';
 type DateQuickFilter = 'all' | 'today' | '7days' | '30days' | 'custom';
+type Criterion = 'punctuality' | 'professionalism' | 'comfort' | 'safety' | 'personalized';
 
 @Component({
   selector: 'app-reviews-list',
@@ -32,14 +32,9 @@ type DateQuickFilter = 'all' | 'today' | '7days' | '30days' | 'custom';
 export class ReviewsListComponent implements OnInit {
   private readonly adminReviewsService = inject(AdminReviewsService);
   private readonly adminBadgeService = inject(AdminBadgeService);
-  private readonly langService = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
   private readonly toast = inject(ToastService);
   private readonly platformId = inject(PLATFORM_ID);
-
-  get currentLang(): string {
-    return this.langService.currentLang();
-  }
 
   readonly reviews = signal<Review[]>([]);
   readonly loading = signal(true);
@@ -48,23 +43,26 @@ export class ReviewsListComponent implements OnInit {
   readonly currentTab = signal<FilterTab>('all');
   readonly actionLoadingId = signal<number | null>(null);
 
-  // Filters by Stars and Dates
+  // Filters by criterion, stars and dates
+  readonly criterionFilter = signal<Criterion | null>(null); // null = overall rating
   readonly ratingFilter = signal<number | null>(null); // null = all stars, 1..5
   readonly dateQuickFilter = signal<DateQuickFilter>('all');
   readonly fromDate = signal<string>('');
   readonly toDate = signal<string>('');
 
-  readonly copiedLink = signal<boolean>(false);
   readonly deletingReview = signal<Review | null>(null);
 
-  // Expanded criteria breakdown map: review.id -> boolean
-  readonly expandedCriteria = signal<Record<number, boolean>>({});
+  readonly criteria: ReadonlyArray<{ id: Criterion; labelKey: string; icon: string }> = [
+    { id: 'punctuality', labelKey: 'reviews.punctuality', icon: '⏱️' },
+    { id: 'professionalism', labelKey: 'reviews.professionalism', icon: '👔' },
+    { id: 'comfort', labelKey: 'reviews.comfort', icon: '🛋️' },
+    { id: 'safety', labelKey: 'reviews.safety', icon: '🛡️' },
+    { id: 'personalized', labelKey: 'reviews.personalized', icon: '🌟' }
+  ];
 
-  toggleCriteria(id: number): void {
-    this.expandedCriteria.update(map => ({
-      ...map,
-      [id]: !map[id]
-    }));
+  /** Score for one criterion; the overall rating when no criterion is given. */
+  scoreOf(review: Review, criterion: Criterion | null): number {
+    return (criterion && review[`${criterion}Rating`]) || review.rating;
   }
 
   readonly filteredReviews = computed(() => {
@@ -80,7 +78,8 @@ export class ReviewsListComponent implements OnInit {
 
     const rating = this.ratingFilter();
     if (rating !== null) {
-      list = list.filter(r => r.rating === rating);
+      const criterion = this.criterionFilter();
+      list = list.filter(r => this.scoreOf(r, criterion) === rating);
     }
 
     const from = this.fromDate();
@@ -138,6 +137,10 @@ export class ReviewsListComponent implements OnInit {
     this.currentTab.set(tab);
   }
 
+  setCriterionFilter(criterion: Criterion | null): void {
+    this.criterionFilter.set(criterion);
+  }
+
   setRatingFilter(star: number | null): void {
     this.ratingFilter.set(star);
   }
@@ -169,28 +172,12 @@ export class ReviewsListComponent implements OnInit {
   }
 
   clearFilters(): void {
+    this.criterionFilter.set(null);
     this.ratingFilter.set(null);
     this.dateQuickFilter.set('all');
     this.fromDate.set('');
     this.toDate.set('');
     this.currentTab.set('all');
-  }
-
-  copyDirectReviewLink(): void {
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:4200';
-    const url = `${origin}/${this.currentLang}/review`;
-    navigator.clipboard.writeText(url).then(() => {
-      this.copiedLink.set(true);
-      this.toast.success(this.transloco.translate('reviews.admin.copied'));
-      setTimeout(() => this.copiedLink.set(false), 3000);
-    });
-  }
-
-  shareDirectWhatsApp(): void {
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:4200';
-    const url = `${origin}/${this.currentLang}/review`;
-    const msg = encodeURIComponent(`We would be honored to receive your feedback and rating on your journey with OUDY:\n${url}`);
-    window.open(`https://wa.me/?text=${msg}`, '_blank');
   }
 
   approve(review: Review): void {

@@ -66,10 +66,35 @@ namespace Limousine.Application.Services
                 filtered = filtered.Where(r => r.CreatedAt <= end);
             }
 
-            return filtered
+            var result = filtered
                 .OrderByDescending(r => r.CreatedAt)
                 .Select(MapToDto)
                 .ToList();
+
+            // Attach each trip's booking reference so the admin can tell which ride was reviewed.
+            var bookingIds = result
+                .Where(r => r.BookingRequestId.HasValue)
+                .Select(r => r.BookingRequestId!.Value)
+                .Distinct()
+                .ToList();
+
+            if (bookingIds.Count > 0)
+            {
+                var bookings = await _unitOfWork.Repository<BookingRequest>()
+                    .FindAsync(b => bookingIds.Contains(b.Id), cancellationToken);
+                var references = bookings.ToDictionary(b => b.Id, b => b.BookingReference);
+
+                foreach (var review in result)
+                {
+                    if (review.BookingRequestId.HasValue
+                        && references.TryGetValue(review.BookingRequestId.Value, out var reference))
+                    {
+                        review.BookingReference = reference;
+                    }
+                }
+            }
+
+            return result;
         }
 
         public async Task<ValidateReviewTokenResultDto> ValidateTokenAsync(string token, CancellationToken cancellationToken = default)
