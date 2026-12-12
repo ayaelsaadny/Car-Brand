@@ -1,3 +1,12 @@
 /* You can add global styles to this file, and also import other style files */
 @import './styles/style.css';
 @import './styles/admin-luxury-theme.css';
+
+/* Fix: dark dropdown list background */
+select {
+  color-scheme: light;
+}
+select option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
