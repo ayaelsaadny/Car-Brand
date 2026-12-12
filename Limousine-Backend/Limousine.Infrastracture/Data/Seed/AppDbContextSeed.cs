@@ -337,7 +337,6 @@ await context.SaveChangesAsync();
                 // 5b. Add-only: contact keys used by the website (adds only what is missing, never overwrites)
                 var requiredContactSettings = new[]
                 {
-    new WebsiteSetting { Key = "WhatsAppUser",   Value = "1 263 8999998",   Description = "WhatsApp display name shown on the website", Group = "Contact" },
     new WebsiteSetting { Key = "WhatsAppNumber", Value = "12638999998", Description = "WhatsApp number, country code + digits only (no + or spaces)", Group = "Contact" }
 };
 

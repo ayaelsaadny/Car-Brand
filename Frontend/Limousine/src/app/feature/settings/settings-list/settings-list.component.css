@@ -604,3 +604,34 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Refined setting value box (light) ===== */
+.card-value-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.card-value-box:hover {
+  border-color: rgba(179, 18, 42, 0.35);
+  background: #ffffff;
+}
+
+.value-label {
+  color: #64748b;
+}
+
+.value-type-badge {
+  color: #475569;
+  background: #e2e8f0;
+  border-radius: 6px;
+  padding: 0.12rem 0.45rem;
+}
+
+.value-display code {
+  color: #0a1f44;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
