@@ -1,181 +1,181 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PublicService } from '../../core/services/public.service';
-import { AuthService } from '../../core/services/auth.service';
 import { LanguageService } from '../../core/services/language.service';
-import { ValidateReviewTokenResult } from '../../core/interfaces/api.models';
+import { CreateReviewRequest, ValidateReviewTokenResult } from '../../core/interfaces/api.models';
+import { REVIEW_TEXTS } from './review-submit.i18n';
+
+// Trip details are returned by the API but are not in the shared interface yet.
+type TripInfo = ValidateReviewTokenResult & {
+  serviceName?: string | null;
+  vehicleName?: string | null;
+  pickupLocation?: string | null;
+  dropoffLocation?: string | null;
+  pickupDateTime?: string | null;
+};
+
+type Step = 'loading' | 'invalid' | 'welcome' | 'form' | 'thanks';
+type InvalidKind = 'already' | 'expired' | 'invalid';
 
 @Component({
   selector: 'app-review-submit',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, TranslocoPipe],
+  imports: [RouterLink],
   templateUrl: './review-submit.component.html',
   styleUrls: ['./review-submit.component.css']
 })
 export class ReviewSubmitComponent implements OnInit {
-  private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly publicService = inject(PublicService);
-  private readonly authService = inject(AuthService);
-  readonly langService = inject(LanguageService);
-  private readonly transloco = inject(TranslocoService);
+  private readonly langService = inject(LanguageService);
 
-  readonly currentLang = computed(() => this.langService.currentLang());
+  readonly t = computed(() => REVIEW_TEXTS[this.langService.currentLang()]);
+  readonly homeLink = computed(() => ['/', this.langService.currentLang()]);
 
-  token = signal<string>('');
-  validating = signal<boolean>(true);
-  tokenValidation = signal<ValidateReviewTokenResult | null>(null);
+  readonly stars = [1, 2, 3, 4, 5];
+  // Fixed values (no randomness) so server and browser render the same page.
+  readonly flyStars = Array.from({ length: 16 }, (_, i) => ({
+    x: ((i * 37) % 120) - 60,
+    delay: (i % 8) * 0.09,
+    size: 14 + (i % 4) * 6
+  }));
 
-  submitting = signal<boolean>(false);
-  submitted = signal<boolean>(false);
-  errorMessage = signal<string | null>(null);
+  readonly step = signal<Step>('loading');
+  readonly invalidKind = signal<InvalidKind>('invalid');
+  readonly info = signal<TripInfo | null>(null);
 
-  siteName = signal<string>('OUDY');
-  logoUrl = signal<string>('assets/logo/logo-white.png');
+  // 0 = not rated yet. Order: punctuality, professionalism, comfort, safety, personalized.
+  readonly ratings = signal<number[]>([0, 0, 0, 0, 0]);
+  readonly hoverIndex = signal(-1);
+  readonly hoverValue = signal(0);
 
-  // 5 Specific Rating Criteria (1 to 5 stars)
-  punctualityRating = signal<number>(5);
-  professionalismRating = signal<number>(5);
-  comfortRating = signal<number>(5);
-  safetyRating = signal<number>(5);
-  personalizedRating = signal<number>(5);
+  readonly authorName = signal('');
+  readonly comment = signal('');
+  readonly sending = signal(false);
+  readonly errorMessage = signal<string | null>(null);
 
-  hoverPunctuality = signal<number>(0);
-  hoverProfessionalism = signal<number>(0);
-  hoverComfort = signal<number>(0);
-  hoverSafety = signal<number>(0);
-  hoverPersonalized = signal<number>(0);
+  private token = '';
 
-  // Overall calculated rating
-  readonly overallRating = computed(() => {
-    const sum = this.punctualityRating() +
-                this.professionalismRating() +
-                this.comfortRating() +
-                this.safetyRating() +
-                this.personalizedRating();
-    return Number((sum / 5).toFixed(1));
+  readonly allRated = computed(() => this.ratings().every(r => r > 0));
+  // Index of the first stop without a rating. 5 means every stop is rated (arrived).
+  readonly current = computed(() => {
+    const i = this.ratings().findIndex(r => r === 0);
+    return i === -1 ? 5 : i;
+  });
+  readonly canSend = computed(() => this.allRated() && this.authorName().trim().length >= 2 && !this.sending());
+
+  readonly invalidText = computed(() => {
+    const t = this.t();
+    switch (this.invalidKind()) {
+      case 'already': return { title: t.alreadyTitle, text: t.alreadyText };
+      case 'expired': return { title: t.expiredTitle, text: t.expiredText };
+      default: return { title: t.invalidTitle, text: t.invalidText };
+    }
   });
 
-  readonly starsCount = [1, 2, 3, 4, 5];
-
-  reviewForm = this.fb.group({
-    authorName: ['', [Validators.required, Validators.minLength(2)]],
-    city: [''],
-    comment: ['', [Validators.maxLength(1000)]]
+  readonly tripLine = computed(() => {
+    const i = this.info();
+    if (!i) return '';
+    const parts: string[] = [];
+    if (i.serviceName) parts.push(i.serviceName);
+    if (i.vehicleName) parts.push(i.vehicleName);
+    if (i.pickupDateTime) {
+      const d = new Date(i.pickupDateTime);
+      if (!isNaN(d.getTime())) {
+        const locale = this.langService.currentLang() === 'fr' ? 'fr-CA' : 'en-CA';
+        parts.push(d.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }));
+      }
+    }
+    return parts.join(' · ');
   });
 
   ngOnInit(): void {
-    this.publicService.getSettings().subscribe({
-      next: (data) => {
-        const comp = data.find(s => s.key === 'CompanyName')?.value;
-        if (comp) this.siteName.set(comp);
-        const logo = data.find(s => s.key === 'LogoUrl')?.value;
-        if (logo) this.logoUrl.set(logo);
-      }
-    });
-
-    this.route.queryParams.subscribe(params => {
-      const t = params['token'];
-      if (t) {
-        this.token.set(t);
-        this.verifyToken(t);
-      } else {
-        this.validating.set(false);
-        const user = this.authService.currentUser();
-        this.tokenValidation.set({
-          isValid: true,
-          status: 'DirectLink',
-          customerName: user?.fullName || ''
-        });
-        if (user?.fullName) {
-          this.reviewForm.patchValue({ authorName: user.fullName });
-        }
-      }
-    });
-  }
-
-  verifyToken(t: string): void {
-    this.validating.set(true);
-    this.publicService.validateReviewToken(t).subscribe({
-      next: (res) => {
-        this.validating.set(false);
-        const data = res.data;
-        this.tokenValidation.set(data || null);
-        if (data && data.isValid && data.customerName) {
-          this.reviewForm.patchValue({
-            authorName: data.customerName
-          });
-        }
-      },
-      error: (err) => {
-        this.validating.set(false);
-        this.tokenValidation.set({
-          isValid: false,
-          status: 'Error',
-          message: err?.error?.message || 'Failed to validate review token.'
-        });
-      }
-    });
-  }
-
-  setRating(criteria: 'punctuality' | 'professionalism' | 'comfort' | 'safety' | 'personalized', val: number): void {
-    switch (criteria) {
-      case 'punctuality': this.punctualityRating.set(val); break;
-      case 'professionalism': this.professionalismRating.set(val); break;
-      case 'comfort': this.comfortRating.set(val); break;
-      case 'safety': this.safetyRating.set(val); break;
-      case 'personalized': this.personalizedRating.set(val); break;
-    }
-  }
-
-  setHover(criteria: 'punctuality' | 'professionalism' | 'comfort' | 'safety' | 'personalized', val: number): void {
-    switch (criteria) {
-      case 'punctuality': this.hoverPunctuality.set(val); break;
-      case 'professionalism': this.hoverProfessionalism.set(val); break;
-      case 'comfort': this.hoverComfort.set(val); break;
-      case 'safety': this.hoverSafety.set(val); break;
-      case 'personalized': this.hoverPersonalized.set(val); break;
-    }
-  }
-
-  onSubmit(): void {
-    if (!this.tokenValidation()?.isValid) return;
-
-    if (this.reviewForm.invalid) {
-      this.reviewForm.markAllAsTouched();
+    // No link, no review: there is no way to open the form without a token.
+    this.token = this.route.snapshot.queryParamMap.get('token')?.trim() ?? '';
+    if (!this.token) {
+      this.showInvalid('invalid');
       return;
     }
 
-    this.submitting.set(true);
-    this.errorMessage.set(null);
+    this.publicService.validateReviewToken(this.token).subscribe({
+      next: (res) => {
+        const data = res.data as TripInfo | undefined;
+        if (data?.isValid) {
+          this.info.set(data);
+          this.authorName.set(data.customerName ?? '');
+          this.step.set('welcome');
+        } else {
+          this.showInvalid(this.kindFromStatus(data?.status));
+        }
+      },
+      error: (err) => this.showInvalid(this.kindFromStatus(err?.error?.data?.status))
+    });
+  }
 
-    const f = this.reviewForm.value;
-    const payload = {
-      token: this.token() || undefined,
-      punctualityRating: this.punctualityRating(),
-      professionalismRating: this.professionalismRating(),
-      comfortRating: this.comfortRating(),
-      safetyRating: this.safetyRating(),
-      personalizedRating: this.personalizedRating(),
-      rating: Math.round(this.overallRating()),
-      authorName: f.authorName || undefined,
-      city: f.city || undefined,
-      comment: f.comment || undefined
+  start(): void {
+    this.step.set('form');
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
+  }
+
+  rate(stop: number, value: number): void {
+    this.ratings.update(list => list.map((r, i) => (i === stop ? value : r)));
+  }
+
+  hover(stop: number, value: number): void {
+    this.hoverIndex.set(stop);
+    this.hoverValue.set(value);
+  }
+
+  lit(stop: number, star: number): boolean {
+    const shown = this.hoverIndex() === stop ? this.hoverValue() : this.ratings()[stop];
+    return star <= shown;
+  }
+
+  submit(): void {
+    if (!this.canSend()) return;
+
+    const [punctuality, professionalism, comfort, safety, personalized] = this.ratings();
+    const payload: CreateReviewRequest = {
+      token: this.token,
+      punctualityRating: punctuality,
+      professionalismRating: professionalism,
+      comfortRating: comfort,
+      safetyRating: safety,
+      personalizedRating: personalized,
+      authorName: this.authorName().trim(),
+      comment: this.comment().trim() || undefined
     };
+
+    this.sending.set(true);
+    this.errorMessage.set(null);
 
     this.publicService.submitReview(payload).subscribe({
       next: () => {
-        this.submitting.set(false);
-        this.submitted.set(true);
+        this.sending.set(false);
+        this.step.set('thanks');
+        if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
       },
       error: (err) => {
-        this.submitting.set(false);
-        this.errorMessage.set(err?.error?.message || 'Failed to submit review. Please try again.');
+        this.sending.set(false);
+        const e = err?.error;
+        const msg: string = e?.errors?.[0] || e?.message || this.t().genericError;
+        if (/already|used/i.test(msg)) {
+          this.showInvalid('already');
+        } else {
+          this.errorMessage.set(msg);
+        }
       }
     });
+  }
+
+  private kindFromStatus(status?: string | null): InvalidKind {
+    if (status === 'AlreadyUsed') return 'already';
+    if (status === 'Expired') return 'expired';
+    return 'invalid';
+  }
+
+  private showInvalid(kind: InvalidKind): void {
+    this.invalidKind.set(kind);
+    this.step.set('invalid');
   }
 }

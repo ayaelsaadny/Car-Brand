@@ -280,12 +280,6 @@
               <span>{{ 'customer.viewDetails' | transloco }}</span>
             </button>
 
-            @if (canRate(booking)) {
-              <button class="btn-action-rate" (click)="rateTrip(booking)">
-                <span class="gold-star-icon">★</span>
-                <span>{{ 'reviews.rateJourneyBtn' | transloco }}</span>
-              </button>
-            }
 
             @if (canCancel(booking)) {
               <button class="btn-action-cancel" (click)="openCancelModal(booking)">
@@ -452,12 +446,6 @@
           <button class="btn-secondary" (click)="closeDetails()">
             {{ 'common.close' | transloco }}
           </button>
-          @if (canRate(selectedBooking()!)) {
-            <button class="btn-action-rate" (click)="rateTrip(selectedBooking()!)">
-              <span class="gold-star-icon">★</span>
-              <span>{{ 'reviews.rateJourneyBtn' | transloco }}</span>
-            </button>
-          }
           @if (canCancel(selectedBooking()!)) {
             <button class="btn-danger" (click)="closeDetails(); openCancelModal(selectedBooking()!)">
               {{ 'customer.cancelBooking' | transloco }}

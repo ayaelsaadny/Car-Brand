@@ -292,14 +292,6 @@
         <div class="sec-head" reveal>
           <h2 class="sec-title">{{ 'reviews.title' | transloco }}</h2>
         </div>
-        @if (completedBooking()) {
-          <div class="reviews-action-side">
-            <button type="button" class="btn btn-gold btn-sm write-review-action-btn" (click)="rateCompletedBooking()">
-              <span class="gold-star">★</span>
-              <span>{{ 'reviews.rateJourneyBtn' | transloco }}</span>
-            </button>
-          </div>
-        }
       </div>
 
       <div class="reviews-viewport" (mouseenter)="pauseReviews()" (mouseleave)="resumeReviews()" *ngIf="reviews().length > 0">

@@ -18,6 +18,13 @@ export interface GenerateInvitationRequest {
   customerPhone?: string;
 }
 
+/** Review-link state of one booking: None, Sent, Reviewed or Expired. */
+export interface BookingReviewState {
+  bookingRequestId: number;
+  state: string;
+  expiresAt?: string | null;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -45,6 +52,31 @@ export class AdminReviewsService {
       params = params.set('toDate', filters.toDate);
     }
     return this.http.get<ApiResponse<Review[]>>(this.endpoint, { params });
+  }
+
+  /**
+   * Gets the active single-use review link of a completed booking, or creates it.
+   */
+  getBookingInvitation(bookingId: number): Observable<ApiResponse<ReviewInvitation>> {
+    return this.http.post<ApiResponse<ReviewInvitation>>(`${this.endpoint}/booking/${bookingId}/invitation`, {});
+  }
+
+  /**
+   * Issues a brand new link for a booking. Older unused links stop working.
+   */
+  resendBookingInvitation(bookingId: number): Observable<ApiResponse<ReviewInvitation>> {
+    return this.http.post<ApiResponse<ReviewInvitation>>(`${this.endpoint}/booking/${bookingId}/invitation/resend`, {});
+  }
+
+  /**
+   * Review-link state (None / Sent / Reviewed / Expired) for a list of bookings.
+   */
+  getBookingStates(ids: number[]): Observable<ApiResponse<BookingReviewState[]>> {
+    let params = new HttpParams();
+    for (const id of ids) {
+      params = params.append('ids', id.toString());
+    }
+    return this.http.get<ApiResponse<BookingReviewState[]>>(`${this.endpoint}/booking-states`, { params });
   }
 
   /**

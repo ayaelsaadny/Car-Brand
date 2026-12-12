@@ -191,29 +191,6 @@ export class CustomerBookingsComponent implements OnInit {
     return status === 'pending' || status === '0' || status === 'confirmed' || status === '1';
   }
 
-  canRate(booking: BookingRequestItem): boolean {
-    return this.matchesStatusName(booking, 'completed') || this.matchesStatusName(booking, 'confirmed');
-  }
-
-  rateTrip(booking: BookingRequestItem): void {
-    this.actionLoading.set(true);
-    this.publicService.getBookingInvitation(booking.id).subscribe({
-      next: (res) => {
-        this.actionLoading.set(false);
-        if (res.data?.token) {
-          this.router.navigate(['/', this.currentLang, 'review'], {
-            queryParams: { token: res.data.token }
-          });
-        }
-      },
-      error: (err: any) => {
-        this.actionLoading.set(false);
-        const msg = err?.error?.message || 'Unable to open review at this moment.';
-        this.errorMessage.set(msg);
-      }
-    });
-  }
-
   getStatusBadgeClass(booking: BookingRequestItem): string {
     const status = String(booking.statusName || booking.status || '').toLowerCase();
     switch (status) {

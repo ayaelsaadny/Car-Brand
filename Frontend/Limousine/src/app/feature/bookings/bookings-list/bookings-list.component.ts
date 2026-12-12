@@ -1,10 +1,11 @@
-import { Component, ChangeDetectionStrategy, PLATFORM_ID, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, PLATFORM_ID, inject, signal, computed, OnInit, effect, untracked } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BookingsService } from '../../../core/services/bookings.service';
 import { PublicService } from '../../../core/services/public.service';
+import { AdminReviewsService } from '../../../core/services/admin-reviews.service';
 import { AdminBadgeService } from '../../../core/services/admin-badge.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
@@ -42,6 +43,7 @@ import { exportToCsv } from '../../../core/utils/export.utils';
 export class BookingsListComponent implements OnInit {
   private readonly bookingsService = inject(BookingsService);
   private readonly publicService = inject(PublicService);
+  private readonly adminReviewsService = inject(AdminReviewsService);
   private readonly adminBadgeService = inject(AdminBadgeService);
   readonly authService = inject(AuthService);
   private readonly langService = inject(LanguageService);
@@ -59,6 +61,44 @@ export class BookingsListComponent implements OnInit {
   readonly errorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
   readonly copiedReviewBookingId = signal<number | null>(null);
+
+  // ===== Review links (admin only, completed bookings) =====
+  readonly reviewStates = signal<Record<number, string>>({});
+  readonly reviewBusyId = signal<number | null>(null);
+
+  private readonly reviewTexts: Record<'en' | 'fr', Record<string, string>> = {
+    en: {
+      None: 'Not sent',
+      Sent: 'Sent',
+      Reviewed: 'Reviewed',
+      Expired: 'Expired',
+      whatsapp: 'Send review link on WhatsApp',
+      copy: 'Copy review link',
+      copied: 'Review link copied!',
+      noPhone: 'This booking has no phone number.',
+      failed: 'Failed to get the review link.',
+      message: 'Hello {name}, thank you for riding with OUDY. We would love to hear how your trip went. It takes less than a minute: {url}'
+    },
+    fr: {
+      None: 'Non envoy\u00e9',
+      Sent: 'Envoy\u00e9',
+      Reviewed: '\u00c9valu\u00e9',
+      Expired: 'Expir\u00e9',
+      whatsapp: 'Envoyer le lien d\u2019avis sur WhatsApp',
+      copy: 'Copier le lien d\u2019avis',
+      copied: 'Lien d\u2019avis copi\u00e9 !',
+      noPhone: 'Cette r\u00e9servation n\u2019a pas de num\u00e9ro de t\u00e9l\u00e9phone.',
+      failed: 'Impossible d\u2019obtenir le lien d\u2019avis.',
+      message: 'Bonjour {name}, merci d\u2019avoir voyag\u00e9 avec OUDY. Nous aimerions savoir comment s\u2019est pass\u00e9 votre trajet. Cela prend moins d\u2019une minute : {url}'
+    }
+  };
+
+  // Loads the review-link state of the completed bookings that are on screen.
+  private readonly loadReviewStatesEffect = effect(() => {
+    if (!this.isAdmin()) return;
+    const ids = this.paginatedBookings().filter(b => this.isCompleted(b)).map(b => b.id);
+    untracked(() => this.fetchReviewStates(ids));
+  });
 
   // Selected Booking & Action Modal State
   readonly isDetailsModalOpen = signal<boolean>(false);
@@ -290,30 +330,90 @@ export class BookingsListComponent implements OnInit {
     this.toast.error(msg);
   }
 
-  copyReviewLink(booking: BookingRequestItem): void {
-    this.publicService.getBookingInvitation(booking.id).subscribe({
-      next: (res) => {
-        if (res.data?.token) {
-          const origin = typeof window !== 'undefined' ? window.location.origin : '';
-          const reviewUrl = origin ? `${origin}/${this.currentLang}/review?token=${res.data.token}` : res.data.reviewUrl;
-          navigator.clipboard.writeText(reviewUrl).then(() => {
-            this.copiedReviewBookingId.set(booking.id);
-            const msg = this.transloco.translate('reviews.admin.copied') || 'Review link copied!';
-            this.successMessage.set(msg);
-            this.toast.success(msg);
-            setTimeout(() => {
-              this.copiedReviewBookingId.set(null);
-              this.successMessage.set(null);
-            }, 3000);
-          });
+  isCompleted(b: BookingRequestItem): boolean {
+    const s = String(b.statusName || b.status || '').toLowerCase();
+    return s === 'completed' || s === '4';
+  }
+
+  rt(key: string): string {
+    const lang: 'en' | 'fr' = this.currentLang === 'fr' ? 'fr' : 'en';
+    return this.reviewTexts[lang][key] ?? key;
+  }
+
+  private fetchReviewStates(ids: number[]): void {
+    if (!ids.length) return;
+    this.adminReviewsService.getBookingStates(ids).subscribe({
+      next: (res) => this.reviewStates.update(map => {
+        const copy = { ...map };
+        for (const s of res.data || []) {
+          copy[s.bookingRequestId] = s.state;
         }
+        return copy;
+      }),
+      error: () => { /* the buttons still work, only the status chip is missing */ }
+    });
+  }
+
+  // An expired link gets a brand new one; otherwise the active link is reused (or created).
+  private requestReviewLink(booking: BookingRequestItem, onReady: (url: string) => void, onFail?: () => void): void {
+    this.reviewBusyId.set(booking.id);
+    const expired = this.reviewStates()[booking.id] === 'Expired';
+    const call = expired
+      ? this.adminReviewsService.resendBookingInvitation(booking.id)
+      : this.adminReviewsService.getBookingInvitation(booking.id);
+
+    call.subscribe({
+      next: (res) => {
+        this.reviewBusyId.set(null);
+        const token = res.data?.token;
+        if (!token) {
+          this.toast.error(this.rt('failed'));
+          onFail?.();
+          return;
+        }
+        const origin = typeof window !== 'undefined' ? window.location.origin : '';
+        onReady(`${origin}/${this.currentLang}/review?token=${token}`);
+        this.reviewStates.update(map => ({ ...map, [booking.id]: 'Sent' }));
       },
       error: (err: any) => {
-        const msg = err?.error?.message || 'Failed to retrieve review link';
-        this.errorMessage.set(msg);
-        this.toast.error(msg);
+        this.reviewBusyId.set(null);
+        this.toast.error(err?.error?.message || this.rt('failed'));
+        onFail?.();
       }
     });
+  }
+
+  copyReviewLink(booking: BookingRequestItem): void {
+    this.requestReviewLink(booking, (url) => {
+      navigator.clipboard.writeText(url).then(() => {
+        this.copiedReviewBookingId.set(booking.id);
+        this.toast.success(this.rt('copied'));
+        setTimeout(() => this.copiedReviewBookingId.set(null), 3000);
+      });
+    });
+  }
+
+  sendReviewOnWhatsApp(booking: BookingRequestItem): void {
+    const phone = (booking.customerPhone || '').replace(/\D/g, '');
+    if (!phone) {
+      this.toast.error(this.rt('noPhone'));
+      return;
+    }
+
+    // Open the tab inside the click so the browser does not block it as a popup.
+    const win = typeof window !== 'undefined' ? window.open('', '_blank') : null;
+    if (win) win.opener = null;
+
+    this.requestReviewLink(booking, (url) => {
+      const name = (booking.customerName || '').trim().split(' ')[0];
+      const text = this.rt('message').replace('{name}', name).replace('{url}', url);
+      const wa = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+      if (win) {
+        win.location.href = wa;
+      } else {
+        window.open(wa, '_blank');
+      }
+    }, () => win?.close());
   }
 
   getStatusClass(status: number | string | undefined): string {

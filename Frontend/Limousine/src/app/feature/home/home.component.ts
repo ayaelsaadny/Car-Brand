@@ -829,20 +829,6 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  rateCompletedBooking(): void {
-    const b = this.completedBooking();
-    if (!b) return;
-    this.publicService.getBookingInvitation(b.id).subscribe({
-      next: (res) => {
-        if (res.data?.token) {
-          this.router.navigate(['/', this.langService.currentLang(), 'review'], {
-            queryParams: { token: res.data.token }
-          });
-        }
-      }
-    });
-  }
-
   loadPublicData(): void {
     this.loadingServices.set(true);
     this.loadingVehicles.set(true);

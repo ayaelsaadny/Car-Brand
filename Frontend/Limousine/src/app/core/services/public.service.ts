@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map, catchError, of } from 'rxjs';
 import { environment } from '../../../enviroment/enviroment';
-import { ApiResponse, Vehicle, ServiceItem, Category, WebsiteSetting, Review, CreateReviewRequest, ReviewInvitation, ValidateReviewTokenResult } from '../interfaces/api.models';
+import { ApiResponse, Vehicle, ServiceItem, Category, WebsiteSetting, Review, CreateReviewRequest, ValidateReviewTokenResult } from '../interfaces/api.models';
 
 @Injectable({
   providedIn: 'root'
@@ -67,9 +67,5 @@ export class PublicService {
 
   validateReviewToken(token: string): Observable<ApiResponse<ValidateReviewTokenResult>> {
     return this.http.get<ApiResponse<ValidateReviewTokenResult>>(`${this.apiUrl}/Reviews/validate-token?token=${encodeURIComponent(token)}`);
-  }
-
-  getBookingInvitation(bookingId: number): Observable<ApiResponse<ReviewInvitation>> {
-    return this.http.get<ApiResponse<ReviewInvitation>>(`${this.apiUrl}/Reviews/booking/${bookingId}/invitation`);
   }
 }

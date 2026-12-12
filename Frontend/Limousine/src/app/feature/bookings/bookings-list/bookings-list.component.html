@@ -347,27 +347,44 @@
                       </button>
                     }
 
-                    <!-- Admin Action: Copy Single-Use Review Link -->
-                    @if (isAdmin()) {
-                      <button
-                        type="button"
-                        class="btn-action btn-review-link"
-                        [title]="'reviews.admin.generateLinkBtn' | transloco"
-                        (click)="copyReviewLink(b)"
-                      >
-                        @if (copiedReviewBookingId() === b.id) {
-                          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
-                            <polyline points="20 6 9 17 4 12"/>
-                          </svg>
-                        } @else {
+                    <!-- Admin Action: review link (completed bookings only) -->
+                    @if (isAdmin() && isCompleted(b)) {
+                      @let rs = reviewStates()[b.id] || 'None';
+                      <span [class]="'review-chip review-chip--' + rs.toLowerCase()">{{ rt(rs) }}</span>
+                      @if (rs !== 'Reviewed') {
+                        <button
+                          type="button"
+                          class="btn-action btn-review-whatsapp"
+                          [title]="rt('whatsapp')"
+                          [disabled]="reviewBusyId() === b.id"
+                          (click)="sendReviewOnWhatsApp(b)"
+                        >
                           <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                            <path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.2A8.5 8.5 0 1 1 21 11.5z"/>
+                            <path d="M9 8.5c.3 2.6 2.9 5.2 5.5 5.5l1.4-1.4-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/>
                           </svg>
-                        }
-                      </button>
-                    }
+                        </button>
 
+                        <button
+                          type="button"
+                          class="btn-action btn-review-link"
+                          [title]="rt('copy')"
+                          [disabled]="reviewBusyId() === b.id"
+                          (click)="copyReviewLink(b)"
+                        >
+                          @if (copiedReviewBookingId() === b.id) {
+                            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+                              <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                          } @else {
+                            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                            </svg>
+                          }
+                        </button>
+                      }
+                    }
                     <!-- Cancel Action: Available if pending or confirmed -->
                     @if ((b.statusName === 'Pending' || b.statusName === 'Confirmed' || b.status === 1 || b.status === 2)) {
                       <button

@@ -691,3 +691,11 @@
     justify-content: center;
   }
 }
+
+/* Review link status chip + WhatsApp button (admin) */
+.review-chip { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.review-chip--none { background: #eef0f3; color: #5b616b; }
+.review-chip--sent { background: #fff4d6; color: #8a6100; }
+.review-chip--reviewed { background: #dcf6e6; color: #127a45; }
+.review-chip--expired { background: #fde2e4; color: #a4121f; }
+.btn-review-whatsapp { color: #1fa855; }
