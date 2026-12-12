@@ -31,9 +31,29 @@ namespace Limousine.Application.Interfaces
             string? baseUrl = null,
             CancellationToken cancellationToken = default);
 
+        /// <summary>
+        /// Returns the active (unused, not expired) invitation of a booking, or creates one.
+        /// Returns null if the booking does not exist or is not Completed.
+        /// </summary>
         Task<ReviewInvitationDto?> GetOrCreateBookingInvitationAsync(
             int bookingRequestId,
             string? baseUrl = null,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Issues a brand new link for a booking (old unused links stop working).
+        /// Returns null if the booking does not exist, is not Completed, or was already reviewed.
+        /// </summary>
+        Task<ReviewInvitationDto?> ResendBookingInvitationAsync(
+            int bookingRequestId,
+            string? baseUrl = null,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Review-link state (None / Sent / Reviewed / Expired) for the given bookings.
+        /// </summary>
+        Task<IReadOnlyList<BookingReviewStateDto>> GetBookingReviewStatesAsync(
+            IEnumerable<int> bookingRequestIds,
             CancellationToken cancellationToken = default);
 
         Task<bool> UpdateReviewStatusAsync(int id, bool isApproved, CancellationToken cancellationToken = default);

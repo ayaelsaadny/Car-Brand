@@ -38,6 +38,7 @@ namespace Limousine.API.Controllers
 
         /// <summary>
         /// Validates a single-use review token before presenting the review form to the customer.
+        /// Returns the trip details to show on the page, or the reason the link cannot be used.
         /// </summary>
         [HttpGet("validate-token")]
         [AllowAnonymous]
@@ -49,31 +50,8 @@ namespace Limousine.API.Controllers
         }
 
         /// <summary>
-        /// Gets or creates a single-use review invitation for a completed booking request.
-        /// </summary>
-        [HttpGet("booking/{bookingId:int}/invitation")]
-        [AllowAnonymous]
-        [ProducesResponseType(typeof(ApiResponse<ReviewInvitationDto>), 200)]
-        [ProducesResponseType(typeof(ApiResponse), 404)]
-        public async Task<ActionResult<ApiResponse<ReviewInvitationDto>>> GetBookingInvitation(int bookingId, CancellationToken cancellationToken)
-        {
-            string origin = Request.Headers["Origin"].ToString();
-            if (string.IsNullOrWhiteSpace(origin))
-            {
-                origin = Request.Headers["Referer"].ToString();
-                if (!string.IsNullOrWhiteSpace(origin) && Uri.TryCreate(origin, UriKind.Absolute, out var refUri))
-                {
-                    origin = $"{refUri.Scheme}://{refUri.Authority}";
-                }
-            }
-            string baseUrl = !string.IsNullOrWhiteSpace(origin) ? origin : $"{Request.Scheme}://{Request.Host.Value}";
-            var invitation = await _reviewService.GetOrCreateBookingInvitationAsync(bookingId, baseUrl, cancellationToken);
-            return HandleResult(invitation, "Booking invitation retrieved successfully.");
-        }
-
-        /// <summary>
         /// Submits a review using a verified, single-use invitation token.
-        /// Evaluates all 5 review criteria (1 to 5 stars each).
+        /// Evaluates all 5 review criteria (1 to 5 stars each). There is no way to submit without a valid token.
         /// </summary>
         [HttpPost]
         [AllowAnonymous]
@@ -82,19 +60,14 @@ namespace Limousine.API.Controllers
         public async Task<ActionResult<ApiResponse<ReviewDto>>> SubmitReview([FromBody] CreateReviewDto dto, CancellationToken cancellationToken)
         {
             int? userId = User?.GetUserId();
-            string? fallbackName = User?.FindFirst(ClaimTypes.Name)?.Value 
-                                   ?? User?.FindFirst("name")?.Value 
+            string? fallbackName = User?.FindFirst(ClaimTypes.Name)?.Value
+                                   ?? User?.FindFirst("name")?.Value
                                    ?? User?.GetUserEmail();
-
-            if (string.IsNullOrWhiteSpace(dto.AuthorName) && string.IsNullOrWhiteSpace(fallbackName))
-            {
-                return BadRequest(new ApiResponse(400, "Please provide your name."));
-            }
 
             try
             {
                 var created = await _reviewService.CreateReviewAsync(dto, userId, fallbackName, cancellationToken);
-                return HandleCreated(created, "Your review has been submitted successfully and will appear once approved by our team.");
+                return HandleCreated(created, "Thank you! Your review has been received and will appear once approved by our team.");
             }
             catch (InvalidOperationException ex)
             {

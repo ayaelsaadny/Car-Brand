@@ -15,6 +15,9 @@ namespace Limousine.API.Controllers.Admin
     [Tags("Admin - Reviews")]
     public class AdminReviewsController : BaseApiController
     {
+        private const string NotAvailableMessage =
+            "A review link is only available for completed bookings that have not been reviewed yet.";
+
         private readonly IReviewService _reviewService;
 
         public AdminReviewsController(IReviewService reviewService)
@@ -42,7 +45,61 @@ namespace Limousine.API.Controllers.Admin
         }
 
         /// <summary>
-        /// Generates a direct, single-use review link to send to a customer via email, SMS, or WhatsApp.
+        /// Review-link state (None / Sent / Reviewed / Expired) for a list of bookings.
+        /// Example: GET api/admin/reviews/booking-states?ids=1&amp;ids=2&amp;ids=3
+        /// </summary>
+        [HttpGet("booking-states")]
+        [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<BookingReviewStateDto>>), 200)]
+        public async Task<ActionResult<ApiResponse<IReadOnlyList<BookingReviewStateDto>>>> GetBookingStates(
+            [FromQuery] int[] ids,
+            CancellationToken cancellationToken)
+        {
+            var states = await _reviewService.GetBookingReviewStatesAsync(ids ?? Array.Empty<int>(), cancellationToken);
+            return HandleResult(states);
+        }
+
+        /// <summary>
+        /// Gets the active single-use review link of a completed booking, or creates it.
+        /// Used by the "Send on WhatsApp" and "Copy link" buttons of the booking.
+        /// </summary>
+        [HttpPost("booking/{bookingId:int}/invitation")]
+        [ProducesResponseType(typeof(ApiResponse<ReviewInvitationDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        public async Task<ActionResult<ApiResponse<ReviewInvitationDto>>> GetBookingInvitation(
+            int bookingId,
+            CancellationToken cancellationToken)
+        {
+            var invitation = await _reviewService.GetOrCreateBookingInvitationAsync(bookingId, GetBaseUrl(), cancellationToken);
+            if (invitation == null)
+            {
+                return BadRequest(new ApiResponse(400, NotAvailableMessage));
+            }
+
+            return HandleResult(invitation, "Review link ready.");
+        }
+
+        /// <summary>
+        /// Issues a brand new review link for a booking. Any older unused link stops working.
+        /// </summary>
+        [HttpPost("booking/{bookingId:int}/invitation/resend")]
+        [ProducesResponseType(typeof(ApiResponse<ReviewInvitationDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        public async Task<ActionResult<ApiResponse<ReviewInvitationDto>>> ResendBookingInvitation(
+            int bookingId,
+            CancellationToken cancellationToken)
+        {
+            var invitation = await _reviewService.ResendBookingInvitationAsync(bookingId, GetBaseUrl(), cancellationToken);
+            if (invitation == null)
+            {
+                return BadRequest(new ApiResponse(400, NotAvailableMessage));
+            }
+
+            return HandleResult(invitation, "A new review link was generated. The previous link no longer works.");
+        }
+
+        /// <summary>
+        /// Generates a single-use review link for a completed booking.
+        /// Kept for compatibility; the booking buttons use the booking/{id}/invitation routes.
         /// </summary>
         [HttpPost("invitations")]
         [ProducesResponseType(typeof(ApiResponse<ReviewInvitationDto>), 201)]
@@ -51,18 +108,15 @@ namespace Limousine.API.Controllers.Admin
             [FromBody] GenerateReviewInvitationDto dto,
             CancellationToken cancellationToken)
         {
-            string origin = Request.Headers["Origin"].ToString();
-            if (string.IsNullOrWhiteSpace(origin))
+            try
             {
-                origin = Request.Headers["Referer"].ToString();
-                if (!string.IsNullOrWhiteSpace(origin) && Uri.TryCreate(origin, UriKind.Absolute, out var refUri))
-                {
-                    origin = $"{refUri.Scheme}://{refUri.Authority}";
-                }
+                var invitation = await _reviewService.GenerateInvitationAsync(dto, createdByAdmin: true, baseUrl: GetBaseUrl(), cancellationToken: cancellationToken);
+                return HandleCreated(invitation, "Single-use review link generated successfully.");
             }
-            string baseUrl = !string.IsNullOrWhiteSpace(origin) ? origin : $"{Request.Scheme}://{Request.Host.Value}";
-            var invitation = await _reviewService.GenerateInvitationAsync(dto, createdByAdmin: true, baseUrl: baseUrl, cancellationToken: cancellationToken);
-            return HandleCreated(invitation, "Single-use review link generated successfully.");
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new ApiResponse(400, ex.Message));
+            }
         }
 
         /// <summary>
@@ -114,6 +168,24 @@ namespace Limousine.API.Controllers.Admin
             }
 
             return HandleSuccess("Review deleted successfully.");
+        }
+
+        /// <summary>
+        /// Website address used to build the review link (the admin site the request came from).
+        /// </summary>
+        private string GetBaseUrl()
+        {
+            string origin = Request.Headers["Origin"].ToString();
+            if (string.IsNullOrWhiteSpace(origin))
+            {
+                origin = Request.Headers["Referer"].ToString();
+                if (!string.IsNullOrWhiteSpace(origin) && Uri.TryCreate(origin, UriKind.Absolute, out var refUri))
+                {
+                    origin = $"{refUri.Scheme}://{refUri.Authority}";
+                }
+            }
+
+            return !string.IsNullOrWhiteSpace(origin) ? origin : $"{Request.Scheme}://{Request.Host.Value}";
         }
     }
 }
