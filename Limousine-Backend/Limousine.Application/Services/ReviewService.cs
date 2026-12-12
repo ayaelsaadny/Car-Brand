@@ -138,10 +138,11 @@ namespace Limousine.Application.Services
             int overallRating = (int)Math.Round(ratings.Average(), MidpointRounding.AwayFromZero);
             overallRating = Math.Clamp(overallRating, 1, 5);
 
-            string authorName = !string.IsNullOrWhiteSpace(dto.AuthorName)
-                ? dto.AuthorName.Trim()
-                : (!string.IsNullOrWhiteSpace(invitation.CustomerName)
-                    ? invitation.CustomerName
+            // The name saved on the invitation (from the booking) is final: the client cannot change it.
+            string authorName = invitation != null && !string.IsNullOrWhiteSpace(invitation.CustomerName)
+                ? invitation.CustomerName.Trim()
+                : (!string.IsNullOrWhiteSpace(dto.AuthorName)
+                    ? dto.AuthorName.Trim()
                     : (!string.IsNullOrWhiteSpace(fallbackName) ? fallbackName.Trim() : "VIP Client"));
 
             var now = DateTime.UtcNow;

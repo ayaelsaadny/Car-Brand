@@ -62,6 +62,7 @@ export class ReviewSubmitComponent implements OnInit {
     const i = this.ratings().findIndex(r => r === 0);
     return i === -1 ? 5 : i;
   });
+  readonly nameLocked = computed(() => !!this.info()?.customerName?.trim());
   readonly canSend = computed(() => this.allRated() && this.authorName().trim().length >= 2 && !this.sending());
 
   readonly invalidText = computed(() => {
@@ -142,7 +143,7 @@ export class ReviewSubmitComponent implements OnInit {
       comfortRating: comfort,
       safetyRating: safety,
       personalizedRating: personalized,
-      authorName: this.authorName().trim(),
+      authorName: (this.nameLocked() ? (this.info()?.customerName ?? '') : this.authorName()).trim(),
       comment: this.comment().trim() || undefined
     };
 
