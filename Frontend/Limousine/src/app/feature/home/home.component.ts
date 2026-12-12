@@ -231,6 +231,9 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   bookingPhoneError = signal(false);
   lastWhatsappUrl = signal<string>('');
 
+    bookingSubmitting = signal(false);
+  bookingError = signal<string | null>(null);
+
   resetBookingForm(): void {
     this.booking = this.getDefaultBooking();
     this.bookingSent.set(false);
@@ -277,8 +280,9 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     if (isPlatformBrowser(this.platformId)) document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  submitBooking(): void {
+    submitBooking(): void {
     if (!isPlatformBrowser(this.platformId)) return;
+    if (this.bookingSubmitting()) return;   // prevent double clicks
     const b = this.booking;
 
     if (!b.phone || !isValidNorthAmericanPhone(b.phone)) {
@@ -286,6 +290,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     this.bookingPhoneError.set(false);
+    this.bookingError.set(null);
     b.phone = formatNorthAmericanPhone(b.phone);
 
     const item = this.currentItem();
@@ -314,11 +319,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     ].filter(Boolean).join('\n');
     const waUrl = `${this.contact.whatsappUrl}?text=${encodeURIComponent(text)}`;
     this.lastWhatsappUrl.set(waUrl);
-    // 1. Open WhatsApp / chat immediately in a new tab/window
-    window.open(waUrl, '_blank', 'noopener');
-    this.bookingSent.set(true);
 
-    // 2. Save booking to backend so it reaches the Admin Dashboard & updates unread badge
+    // Booking data for the backend (Admin Dashboard)
     const notesParts: string[] = [];
     if (service) notesParts.push(`Service: ${service}`);
     if (stops.length > 0) notesParts.push(`Stops: ${stops.join(' -> ')}`);
@@ -357,16 +359,44 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       ? this.bookingsService.createBooking(guestPayload)
       : this.bookingsService.createGuestBooking(guestPayload);
 
+    // Open an empty tab right now (inside the click) so the browser does not block it as a popup.
+    // WhatsApp is loaded into it ONLY after the booking is saved.
+    const waWindow = window.open('', '_blank');
+    if (waWindow) waWindow.opener = null;
+
+    this.bookingSubmitting.set(true);
+
     bookingObs.subscribe({
       next: () => {
+        // ✅ Saved: now open WhatsApp
+        this.bookingSubmitting.set(false);
         this.adminBadgeService.refresh();
+
+        if (waWindow && !waWindow.closed) {
+          waWindow.location.href = waUrl;
+        } else {
+          window.open(waUrl, '_blank', 'noopener');
+        }
+
+        this.bookingSent.set(true);
+        // Clear the form only after success, so it cannot be resubmitted by mistake
+        this.booking = this.getDefaultBooking();
+        this.bookingPhoneError.set(false);
       },
-      error: (err) => console.error('Booking submission error:', err)
+      error: (err) => {
+        // ❌ Not saved: close the empty tab, do NOT open WhatsApp, keep the form data
+        this.bookingSubmitting.set(false);
+        waWindow?.close();
+        console.error('Booking submission error:', err);
+
+        const msg =
+          err?.error?.errors?.[0] ||
+          err?.error?.message ||
+          'Sorry, your booking could not be sent. Please check your details and try again.';
+        this.bookingError.set(msg);
+        alert(msg);
+      }
     });
-    this.bookingSent.set(true);
-    // Clear the form data so it cannot be resubmitted by mistake
-    this.booking = this.getDefaultBooking();
-    this.bookingPhoneError.set(false);
   }
 
   // ===== Journey (road + pins + car) for the service pages =====
@@ -620,12 +650,29 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // ===== Contact (edit here) =====
-  readonly contact = {
-    email: 'Mo.waheed80@gmail.com',
-    whatsappUser: 'mo.waheed',
-    // wa.me needs a phone number (country code + number, digits only), not a username
-    whatsappUrl: 'https://wa.me/14389891189'
-  };
+  // Values come from Admin settings; the text after || is only a fallback
+   // Values come from Admin settings; the text after || is only a fallback
+   // Values come from Admin settings; the text after || is only a fallback
+    // 12638999998 => +1 263 899 9998
+  private formatPhone(value: string): string {
+    const d = value.replace(/\D/g, '');
+    const m = d.match(/^1(\d{3})(\d{3})(\d{4})$/);
+    return m ? `+1 ${m[1]} ${m[2]} ${m[3]}` : '+' + d.replace(/(\d{3})(?=\d)/g, '$1 ');
+  }
+
+  get contact() {
+    const s = this.settings();
+    const phone = (s['ContactPhone'] || '12638999998').replace(/\D/g, '');
+    const whatsapp = (s['WhatsAppNumber'] || '12638999998').replace(/\D/g, '');
+
+    return {
+      email: s['ContactEmail'] || 'Mo.waheed80@gmail.com',
+      phone: this.formatPhone(phone),
+      phoneHref: `tel:+${phone}`,
+      whatsappUrl: `https://wa.me/${whatsapp}`,
+      whatsappDisplay: this.formatPhone(whatsapp)
+    };
+  }
 
   // ===== Our Car: ONE vehicle (the first one returned by the API) =====
   readonly carImage = 'assets/car/car.jpg';   // put your car photo here

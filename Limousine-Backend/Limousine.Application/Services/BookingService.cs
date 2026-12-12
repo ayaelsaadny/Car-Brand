@@ -72,7 +72,7 @@ namespace Limousine.Application.Services
 
             if (!NorthAmericanPhoneAttribute.IsValidPhone(phoneNumber))
             {
-                throw new InvalidOperationException("Phone number must be a valid US/Canada number (e.g. +1 647 952 5412).");
+                throw new InvalidOperationException(NorthAmericanPhoneAttribute.DefaultMessage);
             }
         }
 
@@ -407,7 +407,9 @@ namespace Limousine.Application.Services
             // 6. Strict Backend Validation: Validate all submitted customer information
             // regardless of whether it was automatically loaded from the profile or manually entered/modified.
             ValidateCustomerInformation(snapshotFullName, snapshotEmail, snapshotPhoneNumber);
-            snapshotPhoneNumber = PhoneHelper.NormalizeNorthAmericanPhone(snapshotPhoneNumber);
+            snapshotPhoneNumber = NorthAmericanPhoneAttribute.IsNorthAmericanPhone(snapshotPhoneNumber)
+    ? PhoneHelper.NormalizeNorthAmericanPhone(snapshotPhoneNumber)
+    : snapshotPhoneNumber.Trim();
 
             if (string.IsNullOrWhiteSpace(dto.PickupLocation))
             {

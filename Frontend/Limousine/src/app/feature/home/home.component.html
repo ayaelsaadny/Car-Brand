@@ -386,11 +386,11 @@
           <p>{{ 'contactSection.desc' | transloco }}</p>
 
           <div class="contact-items">
-            <a class="contact-row" href="tel:+14389891189">
+            <a class="contact-row" [href]="contact.phoneHref">
               <span class="contact-icon"><svg class="icon-outline icon-outline-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span>
               <div>
                 <small>{{ 'contactSection.phone' | transloco }}</small>
-                <strong>+1 438 989 1189</strong>
+                <strong>{{ contact.phone }}</strong>
               </div>
             </a>
 
@@ -398,7 +398,7 @@
               <span class="contact-icon"><svg class="icon-outline icon-outline-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M9 8.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-.8.8a3.5 3.5 0 0 1-1.5-1.5l.8-.8-1-2L9 8.5z"/></svg></span>
               <div>
                 <small>{{ 'contactSection.whatsapp' | transloco }}</small>
-                <strong>&#64;{{ contact.whatsappUser }}</strong>
+                <strong>{{ contact.whatsappDisplay }}</strong>
               </div>
             </a>
 
@@ -489,14 +489,14 @@
                   <span>{{ 'bookingForm.name' | transloco }} <i>*</i></span>
                   <input type="text" name="name" [(ngModel)]="booking.name" required autocomplete="name">
                 </label>
-                <label class="bk-field span3">
-                  <span>{{ 'bookingForm.email' | transloco }}</span>
-                  <input type="email" name="email" [(ngModel)]="booking.email" autocomplete="email">
-                </label>
+               <label class="bk-field span3">
+  <span>{{ 'bookingForm.email' | transloco }} <i>*</i></span>
+  <input type="email" name="email" [(ngModel)]="booking.email" required autocomplete="email">
+</label>
 
                 <label class="bk-field span3">
                   <span>{{ 'bookingForm.phone' | transloco }} <i>*</i></span>
-                  <input type="tel" name="phone" [(ngModel)]="booking.phone" placeholder="+1 647 952 5412" required autocomplete="tel" (blur)="onBookingPhoneBlur()">
+                  <input type="tel" name="phone" [(ngModel)]="booking.phone" placeholder="+1 263 899 9998" required autocomplete="tel" (blur)="onBookingPhoneBlur()">
                   <small class="bk-error" *ngIf="bookingPhoneError()">{{ 'auth.phoneInvalid' | transloco }}</small>
                 </label>
                 <label class="bk-field span3">
@@ -521,8 +521,8 @@
 
                   <div class="bk-stop-row" *ngFor="let s of booking.stops; let i = index">
                     <span class="bk-stop-num" aria-hidden="true">{{ i + 1 }}</span>
-                    <input type="text" [name]="'stop' + i" [(ngModel)]="s.value"
-                           [placeholder]="'bookingForm.stopPlaceholder' | transloco">
+                   <input type="text" [name]="'stop' + i" [(ngModel)]="s.value" required
+       [placeholder]="'bookingForm.stopPlaceholder' | transloco">
                     <button type="button" class="bk-stop-remove" (click)="removeStop(i)"
                             [attr.aria-label]="'bookingForm.removeStop' | transloco">×</button>
                   </div>
@@ -534,13 +534,13 @@
                 </div>
 
                 <label class="bk-field span3">
-                  <span>{{ 'bookingForm.date' | transloco }}</span>
-                  <input type="date" name="date" [(ngModel)]="booking.date" [min]="minDate">
-                </label>
-                <label class="bk-field span3">
-                  <span>{{ 'bookingForm.time' | transloco }}</span>
-                  <input type="time" name="time" [(ngModel)]="booking.time">
-                </label>
+  <span>{{ 'bookingForm.date' | transloco }} <i>*</i></span>
+  <input type="date" name="date" [(ngModel)]="booking.date" [min]="minDate" required>
+</label>
+<label class="bk-field span3">
+  <span>{{ 'bookingForm.time' | transloco }} <i>*</i></span>
+  <input type="time" name="time" [(ngModel)]="booking.time" required>
+</label>
 
                 <!-- Passengers: adults / children / infants -->
                 <div class="bk-field span6 bk-pax">
@@ -588,6 +588,11 @@
                 </label>
               </div>
 
+               <p class="bk-form-error" role="alert" *ngIf="bf.submitted && bf.invalid">
+                {{ 'bookingForm.fillAll' | transloco }}
+              </p>
+
+              
               <button type="submit" class="bk-submit">
                 {{ 'bookingForm.send' | transloco }}
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -780,9 +785,9 @@
       <div class="footer-col" reveal [revealDelay]="330">
         <h4>{{ 'footer.contact' | transloco }}</h4>
         <div class="footer-links footer-contact">
-          <a href="tel:+14389891189">
+         <a [href]="contact.phoneHref">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
-            <span>+1 438 989 1189</span>
+            <span>{{ contact.phone }}</span>
           </a>
         
 <a [href]="contact.whatsappUrl" target="_blank" rel="noopener">
@@ -794,7 +799,7 @@
     aria-hidden="true">
     <path d="M20.52 3.48A11.78 11.78 0 0 0 12.04 0C5.45 0 .09 5.36.09 11.95c0 2.11.55 4.17 1.6 5.99L0 24l6.22-1.63a11.9 11.9 0 0 0 5.81 1.48h.01c6.59 0 11.95-5.36 11.95-11.95a11.87 11.87 0 0 0-3.47-8.42ZM12.04 21.8a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.69.97.98-3.6-.23-.37a9.83 9.83 0 0 1-1.51-5.26c0-5.44 4.43-9.87 9.88-9.87a9.8 9.8 0 0 1 6.98 2.89 9.8 9.8 0 0 1 2.89 6.99c0 5.44-4.43 9.87-9.88 9.87Zm5.42-7.39c-.3-.15-1.77-.87-2.05-.97-.28-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.67-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.71.63.72.23 1.37.2 1.88.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/>
   </svg>
-  <span>{{ 'footer.chatNow' | transloco }}</span>
+  <span>{{ contact.whatsappDisplay }}</span>
 </a>
 
           <a [href]="'mailto:' + contact.email">

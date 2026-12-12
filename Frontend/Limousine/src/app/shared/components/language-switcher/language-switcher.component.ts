@@ -35,9 +35,7 @@ import { LanguageService, SupportedLanguage } from '../../../core/services/langu
             <button type="button" class="compact-lang-option" [class.active]="langService.currentLang() === 'fr'" (click)="choose('fr')">
               <span>FR</span><small>Français</small>
             </button>
-            <button type="button" class="compact-lang-option" [class.active]="langService.currentLang() === 'ar'" (click)="choose('ar')">
-              <span>AR</span><small>العربية</small>
-            </button>
+            
           </div>
         }
       </div>
@@ -63,15 +61,7 @@ import { LanguageService, SupportedLanguage } from '../../../core/services/langu
           FR
         </button>
         <span class="divider">|</span>
-        <button
-          type="button"
-          class="lang-btn"
-          [class.active]="langService.currentLang() === 'ar'"
-          (click)="switchLang('ar')"
-          [attr.aria-pressed]="langService.currentLang() === 'ar'"
-        >
-          AR
-        </button>
+        
       </div>
     }
   `,

@@ -3,8 +3,8 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 
-export type SupportedLanguage = 'en' | 'fr' | 'ar';
-export const SUPPORTED_LANGUAGES: readonly SupportedLanguage[] = ['en', 'fr', 'ar'] as const;
+export type SupportedLanguage = 'en' | 'fr';
+export const SUPPORTED_LANGUAGES: readonly SupportedLanguage[] = ['en', 'fr'] as const;
 export const DEFAULT_LANGUAGE: SupportedLanguage = 'en';
 
 @Injectable({
@@ -17,7 +17,7 @@ export class LanguageService {
   private readonly document = inject(DOCUMENT);
 
   readonly currentLang = signal<SupportedLanguage>(this.detectInitialLanguage());
-  readonly dir = computed<'rtl' | 'ltr'>(() => (this.currentLang() === 'ar' ? 'rtl' : 'ltr'));
+  readonly dir = computed<'rtl' | 'ltr'>(() => 'ltr');
 
   constructor() {
     // Synchronize document attributes and Transloco active language on start
@@ -81,11 +81,10 @@ export class LanguageService {
   }
 
   /**
-   * Validate language; allows 'en', 'fr', or 'ar', falling back to 'en'.
+   * Validate language; allows 'en' or 'fr', falling back to 'en'.
    */
   validateLanguage(lang: string | null | undefined): SupportedLanguage {
     if (lang === 'fr') return 'fr';
-    if (lang === 'ar') return 'ar';
     return 'en';
   }
 
@@ -99,7 +98,7 @@ export class LanguageService {
       const pathParts = window.location.pathname.split('/').filter(Boolean);
       if (pathParts.length > 0) {
         const first = pathParts[0].toLowerCase();
-        if (first === 'en' || first === 'fr' || first === 'ar') {
+        if (first === 'en' || first === 'fr') {
           return first;
         }
       }
@@ -110,7 +109,7 @@ export class LanguageService {
     // 2. Check localStorage
     try {
       const saved = localStorage.getItem('preferred_lang');
-      if (saved === 'en' || saved === 'fr' || saved === 'ar') {
+      if (saved === 'en' || saved === 'fr') {
         return saved;
       }
     } catch {
@@ -123,9 +122,6 @@ export class LanguageService {
       if (browserLang && browserLang.startsWith('fr')) {
         return 'fr';
       }
-      if (browserLang && browserLang.startsWith('ar')) {
-        return 'ar';
-      }
     } catch {
       // fallback
     }
@@ -136,7 +132,7 @@ export class LanguageService {
   private applyLanguageToDom(lang: SupportedLanguage): void {
     if (this.document?.documentElement) {
       this.document.documentElement.lang = lang;
-      this.document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      this.document.documentElement.dir = 'ltr';
     }
   }
 }
