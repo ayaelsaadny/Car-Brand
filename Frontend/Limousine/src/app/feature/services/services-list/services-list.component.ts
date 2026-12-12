@@ -222,7 +222,7 @@ export class ServicesListComponent implements OnInit {
     this.servicesService.deleteService(id, false).subscribe({
       next: () => {
         this.closeDeleteConfirm();
-        this.services.update(list => list.filter(s => s.id !== id));
+        this.services.update(list => list.map(s => s.id === id ? { ...s, isActive: false } : s));
         const msg = this.transloco.translate('servicesPage.deletedSuccess');
         this.successMessage.set(msg);
         this.toast.success(msg);

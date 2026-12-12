@@ -128,7 +128,11 @@
   box-shadow: 0 0 0 4px rgba(20, 61, 125, 0.1);
 }
 .landing-page .bk-field input.bk-readonly { background: #eef2f9; color: var(--c-navy); font-weight: 600; cursor: default; }
-.landing-page .bk-form.submitted .bk-field input:invalid { border-color: var(--c-red); background: #fff7f8; }
+.landing-page .bk-form.submitted .bk-field input:invalid,
+.landing-page .bk-form.submitted .bk-field textarea:invalid {
+  border-color: var(--c-red);
+  background: #fff7f8;
+}
 
 .landing-page .bk-submit {
   display: flex;

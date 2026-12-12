@@ -12,37 +12,13 @@ namespace Limousine.Infrastracture.Data.Seed
 {
     public static class AppDbContextSeed
     {
-        public static async Task SeedAsync(AppDbContext context, ILogger logger)
+        public static async Task SeedAsync(AppDbContext context, ILogger logger, string? adminPassword = null)
+
         {
             try
             {
-                // Ensure database is created
-                await context.Database.EnsureCreatedAsync();
-
-                // Ensure Reviews table exists in case DB was created previously
-                await context.Database.ExecuteSqlRawAsync(@"
-                    IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Reviews')
-                    BEGIN
-                        CREATE TABLE [Reviews] (
-                            [Id] int NOT NULL IDENTITY(1,1),
-                            [UserId] int NULL,
-                            [AuthorName] nvarchar(max) NOT NULL,
-                            [AuthorEmail] nvarchar(max) NULL,
-                            [City] nvarchar(max) NULL,
-                            [Rating] int NOT NULL,
-                            [Comment] nvarchar(max) NULL,
-                            [IsApproved] bit NOT NULL,
-                            [CreatedAt] datetime2 NOT NULL,
-                            [ReviewedAt] datetime2 NULL,
-                            CONSTRAINT [PK_Reviews] PRIMARY KEY ([Id]),
-                            CONSTRAINT [FK_Reviews_ApplicationUsers_UserId] FOREIGN KEY ([UserId]) REFERENCES [ApplicationUsers] ([Id]) ON DELETE SET NULL
-                        );
-                    END
-                    IF COL_LENGTH('ApplicationUsers', 'AvatarUrl') IS NULL
-                    BEGIN
-                        ALTER TABLE [ApplicationUsers] ADD [AvatarUrl] nvarchar(500) NULL;
-                    END
-                ");
+                // Apply pending EF migrations (replaces EnsureCreated)
+                await context.Database.MigrateAsync();
 
                 // Seed initial approved reviews if empty
                 if (!await context.Reviews.AnyAsync())
@@ -60,42 +36,49 @@ namespace Limousine.Infrastracture.Data.Seed
                     await context.SaveChangesAsync();
                 }
 
-                // 1. Seed Admin Account (admin@admin.com / admin123)
+                // 1. Seed Admin Account (the password comes from configuration: Admin:Password)
                 var adminEmail = "admin@admin.com";
                 var adminUser = await context.ApplicationUsers.FirstOrDefaultAsync(u => u.Email == adminEmail);
                 if (adminUser == null)
                 {
-                    logger.LogInformation("Seeding default Admin account (admin@admin.com)...");
-                    adminUser = new ApplicationUser
+                    if (string.IsNullOrWhiteSpace(adminPassword) || adminPassword.Length < 12 || adminPassword == "admin123")
                     {
-                        FullName = "System Administrator",
-                        Email = adminEmail,
-                        PasswordHash = HashPassword("admin123"),
-                        PhoneNumber = "+1234567890",
-                        Role = UserRole.Admin,
-                        IsActive = true,
-                        CreatedAt = DateTime.UtcNow
-                    };
-
-                    await context.ApplicationUsers.AddAsync(adminUser);
-                    await context.SaveChangesAsync();
-
-                    var adminCustomer = await context.Customers.FirstOrDefaultAsync(c => c.UserId == adminUser.Id);
-                    if (adminCustomer == null)
+                        logger.LogWarning("Admin account NOT created: set a strong 'Admin:Password' (12+ characters) in user-secrets or environment variables.");
+                    }
+                    else
                     {
-                        adminCustomer = new Customer
+                        logger.LogInformation("Seeding default Admin account (admin@admin.com)...");
+                        adminUser = new ApplicationUser
                         {
-                            UserId = adminUser.Id,
-                            FirstName = "System",
-                            LastName = "Administrator",
-                            Email = adminUser.Email,
-                            PhoneNumber = adminUser.PhoneNumber ?? "+1234567890",
-                            Address = "Headquarters",
+                            FullName = "System Administrator",
+                            Email = adminEmail,
+                            PasswordHash = HashPassword(adminPassword),
+                            PhoneNumber = "+1234567890",
+                            Role = UserRole.Admin,
+                            IsActive = true,
                             CreatedAt = DateTime.UtcNow
                         };
 
-                        await context.Customers.AddAsync(adminCustomer);
+                        await context.ApplicationUsers.AddAsync(adminUser);
                         await context.SaveChangesAsync();
+
+                        var adminCustomer = await context.Customers.FirstOrDefaultAsync(c => c.UserId == adminUser.Id);
+                        if (adminCustomer == null)
+                        {
+                            adminCustomer = new Customer
+                            {
+                                UserId = adminUser.Id,
+                                FirstName = "System",
+                                LastName = "Administrator",
+                                Email = adminUser.Email,
+                                PhoneNumber = adminUser.PhoneNumber ?? "+1234567890",
+                                Address = "Headquarters",
+                                CreatedAt = DateTime.UtcNow
+                            };
+
+                            await context.Customers.AddAsync(adminCustomer);
+                            await context.SaveChangesAsync();
+                        }
                     }
                 }
 
@@ -351,7 +334,26 @@ await context.SaveChangesAsync();
                     }
                 }
 
-                // 5. Seed Category & Service Translations (en & fr)
+                // 5b. Add-only: contact keys used by the website (adds only what is missing, never overwrites)
+                var requiredContactSettings = new[]
+                {
+    new WebsiteSetting { Key = "WhatsAppUser",   Value = "1 263 8999998",   Description = "WhatsApp display name shown on the website", Group = "Contact" },
+    new WebsiteSetting { Key = "WhatsAppNumber", Value = "12638999998", Description = "WhatsApp number, country code + digits only (no + or spaces)", Group = "Contact" }
+};
+
+                foreach (var required in requiredContactSettings)
+                {
+                    if (!await context.WebsiteSettings.AnyAsync(s => s.Key == required.Key))
+                    {
+                        context.WebsiteSettings.Add(required);
+                    }
+                }
+                await context.SaveChangesAsync();
+
+                // 4b. Add-only seed for the public website sections and services
+                await ServiceContentSeed.SeedAsync(context, logger);
+
+            // 5. Seed Category & Service Translations (en & fr)
                 var allCategories = await context.Categories.ToListAsync();
                 foreach (var cat in allCategories)
                 {

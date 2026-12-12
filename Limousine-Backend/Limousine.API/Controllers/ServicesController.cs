@@ -36,6 +36,15 @@ namespace Limousine.API.Controllers
             return HandleResult(services);
         }
 
+        [HttpGet("by-slug/{slug}")]
+        [ProducesResponseType(typeof(ApiResponse<ServiceDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse<ServiceDto>>> GetBySlug(string slug, CancellationToken cancellationToken)
+        {
+            var service = await _serviceManagementService.GetBySlugAsync(slug, cancellationToken);
+            return HandleResult(service);
+        }
+
         [HttpGet("{id}")]
         [ProducesResponseType(typeof(ApiResponse<ServiceDto>), 200)]
         [ProducesResponseType(typeof(ApiResponse), 404)]

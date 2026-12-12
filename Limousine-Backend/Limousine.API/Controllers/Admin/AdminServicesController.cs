@@ -25,10 +25,12 @@ namespace Limousine.API.Controllers.Admin
         private const long MaxImageSizeBytes = 5 * 1024 * 1024; // 5 MB
 
         private readonly IServiceManagementService _serviceManagementService;
+        private readonly IFileService _fileService;
 
-        public AdminServicesController(IServiceManagementService serviceManagementService)
+        public AdminServicesController(IServiceManagementService serviceManagementService, IFileService fileService)
         {
             _serviceManagementService = serviceManagementService;
+            _fileService = fileService;
         }
 
         [HttpGet]
@@ -134,6 +136,23 @@ namespace Limousine.API.Controllers.Admin
             using var stream = file.OpenReadStream();
             var updated = await _serviceManagementService.UploadImageAsync(id, stream, file.FileName, cancellationToken);
             return HandleResult(updated, "Service image uploaded successfully");
+        }
+
+        [HttpPost("gallery-image")]
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> UploadGalleryImage(IFormFile file, CancellationToken cancellationToken)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest(new ApiResponse(400, "No image file was uploaded."));
+            if (file.Length > MaxImageSizeBytes)
+                return BadRequest(new ApiResponse(400, "Image file size exceeds the maximum limit of 5MB."));
+            var ext = Path.GetExtension(file.FileName);
+            if (string.IsNullOrWhiteSpace(ext) || !AllowedImageExtensions.Contains(ext))
+                return BadRequest(new ApiResponse(400, "Invalid image format. Allowed formats: .jpg, .jpeg, .png, .webp, .svg."));
+
+            using var stream = file.OpenReadStream();
+            var url = await _fileService.SaveFileAsync(stream, file.FileName, "services", cancellationToken);
+            return Ok(new { success = true, statusCode = 200, message = "Image uploaded", data = url });
         }
 
         [HttpDelete("{id}")]

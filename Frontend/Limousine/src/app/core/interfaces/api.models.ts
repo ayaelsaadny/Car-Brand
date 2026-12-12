@@ -90,6 +90,10 @@ export interface ServiceItem {
   createdAt?: string;
   updatedAt?: string;
   totalBookings?: number;
+  slug?: string;
+  galleryJson?: string;
+  pageContent?: string;
+  buttonText?: string;
   translations?: Record<string, EntityTranslation>;
 }
 
@@ -105,6 +109,8 @@ export interface CreateServiceRequest {
   allowVehicleSelection: boolean;
   displayOrder: number;
   translations?: Record<string, EntityTranslation>;
+  slug?: string;
+  galleryJson?: string;
 }
 
 export interface UpdateServiceRequest {
@@ -119,6 +125,8 @@ export interface UpdateServiceRequest {
   allowVehicleSelection: boolean;
   displayOrder: number;
   translations?: Record<string, EntityTranslation>;
+  slug?: string;
+  galleryJson?: string;
 }
 
 export interface UpdateServiceStatusRequest {
@@ -143,6 +151,8 @@ export interface ServiceFilterQuery {
 export interface EntityTranslation {
   name: string;
   description?: string;
+  pageContent?: string;
+  buttonText?: string;
 }
 
 export interface Category {

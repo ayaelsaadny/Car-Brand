@@ -10,12 +10,16 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddSwaggerDocumentation();
 
+// CORS: allowed origins come from configuration (Cors:AllowedOrigins).
+// In development, without any setting, only http://localhost:4200 is allowed.
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+                     ?? new[] { "http://localhost:4200" };
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:4200")
-              .SetIsOriginAllowed(_ => true)
+        policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials()
@@ -36,7 +40,7 @@ using (var scope = app.Services.CreateScope())
     try
     {
         var context = services.GetRequiredService<AppDbContext>();
-        await AppDbContextSeed.SeedAsync(context, logger);
+        await AppDbContextSeed.SeedAsync(context, logger, app.Configuration["Admin:Password"]);
     }
     catch (Exception ex)
     {

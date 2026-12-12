@@ -3,3 +3,9 @@ obj/
 .vs/
 node_modules/
 .angular/
+
+.vs/
+
+.vs/
+
+*.csproj.user
