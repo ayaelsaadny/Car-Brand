@@ -13,6 +13,10 @@ namespace Limousine.Application.Common
                 return string.Empty;
 
             var trimmed = phone.Trim();
+
+            // Keep non North American international numbers as typed
+            if (trimmed.StartsWith("+") && !trimmed.StartsWith("+1"))
+                return trimmed;
             // Extract all digits
             var digitsOnly = Regex.Replace(trimmed, @"\D", "");
 

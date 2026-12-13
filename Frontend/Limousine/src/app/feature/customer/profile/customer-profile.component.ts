@@ -70,6 +70,7 @@ export class CustomerProfileComponent implements OnInit {
   }
 
   readonly profileForm: FormGroup = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
     fullName: ['', [Validators.required, Validators.minLength(3)]],
     phoneNumber: ['', [northAmericanPhoneValidator()]],
     address: ['']
@@ -94,6 +95,7 @@ export class CustomerProfileComponent implements OnInit {
           const p = res.data;
           this.profile.set(p);
           this.profileForm.patchValue({
+            email: p.email,
             fullName: p.fullName || `${p.firstName || ''} ${p.lastName || ''}`.trim(),
             phoneNumber: p.phoneNumber || '',
             address: p.address || ''
@@ -125,7 +127,8 @@ export class CustomerProfileComponent implements OnInit {
 
     const formattedPhone = phoneNumber ? formatNorthAmericanPhone(phoneNumber) : '';
 
-    const dto: UpdateProfileRequest = {
+    const dto: UpdateProfileRequest & { email: string } = {
+      email: val.email?.trim() || '',
       fullName,
       phoneNumber: formattedPhone,
       address

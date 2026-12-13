@@ -101,6 +101,20 @@ export class CustomerBookingsComponent implements OnInit {
     });
   });
 
+  goToServices(event: Event): void {
+    event.preventDefault();
+    this.router.navigate(['/', this.currentLang]).then(() => {
+      let tries = 0;
+      const timer = setInterval(() => {
+        const el = document.getElementById('choose');
+        if (el || ++tries > 30) {
+          clearInterval(timer);
+          setTimeout(() => el?.scrollIntoView({ behavior: 'smooth' }), 200);
+        }
+      }, 100);
+    });
+  }
+
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       this.loadBookings();

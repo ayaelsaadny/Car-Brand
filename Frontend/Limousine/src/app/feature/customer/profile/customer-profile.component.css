@@ -429,3 +429,6 @@
     grid-template-columns: 1fr;
   }
 }
+
+.avatar-clickable { cursor: pointer; overflow: hidden; }
+.avatar-clickable:hover { opacity: 0.8; }

@@ -24,7 +24,7 @@
         <span>{{ 'customer.refresh' | transloco }}</span>
       </button>
 
-      <a [routerLink]="['/' + currentLang]" fragment="services" class="btn-book-new">
+      <a href="#" (click)="goToServices($event)" class="btn-book-new">
         <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <line x1="12" y1="5" x2="12" y2="19"/>
           <line x1="5" y1="12" x2="19" y2="12"/>
@@ -175,7 +175,7 @@
       </div>
       <h3 class="empty-title">{{ 'customer.noBookings' | transloco }}</h3>
       <p class="empty-desc">{{ 'customer.subtitle' | transloco }}</p>
-      <a [routerLink]="['/' + currentLang]" fragment="services" class="btn-primary">
+      <a href="#" (click)="goToServices($event)" class="btn-primary">
         <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <line x1="12" y1="5" x2="12" y2="19"/>
           <line x1="5" y1="12" x2="19" y2="12"/>
