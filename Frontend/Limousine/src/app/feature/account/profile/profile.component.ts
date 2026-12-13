@@ -69,6 +69,7 @@ export class ProfileComponent implements OnInit {
   }
 
   readonly profileForm: FormGroup = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
     fullName: ['', [Validators.required, Validators.minLength(3)]],
     phoneNumber: ['', [northAmericanPhoneValidator()]],
     address: ['']
@@ -96,6 +97,7 @@ export class ProfileComponent implements OnInit {
         if (res.data) {
           this.profile.set(res.data);
           this.profileForm.patchValue({
+            email: res.data.email,
             fullName: res.data.fullName,
             phoneNumber: res.data.phoneNumber || '',
             address: res.data.address || ''
@@ -120,10 +122,11 @@ export class ProfileComponent implements OnInit {
     this.successMessage.set(null);
     this.errorMessage.set(null);
 
-    const { fullName, phoneNumber, address } = this.profileForm.value;
+    const { email, fullName, phoneNumber, address } = this.profileForm.value;
     const formattedPhone = phoneNumber ? formatNorthAmericanPhone(phoneNumber) : '';
 
-    this.accountService.updateProfile({ fullName, phoneNumber: formattedPhone, address }).subscribe({
+    const payload = { email, fullName, phoneNumber: formattedPhone, address };
+    this.accountService.updateProfile(payload).subscribe({
       next: (res) => {
         this.saving.set(false);
         const msg = this.transloco.translate('account.profileUpdatedSuccess');

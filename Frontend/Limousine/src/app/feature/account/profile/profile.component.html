@@ -25,27 +25,19 @@
       <!-- Profile Card -->
       <div class="card card-summary">
         <div class="avatar-upload-box">
-          <div class="avatar-large">
-            @if (avatarPreviewUrl; as avatar) {
-              <img [src]="avatar" [alt]="profile()?.fullName || 'Avatar'" class="avatar-img" />
+          <label class="avatar-large avatar-clickable" [title]="(avatarPreviewUrl ? 'account.changePhoto' : 'account.uploadPhoto') | transloco">
+            @if (uploadingAvatar()) {
+              <span class="spinner"></span>
+            } @else if (avatarPreviewUrl) {
+              <img [src]="avatarPreviewUrl" [alt]="profile()?.fullName || 'Avatar'" class="avatar-img" />
             } @else {
               <span class="avatar-letter">{{ profile()?.fullName?.charAt(0) || 'U' }}</span>
             }
-          </div>
-          <label class="btn-upload-avatar" [class.disabled]="uploadingAvatar()">
             <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onAvatarSelected($event)" [disabled]="uploadingAvatar()" hidden />
-            <span>{{ (uploadingAvatar() ? 'account.photoUploading' : (avatarPreviewUrl ? 'account.changePhoto' : 'account.uploadPhoto')) | transloco }}</span>
           </label>
-          <span class="avatar-hint">{{ 'account.photoHint' | transloco }}</span>
         </div>
         <h3 class="user-name">{{ profile()?.fullName }}</h3>
         <p class="user-email">{{ profile()?.email }}</p>
-        <div class="role-pill">
-          <svg class="icon-outline icon-outline-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-          </svg>
-          <span>{{ currentUserRole }}</span>
-        </div>
 
         <div class="info-list">
           <div class="info-item">
@@ -84,18 +76,13 @@
         <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="form-body" novalidate>
           <div class="form-group">
             <label class="form-label" for="email">{{ 'auth.email' | transloco }}</label>
-            <div class="input-wrapper readonly">
+            <div class="input-wrapper">
               <svg class="input-icon icon-outline icon-outline-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
               </svg>
-              <input
-                id="email"
-                type="text"
-                class="form-control"
-                [value]="profile()?.email"
-                disabled />
+              <input id="email" type="email" formControlName="email" class="form-control"
+                [class.is-invalid]="profileForm.get('email')?.invalid && profileForm.get('email')?.touched" />
             </div>
-            <span class="hint-text">{{ 'account.emailCannotBeChanged' | transloco }}</span>
           </div>
 
           <div class="form-group">

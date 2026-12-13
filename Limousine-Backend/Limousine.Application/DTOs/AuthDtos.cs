@@ -79,6 +79,10 @@ namespace Limousine.Application.DTOs
 
     public class UpdateProfileDto
     {
+        [EmailAddress(ErrorMessage = "Invalid email address format")]
+        [StringLength(150, ErrorMessage = "Email cannot exceed 150 characters")]
+        public string? Email { get; set; }
+
         public string? FullName { get; set; }
         public string? FirstName { get; set; }
         public string? LastName { get; set; }

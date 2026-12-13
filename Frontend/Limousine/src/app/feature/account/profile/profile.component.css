@@ -358,3 +358,6 @@
 }
 
 .icon-outline-xs { width: 16px; height: 16px; }
+
+.avatar-clickable { cursor: pointer; overflow: hidden; }
+.avatar-clickable:hover { opacity: 0.8; }

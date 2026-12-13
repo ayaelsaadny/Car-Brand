@@ -224,6 +224,18 @@ namespace Limousine.Application.Services
             var (firstName, lastName) = dto.GetNames();
 
             var normalizedPhone = PhoneHelper.NormalizeNorthAmericanPhone(dto.PhoneNumber);
+
+            if (!string.IsNullOrWhiteSpace(dto.Email))
+            {
+                var newEmail = dto.Email.Trim().ToLower();
+                if (newEmail != user.Email)
+                {
+                    var taken = await _unitOfWork.Repository<ApplicationUser>()
+                        .AnyAsync(u => u.Email == newEmail && u.Id != userId, cancellationToken);
+                    if (taken) throw new InvalidOperationException("This email is already in use.");
+                    user.Email = newEmail;
+                }
+            }
             user.FullName = fullName;
             user.PhoneNumber = normalizedPhone;
             _unitOfWork.Repository<ApplicationUser>().Update(user);
@@ -234,6 +246,7 @@ namespace Limousine.Application.Services
             if (customer != null)
             {
                 customer.FirstName = firstName;
+                customer.Email = user.Email;
                 customer.LastName = lastName;
                 customer.PhoneNumber = normalizedPhone;
                 customer.Address = dto.Address?.Trim();
