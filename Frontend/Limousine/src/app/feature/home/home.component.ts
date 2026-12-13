@@ -303,24 +303,14 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.services().filter(s => !!s.slug && views.includes(HomeComponent.SLUG_VIEW[s.slug!]));
   });
 
-  // "For Business" dropdown (4 pages). Photos: public/assets/menu/business.jpg, corporations.jpg, agencies.jpg, partnerships.jpg
-  readonly businessItems: MenuItem[] = [
-    { view: 'bizOverview',     titleKey: 'business.overview',     descKey: 'business.overviewDesc',     image: 'assets/menu/business.jpg' },
-    { view: 'bizCorporations', titleKey: 'business.corporations', descKey: 'business.corporationsDesc', image: 'assets/menu/corporations.jpg' },
-    { view: 'bizAgencies',     titleKey: 'business.agencies',     descKey: 'business.agenciesDesc',     image: 'assets/menu/agencies.jpg' },
-    { view: 'bizPartners',     titleKey: 'business.partnerships', descKey: 'business.partnershipsDesc', image: 'assets/menu/partnerships.jpg' }
-  ];
-  readonly isBizView = computed(() => this.view().startsWith('biz'));
-  bizOpen = signal(false);
-
   // flat list for the mobile menu
   readonly mobileServiceItems = computed<MenuItem[]>(() => this.groups().flatMap((g: MenuGroup) => g.items));
-  mobileSection = signal<'services' | 'business' | null>(null);
-  toggleMobileSection(k: 'services' | 'business'): void {
+  mobileSection = signal<'services' | null>(null);
+  toggleMobileSection(k: 'services'): void {
     this.mobileSection.update(cur => (cur === k ? null : k));
   }
 
-  currentItem = computed(() => [...this.groups().flatMap((g: MenuGroup) => g.items), ...this.businessItems].find(i => i.view === this.view()) ?? null);
+  currentItem = computed(() => [...this.groups().flatMap((g: MenuGroup) => g.items)].find(i => i.view === this.view()) ?? null);
 
   /** Long text of a section page (sections.<name>Page). If it does not exist, the short text is used. */
   pageText(it: MenuItem): string {
@@ -330,7 +320,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     return text && text !== key ? text : this.transloco.translate(it.descKey);
   }
 
-  /** The service a section page belongs to (null on service pages, business pages and home) */
+  /** The service a section page belongs to (null on service pages and home) */
   readonly parentGroup = computed<MenuGroup | null>(() => this.groups().find(g => g.items.some(i => i.view === this.view())) ?? null);
 
   /** Title of the page (section title, or the service title on a service page) */
@@ -597,18 +587,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.journeyCar.set({ x, p, rot: this.goingDown ? -heading : 180 - heading });
   }
 
-  toggleBiz(): void {
-    this.bizOpen.update(v => !v);
-    this.megaOpen.set(false);
-    this.activeGroup.set(null);
-  }
-
   toggleMega(): void {
-    this.bizOpen.set(false);
     this.megaOpen.update(v => !v);
     if (!this.megaOpen()) this.activeGroup.set(null);
   }
-  closeMega(): void { this.megaOpen.set(false); this.bizOpen.set(false); this.activeGroup.set(null); }
+  closeMega(): void { this.megaOpen.set(false); this.activeGroup.set(null); }
   /** Click a group => its small sub-menu opens (click again to close it) */
   toggleGroup(k: GroupKey): void {
     this.activeGroup.update(cur => (cur === k ? null : k));
@@ -797,7 +780,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     const whatsapp = (s['WhatsAppNumber'] || '12638999998').replace(/\D/g, '');
 
     return {
-      email: s['ContactEmail'] || 'Mo.waheed80@gmail.com',
+      email: s['ContactEmail'] || 'info@oudylimousine.com',
       phone: this.formatPhone(phone),
       phoneHref: `tel:+${phone}`,
       whatsappUrl: `https://wa.me/${whatsapp}`,

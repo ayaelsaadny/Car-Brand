@@ -267,8 +267,8 @@ await context.SaveChangesAsync();
                     var settings = new List<WebsiteSetting>
                     {
                         new WebsiteSetting { Key = "CompanyName", Value = "OUDY Executive Fleet", Description = "Company business title", Group = "General" },
-                        new WebsiteSetting { Key = "ContactEmail", Value = "Mo.waheed80@gmail.com", Description = "Primary support email address", Group = "Contact" },
-                        new WebsiteSetting { Key = "BookingNotificationEmail", Value = "Mo.waheed80@gmail.com", Description = "Site owner email(s) notified on every new booking (comma-separated)", Group = "Contact" },
+                        new WebsiteSetting { Key = "ContactEmail", Value = "info@oudylimousine.com", Description = "Primary support email address", Group = "Contact" },
+                        new WebsiteSetting { Key = "BookingNotificationEmail", Value = "info@oudylimousine.com", Description = "Site owner email(s) notified on every new booking (comma-separated)", Group = "Contact" },
                         new WebsiteSetting { Key = "AdminPortalBaseUrl", Value = "http://localhost:4200", Description = "Base URL of the Admin Portal used in booking notification email links", Group = "General" },
                         new WebsiteSetting { Key = "ContactPhone", Value = "+1 438 989 1189", Description = "24/7 Dispatch phone line", Group = "Contact" },
                         new WebsiteSetting { Key = "Currency", Value = "SAR", Description = "Base billing currency", Group = "Billing" },
@@ -292,7 +292,7 @@ await context.SaveChangesAsync();
                         }
                         else if (s.Key == "ContactEmail" && s.Value == "support@limousine.com")
                         {
-                            s.Value = "Mo.waheed80@gmail.com";
+                            s.Value = "info@oudylimousine.com";
                             s.UpdatedAt = DateTime.UtcNow;
                             legacyUpdates = true;
                         }
@@ -310,7 +310,7 @@ await context.SaveChangesAsync();
 
                     if (!existingSettings.Any(s => s.Key == "BookingNotificationEmail"))
                     {
-                        var contactEmail = existingSettings.FirstOrDefault(s => s.Key == "ContactEmail")?.Value ?? "Mo.waheed80@gmail.com";
+                        var contactEmail = existingSettings.FirstOrDefault(s => s.Key == "ContactEmail")?.Value ?? "info@oudylimousine.com";
                         await context.WebsiteSettings.AddAsync(new WebsiteSetting
                         {
                             Key = "BookingNotificationEmail",

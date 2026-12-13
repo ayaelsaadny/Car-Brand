@@ -12,7 +12,7 @@
   </div>
 
   <!-- 1. Header Navigation -->
-  <header class="public-navbar" id="top" [class.solid]="scrolled() || view() !== 'home' || megaOpen() || bizOpen() || isMobileMenuOpen()">
+  <header class="public-navbar" id="top" [class.solid]="scrolled() || view() !== 'home' || megaOpen() || isMobileMenuOpen()">
     <div class="nav-container">
       <div class="brand">
         <a [routerLink]="['/' + langService.currentLang()]" class="brand-link">
@@ -43,18 +43,6 @@
                 <a *ngFor="let it of g.items" [routerLink]="link(it.view)" class="dd-sub-link" (click)="closeNav()">{{ it.title || (it.titleKey | transloco) }}</a>
               </div>
             </div>
-          </div>
-        </div>
-
-        <!-- For Business dropdown (4 pages) -->
-        <div class="nav-item has-dd" (click)="$event.stopPropagation()">
-          <button type="button" class="nav-link nav-link-dd" [class.active]="bizOpen() || isBizView()"
-                  (click)="toggleBiz()" aria-haspopup="true" [attr.aria-expanded]="bizOpen()">
-            {{ 'nav.forBusiness' | transloco }}
-            <svg class="dd-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-          </button>
-          <div class="dd-panel" [class.open]="bizOpen()">
-            <a *ngFor="let it of businessItems" [routerLink]="link(it.view)" class="dd-link" (click)="closeNav()">{{ it.title || (it.titleKey | transloco) }}</a>
           </div>
         </div>
 
@@ -148,15 +136,6 @@
                 <a [routerLink]="link(g.key)" class="m-sublink" style="font-weight:700" (click)="closeNav()">{{ g.title || (g.titleKey | transloco) }}</a>
                 <a *ngFor="let it of g.items" [routerLink]="link(it.view)" class="m-sublink" style="padding-left:56px" (click)="closeNav()">{{ it.title || (it.titleKey | transloco) }}</a>
               </ng-container>
-            </div>
-          </div>
-
-          <div class="m-group">
-            <button type="button" class="m-link m-toggle" [class.open]="mobileSection() === 'business'" (click)="toggleMobileSection('business')">
-              <span>{{ 'nav.forBusiness' | transloco }}</span><svg class="dd-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            <div class="m-sub" [class.open]="mobileSection() === 'business'">
-              <a *ngFor="let it of businessItems" [routerLink]="link(it.view)" class="m-sublink" (click)="closeNav()">{{ it.title || (it.titleKey | transloco) }}</a>
             </div>
           </div>
 
@@ -594,7 +573,7 @@
           </section>
         </ng-container>
 
-        <!-- Other single pages (business pages) -->
+        <!-- Other single pages -->
         <div class="detail-wrap" reveal *ngIf="!isBookable() && currentItem() as it">
           <ng-container *ngIf="view() !== 'montreal'">
             <!-- SLIDER: one photo (image) or many (images) -->
@@ -606,8 +585,7 @@
               <p>{{ it.desc || (it.descKey | transloco) }}</p>
               <div class="detail-actions">
                 <button type="button" class="svc-btn detail-btn" (click)="openAuthModal('login')">{{ 'common.bookNow' | transloco }}</button>
-                <a *ngIf="!isBizView() && parentGroup() as pg" [routerLink]="link(pg.key)" class="detail-back">← {{ pg.title || (pg.titleKey | transloco) }}</a>
-                <a href="#top" class="detail-back" *ngIf="isBizView()" (click)="goTo('top', $event)">← {{ 'nav.home' | transloco }}</a>
+                <a *ngIf="parentGroup() as pg" [routerLink]="link(pg.key)" class="detail-back">← {{ pg.title || (pg.titleKey | transloco) }}</a>
               </div>
             </div>
           </ng-container>
@@ -770,7 +748,6 @@
           <a [routerLink]="link('cityToCity')">{{ 'megaMenu.cityToCity' | transloco }}</a>
           <a [routerLink]="link('vip')">{{ 'megaMenu.vip' | transloco }}</a>
           <a [routerLink]="link('montreal')">{{ 'megaMenu.montrealTitle' | transloco }}</a>
-          <a [routerLink]="link('bizOverview')">{{ 'nav.forBusiness' | transloco }}</a>
         </div>
       </div>
 

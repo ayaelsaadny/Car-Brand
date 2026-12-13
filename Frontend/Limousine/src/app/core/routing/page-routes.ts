@@ -5,8 +5,8 @@ export type StaticViewName =
   | 'home' | 'airport' | 'experiences' | 'cityToCity' | 'vip'
   | 'airportPickup' | 'airportDropoff' |'montreal' | 'ottawa'
   | 'quebec' | 'toronto' | 'tremblant'| 'cityOther'|  'weddings' | 'graduations' | 'events'
-  | 'shopping' | 'hourly' | 'bizOverview' | 'bizCorporations' | 'bizAgencies'
-  | 'bizPartners' | 'help'| 'billing'
+  | 'shopping' | 'hourly'
+  | 'help'| 'billing'
 
 /** A service that exists only in the database (added from the admin). Its page is /{lang}/service/{slug} */
 export type ServiceView = `svc:${string}`;
@@ -37,10 +37,6 @@ export const PAGE_SLUGS: Record<PageView, Record<'en' | 'fr', string>> = {
   events:          { en: "private-chauffeur/events-parties", fr: "chauffeur-prive/evenements-fetes" },
   shopping:        { en: "private-chauffeur/shopping-errands", fr: "chauffeur-prive/magasinage-courses" },
   hourly:          { en: "private-chauffeur/business-by-the-hour", fr: "chauffeur-prive/affaires-a-l-heure" },
-  bizOverview:     { en: "business/overview", fr: "entreprises/apercu" },
-  bizCorporations: { en: "business/corporations", fr: "entreprises/societes" },
-  bizAgencies:     { en: "business/agencies", fr: "entreprises/agences" },
-  bizPartners:     { en: "business/partners", fr: "entreprises/partenaires" },
   help: { en: "help", fr: "aide" },
   billing: { en: "billing", fr: "facturation" }
 };
