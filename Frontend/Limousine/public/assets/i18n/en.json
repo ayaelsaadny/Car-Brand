@@ -866,6 +866,11 @@
     "seatBooster": "Booster seat",
     "carSeat": "Car seat: Yes",
     "total": "Total passengers",
+    "luggage": "Luggage",
+    "bigBags": "Large bags",
+    "bigBagsHint": "Suitcases",
+    "smallBags": "Small bags",
+    "smallBagsHint": "Carry-on or backpack",
     "fillAll": "Please fill in all required fields."
   },
   "sections": {

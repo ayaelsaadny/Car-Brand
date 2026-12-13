@@ -338,7 +338,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     return {
       name: '', email: '', phone: '', from: '', to: '', date: '', time: '', message: '',
       stops: [] as { value: string }[],          // optional stops between pickup and drop-off
-      adults: 1, children: 0, infants: 0,        // passengers by type
+      adults: 1, children: 0, infants: 0, bigBags: 0, smallBags: 0,        // passengers by type
       carSeat: 'no' as 'yes' | 'no',
       carSeatType: 'infant' as 'infant' | 'child' | 'booster'
     };
@@ -387,8 +387,12 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   /** + / - buttons of the passenger counters */
   changeCount(key: 'adults' | 'children' | 'infants', delta: number): void {
     const min = key === 'adults' ? 1 : 0;
-    this.booking[key] = Math.min(10, Math.max(min, this.booking[key] + delta));
+    if (delta > 0 && this.totalPassengers() >= 6) return;
+    this.booking[key] = Math.max(min, this.booking[key] + delta);
     if (!this.hasKids()) this.booking.carSeat = 'no';   // no child / infant => no car seat
+  }
+  changeBags(key: 'bigBags' | 'smallBags', delta: number): void {
+    this.booking[key] = Math.min(6, Math.max(0, this.booking[key] + delta));
   }
   hasKids(): boolean { return this.booking.children + this.booking.infants > 0; }
   totalPassengers(): number { return this.booking.adults + this.booking.children + this.booking.infants; }
@@ -432,6 +436,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       b.date && `Date: ${b.date}`,
       b.time && `Time: ${b.time}`,
       `Passengers: ${this.totalPassengers()} (${pax})`,
+      `Luggage: ${b.bigBags} large, ${b.smallBags} small`,
       this.hasKids() && `Car seat: ${b.carSeat === 'yes' ? 'Yes - ' + seatNames[b.carSeatType] : 'No'}`,
       b.message && `Message: ${b.message}`
     ].filter(Boolean).join('\n');
@@ -443,6 +448,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     if (service) notesParts.push(`Service: ${service}`);
     if (stops.length > 0) notesParts.push(`Stops: ${stops.join(' -> ')}`);
     notesParts.push(`Passengers: ${this.totalPassengers()} (${pax})`);
+    notesParts.push(`Luggage: ${b.bigBags} large, ${b.smallBags} small`);
     if (this.hasKids()) notesParts.push(`Car seat: ${b.carSeat === 'yes' ? seatNames[b.carSeatType] : 'No'}`);
     if (b.message) notesParts.push(`Client Note: ${b.message}`);
 
@@ -472,7 +478,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       dropoffLocation: (b.to || '').trim() || 'Destination',
       pickupDateTime: pickupDateTime,
       numberOfPassengers: Math.max(1, this.totalPassengers()),
-      numberOfLuggage: 0,
+      numberOfLuggage: b.bigBags + b.smallBags,
       customerNotes: notesParts.join('\n')
     };
 

@@ -866,6 +866,11 @@
     "seatBooster": "Rehausseur",
     "carSeat": "Siège auto : Oui",
     "total": "Total des passagers",
+    "luggage": "Bagages",
+    "bigBags": "Grands bagages",
+    "bigBagsHint": "Valises",
+    "smallBags": "Petits bagages",
+    "smallBagsHint": "Bagage cabine ou sac à dos",
     "fillAll": "Veuillez remplir tous les champs obligatoires."
   },
   "sections": {

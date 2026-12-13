@@ -525,7 +525,7 @@
                     <div class="bk-counter">
                       <button type="button" (click)="changeCount(p.key, -1)" [disabled]="booking[p.key] <= p.min" aria-label="-">−</button>
                       <output>{{ booking[p.key] }}</output>
-                      <button type="button" (click)="changeCount(p.key, 1)" [disabled]="booking[p.key] >= 10" aria-label="+">+</button>
+                      <button type="button" (click)="changeCount(p.key, 1)" [disabled]="totalPassengers() >= 6" aria-label="+">+</button>
                     </div>
                   </div>
 
@@ -550,6 +550,32 @@
                     <span class="bk-chip" *ngIf="booking.children">{{ booking.children }} {{ 'bookingForm.children' | transloco }}</span>
                     <span class="bk-chip" *ngIf="booking.infants">{{ booking.infants }} {{ 'bookingForm.infants' | transloco }}</span>
                     <span class="bk-chip bk-chip-seat" *ngIf="hasKids() && booking.carSeat === 'yes'">{{ 'bookingForm.carSeat' | transloco }}</span>
+                  </div>
+                </div>
+
+                <div class="bk-field span6 bk-pax">
+                  <span>{{ 'bookingForm.luggage' | transloco }}</span>
+                  <div class="bk-pax-row">
+                    <div class="bk-pax-info">
+                      <strong>{{ 'bookingForm.bigBags' | transloco }}</strong>
+                      <small>{{ 'bookingForm.bigBagsHint' | transloco }}</small>
+                    </div>
+                    <div class="bk-counter">
+                      <button type="button" (click)="changeBags('bigBags', -1)" [disabled]="booking.bigBags <= 0" aria-label="-">−</button>
+                      <output>{{ booking.bigBags }}</output>
+                      <button type="button" (click)="changeBags('bigBags', 1)" [disabled]="booking.bigBags >= 6" aria-label="+">+</button>
+                    </div>
+                  </div>
+                  <div class="bk-pax-row">
+                    <div class="bk-pax-info">
+                      <strong>{{ 'bookingForm.smallBags' | transloco }}</strong>
+                      <small>{{ 'bookingForm.smallBagsHint' | transloco }}</small>
+                    </div>
+                    <div class="bk-counter">
+                      <button type="button" (click)="changeBags('smallBags', -1)" [disabled]="booking.smallBags <= 0" aria-label="-">−</button>
+                      <output>{{ booking.smallBags }}</output>
+                      <button type="button" (click)="changeBags('smallBags', 1)" [disabled]="booking.smallBags >= 6" aria-label="+">+</button>
+                    </div>
                   </div>
                 </div>
 

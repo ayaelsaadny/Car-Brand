@@ -97,7 +97,7 @@ namespace Limousine.Application.DTOs
         [StringLength(50, ErrorMessage = "Flight number cannot exceed 50 characters")]
         public string? FlightNumber { get; set; }
 
-        [Range(1, 100, ErrorMessage = "Number of passengers must be at least 1")]
+        [Range(1, 6, ErrorMessage = "Number of passengers must be between 1 and 6")]
         public int NumberOfPassengers { get; set; } = 1;
 
         [Range(0, 100, ErrorMessage = "Number of luggage cannot be negative")]
@@ -184,7 +184,7 @@ namespace Limousine.Application.DTOs
         [StringLength(50, ErrorMessage = "Flight number cannot exceed 50 characters")]
         public string? FlightNumber { get; set; }
 
-        [Range(1, 100, ErrorMessage = "Number of passengers must be at least 1")]
+        [Range(1, 6, ErrorMessage = "Number of passengers must be between 1 and 6")]
         public int NumberOfPassengers { get; set; } = 1;
 
         [Range(0, 100, ErrorMessage = "Number of luggage cannot be negative")]

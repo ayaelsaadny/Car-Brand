@@ -50,7 +50,7 @@ export class BookingCreateModalComponent implements OnInit {
     pickupLocation: ['', [Validators.required, Validators.maxLength(250)]],
     dropoffLocation: ['', [Validators.required, Validators.maxLength(250)]],
     pickupDateTime: ['', [Validators.required]],
-    numberOfPassengers: [1, [Validators.required, Validators.min(1), Validators.max(50)]],
+    numberOfPassengers: [1, [Validators.required, Validators.min(1), Validators.max(6)]],
     numberOfLuggage: [1, [Validators.required, Validators.min(0), Validators.max(50)]],
     flightNumber: ['', [Validators.maxLength(50)]],
     customerNotes: ['', [Validators.maxLength(1000)]]
