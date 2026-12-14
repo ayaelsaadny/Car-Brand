@@ -94,6 +94,10 @@ cityOther: {
 billing: {
    en: { title: "Billing & Payments | Oudy", description: "Book now, pay later. Payment methods, cancellation policy and monthly invoicing." },
    fr: { title: "Facturation et paiements | Oudy", description: "Réservez maintenant, payez ensuite. Modes de paiement, politique d’annulation et facturation mensuelle." }
+  },
+  terms: {
+    en: { title: "Terms & Conditions | Oudy", description: "Terms and conditions for OUDY Limousine services: booking, cancellation, waiting time and payment." },
+    fr: { title: "Conditions générales | Oudy", description: "Conditions générales des services OUDY Limousine : réservation, annulation, temps d’attente et paiement." }
   }
 };
 

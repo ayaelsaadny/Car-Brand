@@ -6,7 +6,7 @@ export type StaticViewName =
   | 'airportPickup' | 'airportDropoff' |'montreal' | 'ottawa'
   | 'quebec' | 'toronto' | 'tremblant'| 'cityOther'|  'weddings' | 'graduations' | 'events'
   | 'shopping' | 'hourly'
-  | 'help'| 'billing'
+  | 'help'| 'billing' | 'terms'
 
 /** A service that exists only in the database (added from the admin). Its page is /{lang}/service/{slug} */
 export type ServiceView = `svc:${string}`;
@@ -38,7 +38,8 @@ export const PAGE_SLUGS: Record<PageView, Record<'en' | 'fr', string>> = {
   shopping:        { en: "private-chauffeur/shopping-errands", fr: "chauffeur-prive/magasinage-courses" },
   hourly:          { en: "private-chauffeur/business-by-the-hour", fr: "chauffeur-prive/affaires-a-l-heure" },
   help: { en: "help", fr: "aide" },
-  billing: { en: "billing", fr: "facturation" }
+  billing: { en: "billing", fr: "facturation" },
+  terms: { en: "terms", fr: "conditions" }
 };
 
 /** Old links (bookmarks, Google) that still work: they redirect to the new address */

@@ -47,6 +47,7 @@
         </div>
 
         <a [routerLink]="link('help')" class="nav-link" [class.active]="view() === 'help'" (click)="closeNav()">{{ 'nav.help' | transloco }}</a>
+        <a [routerLink]="link('terms')" class="nav-link" [class.active]="view() === 'terms'" (click)="closeNav()">{{ langService.currentLang() === 'fr' ? 'Conditions générales' : 'Terms & Conditions' }}</a>
         <a href="#contact" class="nav-link" (click)="goTo('contact', $event)">{{ 'nav.contactUs' | transloco }}</a>
       </nav>
 
@@ -140,6 +141,7 @@
           </div>
 
           <a [routerLink]="link('help')" class="m-link" (click)="closeNav()">{{ 'nav.help' | transloco }}</a>
+          <a [routerLink]="link('terms')" class="m-link" (click)="closeNav()">{{ langService.currentLang() === 'fr' ? 'Conditions générales' : 'Terms & Conditions' }}</a>
           <a href="#contact" class="m-link" (click)="goTo('contact', $event)">{{ 'nav.contactUs' | transloco }}</a>
         </nav>
       </div>
@@ -395,7 +397,7 @@
   </ng-container>
 
   <!-- Sub pages : dark title band + photo cards (not used by the Help page) -->
-  <ng-container *ngIf="view() !== 'home' && view() !== 'help' && view() !== 'billing'">
+  <ng-container *ngIf="view() !== 'home' && view() !== 'help' && view() !== 'billing' && view() !== 'terms'">
     <section class="page-hero" reveal="fade">
       <h1>{{ pageTitle() || (pageTitleKey() | transloco) }}</h1>
     </section>
@@ -595,6 +597,7 @@
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
               </button>
               <p class="bk-note">{{ 'bookingForm.note' | transloco }}</p>
+              <p class="bk-note">{{ langService.currentLang() === 'fr' ? 'En réservant, vous acceptez nos' : 'By booking, you agree to our' }} <a [routerLink]="link('terms')" target="_blank">{{ langService.currentLang() === 'fr' ? 'conditions générales' : 'Terms & Conditions' }}</a>.</p>
             </form>
           </section>
         </ng-container>
@@ -699,6 +702,10 @@
     <app-help [whatsappUrl]="contact.whatsappUrl" [email]="contact.email" [billingLink]="link('billing')" />
   </ng-container>
 
+  <ng-container *ngIf="view() === 'terms'">
+    <app-terms [lang]="langService.currentLang()" />
+  </ng-container>
+
   <!-- Billing page -->
   <ng-container *ngIf="view() === 'billing'">
     <app-billing [whatsappUrl]="contact.whatsappUrl" [email]="contact.email" />
@@ -763,6 +770,7 @@
           <a [routerLink]="link('experiences')">{{ 'megaMenu.experiences' | transloco }}</a>
           <a [routerLink]="link('help')">{{ 'nav.help' | transloco }}</a>
           <a [routerLink]="link('billing')">{{ 'nav.billing' | transloco }}</a>
+          <a [routerLink]="link('terms')">{{ langService.currentLang() === 'fr' ? 'Conditions générales' : 'Terms & Conditions' }}</a>
           <a href="#contact" (click)="goTo('contact', $event)">{{ 'nav.contactUs' | transloco }}</a>
           <a [routerLink]="['/' + langService.currentLang() + '/dashboard']">{{ 'nav.dashboard' | transloco }}</a>
         </div>

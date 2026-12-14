@@ -15,13 +15,15 @@ interface FaqDef { id: string; cat: HelpCategory; }
  */
 const FAQS: FaqDef[] = [
   { id: 'b1', cat: 'booking' },
-  { id: 'b2', cat: 'booking' },
   { id: 'b3', cat: 'booking' },
+  { id: 'b4', cat: 'booking' },
+  { id: 'b5', cat: 'booking' },
+  { id: 'b6', cat: 'booking' },
   { id: 'a1', cat: 'airport' },
-  { id: 'a2', cat: 'airport' },
-  { id: 'a3', cat: 'airport' },
   { id: 'p1', cat: 'pricing' },
-  { id: 'p2', cat: 'pricing' },
+  { id: 'p3', cat: 'pricing' },
+  { id: 'p4', cat: 'pricing' },
+  { id: 'p5', cat: 'pricing' },
   { id: 's1', cat: 'services' },
   { id: 's2', cat: 'services' },
   { id: 's3', cat: 'services' },
@@ -36,10 +38,7 @@ export const HELP_CATEGORIES: HelpCategory[] = ['booking', 'airport', 'pricing',
  */
 const FAQ_CTAS: Record<string, string[]> = {
   b3: ['change', 'cancel'],
-  a1: ['delay'],
-  a2: ['driver'],
-  p2: ['quote'],
-  z1: ['invoice']
+  a1: ['delay']
 };
 
 /** Quick cards above the tabs. Texts: help.quick.<id>.title / .text / .message */

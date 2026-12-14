@@ -24,6 +24,7 @@ import { Title, Meta } from '@angular/platform-browser';
 
 
 import { BillingComponent } from '../billing/billing.component';
+import { TermsComponent } from '../terms/terms.component';
 
 
 // `image` = the main photo (always). `images` (optional) = more photos: when it has 2 or more, a slider appears.
@@ -46,7 +47,8 @@ interface ChooseCard { view: ViewName; titleKey: string; descKey: string; btnKey
     RevealDirective,
     ImageSliderComponent,
     HelpComponent,
-    BillingComponent
+    BillingComponent,
+    TermsComponent
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css', './journey.css', './service-page.css', './nav-menu.css', './choose-panels.css']
@@ -926,6 +928,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       const view = this.view();
       const item = this.currentItem();   // re-runs when the services load or the language changes
       this.seoService.updateSeo(lang, view);
+      if (view === 'terms') this.titleService.setTitle((lang === 'fr' ? 'Conditions générales' : 'Terms & Conditions') + ' | OUDY Limousine');
 
       if (item?.fromApi && item.title) {
         const title = item.title.trim();

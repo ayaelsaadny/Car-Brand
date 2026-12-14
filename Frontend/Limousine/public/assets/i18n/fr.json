@@ -50,7 +50,7 @@
     "perHour": "/ h",
     "passengers": "Passagers",
     "luggage": "Bagages",
-    "currency": "SAR",
+    "currency": "CAD",
     "available": "Disponible",
     "inTrip": "En Course",
     "confirmed": "Confirmé",
@@ -80,25 +80,25 @@
   "hero": {
     "badge": "Chauffeur de luxe et hospitalité VIP",
     "title": "Des Voyages d'Exception Conçus pour Vos Plus Hautes Exigences",
-    "subtitle": "Découvrez un transport exécutif sans égal avec la flotte la plus luxueuse au monde et des chauffeurs dédiés 24h/24 et 7j/7.",
+    "subtitle": "Réservez votre chauffeur privé avec OUDY Limousine. La réservation est confirmée après l’approbation de l’entreprise.",
     "exploreFleet": "Explorer la Flotte de Luxe",
     "ourServices": "Nos Services Privilège",
     "contactUs": "Nous Contacter",
-    "featureSecurity": "Normes de Sécurité Maximales",
-    "featurePunctuality": "Ponctualité Rigoureuse",
+    "featureSecurity": "Normes de sécurité professionnelles",
+    "featurePunctuality": "Prix confirmé avant la réservation",
     "featureVip": "Confort Absolu VIP",
-    "featureSupport": "Assistance Conciergerie 24/7",
+    "featureSupport": "Contactez-nous sur WhatsApp",
     "slide2Title": "Transferts Aéroport & Ville",
-    "slide2Sub": "Prise en charge ponctuelle et dépose en douceur, à chaque fois.",
+    "slide2Sub": "Prises en charge et déposes privées avec chauffeur.",
     "slide3Title": "Notre Flotte de Luxe",
-    "slide3Sub": "Des véhicules haut de gamme avec chauffeurs professionnels, où que vous alliez.",
+    "slide3Sub": "Véhicules avec chauffeurs professionnels, selon la disponibilité.",
     "cta": "Nos services",
     "s1T": "Flotte OUDY",
     "s1S": "Des services de chauffeur de luxe avec une flotte haut de gamme pour chaque trajet.",
     "s2T": "OUDY Expérience urbaine",
     "s2S": "Découvrez la ville. Vivez la différence.",
-    "s3T": "Transferts en jet privé",
-    "s3S": "Des transferts de luxe fluides, des terminaux de jets privés jusqu'à votre destination finale.",
+    "s3T": "Transferts aéroport",
+    "s3S": "Transferts privés de l’aéroport à votre destination.",
     "s4T": "Trajets de ville en ville",
     "s4S": "Voyagez entre les villes dans le confort et l'intimité, avec des chauffeurs professionnels et des véhicules de luxe.",
     "s5T": "OUDY MARIAGES & ÉVÉNEMENTS SPÉCIAUX",
@@ -287,7 +287,7 @@
     "tag": "Suivez Notre Aventure",
     "title": "Sur Instagram",
     "follow": "Suivre sur Instagram",
-    "p1": "Avant chaque trajet : prêt, propre, à l'heure.",
+    "p1": "Sécurité et qualité à chaque trajet.",
     "p2": "Un trajet premium, c'est bien plus qu'une voiture de luxe.",
     "p3": "Arrivez avec style. Sûr. Privé. Avec chauffeur."
   },
@@ -298,18 +298,18 @@
     "transfers": "Transferts aéroport et ville",
     "experiences": "Expériences urbaines privées",
     "airport": "Transferts aéroport",
-    "airportDesc": "Prise en charge et dépose privées à l'aéroport avec chauffeurs professionnels, sans stress.",
+    "airportDesc": "Prise en charge et dépose privées à l’aéroport avec chauffeur.",
     "cityToCity": "Transferts entre villes",
-    "cityToCityDesc": "Découvrez une nouvelle façon de voyager entre les villes avec OUDY. Profitez de trajets privés de porte à porte à bord de véhicules de luxe, accompagnés de chauffeurs professionnels attentifs à votre confort, à votre temps et à votre intimité. Que ce soit pour vos déplacements professionnels ou vos escapades personnelles, profitez d'un voyage fluide et agréable, où le trajet est aussi exceptionnel que la destination.",
+    "cityToCityDesc": "Trajets privés entre les villes avec chauffeur.",
     "vip": "Chauffeur privé",
-    "vipDesc": "Découvrez le luxe personnalisé avec le service de chauffeur VIP d’OUDY. Pour vos réunions professionnelles, vos événements spéciaux ou vos déplacements privés, profitez de chauffeurs professionnels, de véhicules haut de gamme et d’un service discret de porte à porte adapté à vos besoins. Chaque trajet vous garantit un confort exceptionnel, une intimité préservée et une expérience de première classe.",
+    "vipDesc": "Service de chauffeur privé pour réunions d’affaires, événements et sorties.",
     "readMore": "En savoir plus",
     "exploreMontreal": "Découvrir la visite"
   },
   "contactSection": {
     "tag": "Contact et dispatch",
     "title": "Contactez-nous",
-    "desc": "Notre service de réservation est disponible 24h/24 et 7j/7.",
+    "desc": "Contactez-nous pour réserver. Les réservations sont confirmées après l’approbation de l’entreprise.",
     "phone": "Téléphone du dispatch",
     "email": "Assistance par courriel",
     "currency": "Devise Principale",
@@ -493,8 +493,8 @@
     "errorLoading": "Échec du chargement des services.",
     "errorSaving": "Échec de l'enregistrement du service.",
     "errorDeleting": "Échec de la suppression du service.",
-    "airportTitle": "Accueil & Transfert Aéroport",
-    "airportDesc": "Profitez de transferts aéroport confortables et sans stress avec OUDY. Nos chauffeurs professionnels et nos véhicules de luxe vous garantissent des prises en charge et des déposes ponctuelles, avec un service personnalisé et discret pour un trajet agréable à toute heure de la journée.",
+    "airportTitle": "Transferts aéroport",
+    "airportDesc": "Prise en charge et dépose privées à l’aéroport avec chauffeur.",
     "businessTitle": "Transport Affaires & Entreprises",
     "businessDesc": "Flotte moderne adaptée aux dirigeants d'entreprise, délégations et sommets.",
     "eventsTitle": "Mariages & Événements Spéciaux",
@@ -757,7 +757,7 @@
     "explore": "Explorer",
     "ourNumbers": "Nos Chiffres",
     "contact": "Contactez-nous",
-    "about": "Oudy est un service de chauffeur moderne pour transferts aéroport, trajets interurbains et visites privées, pensé pour le confort, la ponctualité et la discrétion.",
+    "about": "OUDY Limousine fournit des services de transport conformes aux normes professionnelles de sécurité et de qualité.",
     "rights": "Tous droits réservés.",
     "chat": "Discuter sur WhatsApp",
     "chatNow": "Discuter maintenant"
@@ -782,8 +782,8 @@
   "pillars": {
     "title": "Luxe. Précision. Distinction.",
     "p1": "Service de chauffeur de luxe",
-    "p2": "Ponctualité sans compromis",
-    "p3": "Tarifs transparents et sur mesure",
+    "p2": "Sécurité et qualité professionnelle",
+    "p3": "Prix confirmé avant la réservation",
     "p4": "Expériences de voyage sur mesure",
     "p5": "L'excellence à chaque trajet"
   },
@@ -818,7 +818,7 @@
     "s1T": "Réservez",
     "s1D": "Dites-nous où et quand.",
     "s2T": "Confirmez",
-    "s2D": "Nous confirmons votre trajet.",
+    "s2D": "Nous confirmons les détails du service et le prix.",
     "s3T": "Profitez",
     "s3D": "Votre chauffeur s'occupe du reste."
   },
@@ -830,7 +830,7 @@
   "bookingForm": {
     "eyebrow": "Réservation",
     "title": "Demandez votre course",
-    "sub": "Parlez-nous de votre trajet et nous confirmerons votre réservation rapidement.",
+    "sub": "Décrivez votre trajet. La réservation est confirmée après l’approbation de l’entreprise.",
     "name": "Nom complet",
     "email": "Courriel",
     "phone": "Téléphone",
@@ -842,10 +842,10 @@
     "passengers": "Passagers",
     "message": "Message (facultatif)",
     "send": "Envoyer la demande",
-    "note": "Votre demande s'ouvre dans WhatsApp pour une confirmation rapide.",
+    "note": "Votre demande s’ouvre dans WhatsApp. Elle n’est confirmée qu’après l’approbation de l’entreprise.",
     "sent": "Merci ! Votre demande est prête dans WhatsApp.",
     "successTitle": "Demande de réservation reçue !",
-    "successMsg": "Les détails de votre trajet ont été transmis à notre équipe et ouverts dans WhatsApp. Notre conciergerie confirmera votre course sous peu.",
+    "successMsg": "Les détails du trajet ont été ouverts dans WhatsApp. La réservation n’est confirmée qu’après l’approbation de l’entreprise et la confirmation des détails et du prix.",
     "reopenWhatsapp": "Ouvrir la conversation WhatsApp",
     "newBookingBtn": "Réserver une autre course",
     "stopsLabel": "Arrêt en chemin (facultatif)",
@@ -876,47 +876,47 @@
   },
   "sections": {
     "airportPickup": "Accueil aéroport",
-    "airportPickupDesc": "Votre chauffeur vous attend à l'arrivée dès l'atterrissage de votre vol...",
-    "airportPickupPage": "Votre chauffeur vous attend à l'arrivée dès l'atterrissage de votre vol. Nous suivons votre vol en cas de retard, nous vous aidons avec vos bagages, puis nous vous conduisons directement à votre destination dans un véhicule de luxe confortable. Pas de files d'attente, pas de taxi à chercher, juste une arrivée fluide avec OUDY.",
+    "airportPickupDesc": "Prise en charge à l’aéroport avec jusqu’à 45 minutes d’attente gratuite après l’atterrissage.",
+    "airportPickupPage": "Un trajet privé de l’aéroport à votre destination. Attente gratuite jusqu’à 45 minutes après l’atterrissage, puis 1,36 $ CA par minute.",
     "airportDropoff": "Transfert vers l'aéroport",
-    "airportDropoffDesc": "Un trajet privé de votre porte jusqu'au terminal, à l'heure et sans stress...",
-    "airportDropoffPage": "Un trajet privé de votre porte jusqu'au terminal, à l'heure et sans stress. Le chauffeur OUDY arrive à l'heure convenue, charge vos bagages et vous conduit à l'aéroport en tout confort, pour que vous arriviez détendu et avec de l'avance.",
+    "airportDropoffDesc": "Un trajet privé de votre porte jusqu’à l’aérogare.",
+    "airportDropoffPage": "Un trajet privé de votre porte jusqu’à l’aérogare.",
     "montrealCity": "Visite de la ville de Montréal",
     "montrealCityDesc": "Faites une visite privée des sites emblématiques et des trésors cachés de Montréal, en tout confort avec votre chauffeur.",
     "ottawa": "De Montréal à Ottawa",
     "ottawaDesc": "Un trajet privé de Montréal à Ottawa, en tout confort et en toute sécurité avec un chauffeur professionnel...",
     "ottawaPage": "Un trajet privé de Montréal à Ottawa, en tout confort et en toute sécurité avec un chauffeur professionnel. Il vous prend à votre porte et vous conduit à destination dans un véhicule confortable.",
     "quebec": "De Montréal à Québec",
-    "quebecDesc": "Voyagez de Montréal à Québec dans un véhicule de luxe, pendant que votre chauffeur s'occupe de la route du début à la fin...",
-    "quebecPage": "Voyagez de Montréal à Québec dans un véhicule de luxe, pendant que votre chauffeur s'occupe de la route du début à la fin. Détendez-vous et profitez de votre temps jusqu'à l'arrivée.",
+    "quebecDesc": "Un trajet privé de Montréal à Québec avec chauffeur.",
+    "quebecPage": "Un trajet privé de Montréal à Québec avec chauffeur.",
     "toronto": "De Montréal à Toronto",
     "torontoDesc": "Un long trajet de Montréal à Toronto, rendu confortable dans un véhicule spacieux avec chauffeur privé...",
     "torontoPage": "Un long trajet de Montréal à Toronto, rendu confortable dans un véhicule spacieux avec chauffeur privé. Vous avez l'espace pour travailler ou vous reposer tout au long du chemin.",
     "tremblant": "De Montréal à Mont-Tremblant",
     "tremblantDesc": "Direction Mont-Tremblant ? Nous vous y conduisons depuis Montréal en douceur et en confort, de votre porte à votre destination...",
-    "tremblantPage": "Direction Mont-Tremblant ? Nous vous y conduisons depuis Montréal en douceur et en confort, de votre porte à votre destination. Un chauffeur professionnel et un véhicule confortable vous attendent.",
+    "tremblantPage": "Un trajet privé de Montréal à Mont-Tremblant avec chauffeur.",
     "cityOther": "Autre ville",
     "cityOtherDesc": "Vous voyagez vers une autre ville ? Dites-nous où vous allez et nous organiserons votre trajet depuis Montréal...",
-    "cityOtherPage": "Vous voyagez vers une autre ville ? Dites-nous où vous allez et nous organiserons votre trajet depuis Montréal. Un chauffeur professionnel et un véhicule confortable vous attendent.",
+    "cityOtherPage": "Indiquez votre destination. Les trajets sont soumis à la disponibilité des véhicules et des chauffeurs.",
     "weddings": "Mariages",
     "weddingsDesc": "Faites une arrivée inoubliable, avec un chauffeur élégant et un véhicule impeccable pour le plus beau jour de votre vie...",
     "weddingsPage": "Faites une arrivée inoubliable, avec un chauffeur élégant et un véhicule impeccable pour le plus beau jour de votre vie. Nous nous occupons de chaque détail de votre transport pour que votre journée reste calme et bien organisée.",
     "graduations": "Remises de diplômes",
     "graduationsDesc": "Célébrez votre réussite avec style, avec un chauffeur privé qui vous conduit, vous et votre famille, à la cérémonie puis à la fête...",
-    "graduationsPage": "Célébrez votre réussite avec style, avec un chauffeur privé qui vous conduit, vous et votre famille, à la cérémonie puis à la fête. Vous arrivez détendu et à l'heure.",
+    "graduationsPage": "Un chauffeur privé pour le jour de votre remise de diplômes.",
     "events": "Événements et fêtes",
     "eventsDesc": "Profitez de votre soirée sans penser à la route, car votre chauffeur vous emmène et vous ramène en toute sécurité...",
     "eventsPage": "Profitez de votre soirée sans penser à la route, car votre chauffeur vous emmène et vous ramène en toute sécurité. Vous partez et revenez en tout confort, de votre porte à votre porte.",
     "shopping": "Magasinage et courses personnelles",
-    "shoppingDesc": "Magasinez à votre rythme, pendant que votre chauffeur vous attend, porte vos sacs et vous conduit d'un arrêt à l'autre...",
-    "shoppingPage": "Magasinez à votre rythme, pendant que votre chauffeur vous attend, porte vos sacs et vous conduit d'un arrêt à l'autre. Vous faites vos courses en moins de temps et avec moins d'efforts.",
+    "shoppingDesc": "Un chauffeur privé pour vos courses.",
+    "shoppingPage": "Un chauffeur privé pour vos courses.",
     "hourly": "Chauffeur à l'heure",
-    "hourlyDesc": "Un chauffeur à votre disposition pour vos réunions, visites de chantier et journées d'affaires complètes, avec un horaire flexible qui vous convient...",
-    "hourlyPage": "Un chauffeur à votre disposition pour vos réunions, visites de chantier et journées d'affaires complètes, avec un horaire flexible qui vous convient. Vous passez d'un rendez-vous à l'autre sans vous soucier de la conduite ni du stationnement."
+    "hourlyDesc": "Un chauffeur réservé à l’heure. Le service commence à l’heure convenue et toute prolongation est soumise à l’approbation de l’entreprise.",
+    "hourlyPage": "Un chauffeur réservé à l’heure. Le service commence à l’heure convenue et toute prolongation est soumise à l’approbation de l’entreprise."
   },
   "help": {
     "title": "Comment pouvons-nous vous aider ?",
-    "subtitle": "Des réponses rapides sur la réservation, les transferts aéroport, les tarifs et nos services.",
+    "subtitle": "Réponses rapides sur la réservation, l’annulation, le temps d’attente et le paiement.",
     "searchPlaceholder": "Rechercher une question…",
     "searchLabel": "Rechercher dans le centre d'aide",
     "clearSearch": "Effacer la recherche",
@@ -924,98 +924,106 @@
     "resultsFor": "Résultats pour",
     "noResults": "Nous n'avons pas trouvé de réponse. Essayez d'autres mots ou contactez-nous directement.",
     "stillNeed": "Besoin d'aide ?",
-    "stillNeedDesc": "Notre équipe est disponible 24h/24 et 7j/7. Écrivez-nous et nous répondrons dès que possible.",
+    "stillNeedDesc": "Envoyez-nous un message.",
     "whatsapp": "Écrire sur WhatsApp",
     "email": "Envoyer un courriel",
     "cats": {
       "booking": "Réservation",
       "airport": "Aéroport",
       "pricing": "Tarifs",
-      "services": "Nos services",
-      "business": "Entreprises"
+      "services": "Sécurité et conduite",
+      "business": "Conditions"
     },
     "faq": {
       "b1": {
-        "q": "Comment réserver un chauffeur ?",
-        "a": "Ouvrez le service souhaité, remplissez le formulaire de réservation avec la date, l'heure et les adresses, puis envoyez-le. Nous confirmerons votre trajet avec vous. Vous pouvez aussi nous écrire sur WhatsApp."
-      },
-      "b2": {
-        "q": "Combien de temps à l'avance dois-je réserver ?",
-        "a": "Le plus tôt possible, surtout pour les mariages, les événements et les transferts aéroport en période de pointe. Pour un trajet de dernière minute, écrivez-nous sur WhatsApp et nous vérifierons la disponibilité."
+        "q": "Comment réserver ?",
+        "a": "Les réservations se font en communiquant avec OUDY Limousine par les moyens de contact disponibles. Veuillez fournir des renseignements exacts et complets sur le trajet, y compris l’heure de prise en charge, le lieu, la destination, le nombre de passagers et de bagages. Une réservation n’est confirmée qu’après l’approbation de l’entreprise et la confirmation des détails du service et du prix. Toutes les réservations sont soumises à la disponibilité des véhicules et des chauffeurs."
       },
       "b3": {
-        "q": "Puis-je modifier ou annuler ma réservation ?",
-        "a": "Oui, contactez-nous le plus tôt possible avec les détails de votre réservation et nous vous indiquerons les options disponibles pour votre trajet."
+        "q": "Comment annuler ma réservation ?",
+        "a": "Un dépôt peut être demandé pour confirmer la réservation et attribuer le véhicule et le chauffeur. Pour annuler, veuillez aviser l’entreprise le plus tôt possible, et au moins 1 heure avant le trajet. Chaque demande d’annulation est examinée individuellement selon les lois du Québec. Si vous annulez moins de 1 heure avant le trajet, l’entreprise peut déduire les montants légalement dus en raison de l’annulation et de l’attribution d’un véhicule et d’un chauffeur au trajet, et tout solde restant du dépôt vous est remboursé, le cas échéant. Cette politique s’applique à tous les types de réservations et de services."
+      },
+      "b4": {
+        "q": "Puis-je ajouter des arrêts ou modifier le trajet ?",
+        "a": "Le trajet est effectué selon l’itinéraire et la destination convenus lors de la confirmation de la réservation. Toute demande d’ajout d’arrêts, de changement de destination ou de modification de l’itinéraire doit être communiquée au chauffeur ou à l’entreprise. Les modifications sont soumises à l’approbation de l’entreprise et peuvent entraîner des frais supplémentaires, qui vous sont expliqués à l’avance lorsque c’est possible."
+      },
+      "b5": {
+        "q": "Combien de passagers et de bagages sont permis ?",
+        "a": "Le nombre maximal de passagers permis selon le type de véhicule doit être respecté. Veuillez fournir des renseignements exacts sur le nombre et la taille des bagages lors de la réservation. L’entreprise se réserve le droit de refuser tout bagage dépassant la capacité sécuritaire et permise du véhicule."
+      },
+      "b6": {
+        "q": "Que se passe-t-il si mon trajet est retardé ?",
+        "a": "OUDY Limousine fait de son mieux pour respecter les heures de prise en charge et d’arrivée convenues. Des retards peuvent survenir en raison de la circulation, d’accidents, de fermetures de routes, de la météo ou d’autres circonstances indépendantes de la volonté de l’entreprise. L’entreprise n’est pas responsable des retards causés par ces circonstances, dans la mesure permise par la loi applicable."
       },
       "a1": {
-        "q": "Suivez-vous mon vol ?",
-        "a": "Oui. Pour les prises en charge à l'aéroport, nous suivons votre vol : votre chauffeur est là même si l'avion est en avance ou en retard."
-      },
-      "a2": {
-        "q": "Où mon chauffeur m'attendra-t-il ?",
-        "a": "Votre chauffeur vous attend aux arrivées et vous conduit de l'aéroport à votre destination."
-      },
-      "a3": {
-        "q": "Offrez-vous aussi la dépose à l'aéroport ?",
-        "a": "Oui. Nous venons vous chercher à votre porte et vous déposons au terminal de l'aéroport, à l'heure et sans stress."
+        "q": "Combien de temps attendez-vous à l’aéroport ?",
+        "a": "Nous offrons jusqu’à 45 minutes d’attente gratuite pour les vols internationaux et nationaux, à compter de l’heure d’atterrissage selon les informations du vol. Après la période d’attente gratuite, des frais d’attente supplémentaires s’appliquent selon le tarif de l’entreprise, soit 1,36 $ CA par minute."
       },
       "p1": {
-        "q": "Comment le prix de mon trajet est-il établi ?",
-        "a": "Il dépend du service, du trajet, de la durée et du véhicule. Contactez-nous avec les détails de votre déplacement et nous confirmerons le prix avant votre trajet."
+        "q": "Comment payer ?",
+        "a": "Le solde du trajet est payé directement au chauffeur à la fin du service, sauf entente préalable différente. Les paiements sont acceptés par les moyens de paiement offerts par l’entreprise."
       },
-      "p2": {
-        "q": "Comment obtenir une soumission ?",
-        "a": "Envoyez-nous les détails de votre déplacement par le formulaire de réservation ou sur WhatsApp, et nous vous répondrons avec une soumission claire."
+      "p3": {
+        "q": "Dois-je verser un dépôt ?",
+        "a": "L’entreprise peut demander un dépôt pour confirmer la réservation, et son montant vous est communiqué avant la confirmation de la réservation."
+      },
+      "p4": {
+        "q": "Comment fonctionne le temps d’attente ?",
+        "a": "Aéroport : jusqu’à 45 minutes gratuites, à compter de l’heure d’atterrissage, puis 1,36 $ CA par minute. Réservation standard : 15 minutes gratuites à partir de l’heure de prise en charge indiquée dans la réservation, puis 1,36 $ CA par minute. Réservation à l’heure : la durée du service commence à l’heure convenue dans la réservation, et toute prolongation est soumise à l’approbation de l’entreprise, au tarif convenu de 1,36 $ CA par minute. Absence : si le client ne se présente pas et qu’il est impossible de le joindre après la période d’attente gratuite, la réservation est traitée selon la politique d’annulation et de remboursement et les lois en vigueur au Québec."
+      },
+      "p5": {
+        "q": "Les taxes et le pourboire sont-ils inclus ?",
+        "a": "Les taxes applicables sont ajoutées conformément aux lois en vigueur au Québec. Le pourboire n’est pas inclus dans le prix du trajet et demeure facultatif pour le client."
       },
       "s1": {
-        "q": "Quels services offrez-vous ?",
-        "a": "Transferts aéroport, expériences privées en ville à Montréal, transferts entre villes, et chauffeur privé pour mariages, remises de diplômes, événements, magasinage et affaires à l'heure."
+        "q": "Quelles sont les règles de sécurité et de conduite dans le véhicule ?",
+        "a": "OUDY Limousine offre un environnement sécuritaire et confortable à tous les passagers. Les passagers doivent respecter les règles de sécurité et les directives du chauffeur. Tout comportement pouvant mettre en danger les passagers, le chauffeur ou le véhicule est interdit. Le client est responsable de tout dommage matériel découlant d’une mauvaise utilisation ou d’un comportement inacceptable de sa part ou de celle de ses accompagnateurs, conformément à la loi applicable."
       },
       "s2": {
-        "q": "Puis-je engager un chauffeur à l'heure ?",
-        "a": "Oui. Notre service d'affaires à l'heure met un chauffeur privé à votre disposition pour vos réunions et vos journées complètes."
+        "q": "De quoi l’entreprise est-elle responsable ?",
+        "a": "L’entreprise fournit les services de transport conformément aux normes professionnelles de sécurité et de qualité. Elle n’est pas responsable de la perte ou de l’endommagement des effets personnels laissés par le client dans le véhicule, sauf dans les cas où la loi engage sa responsabilité. Aucune disposition de ces conditions ne doit être interprétée comme libérant l’entreprise d’une responsabilité que la loi ne permet pas d’exclure ou de limiter."
       },
       "s3": {
-        "q": "Pouvez-vous aller dans une ville qui n'est pas listée ?",
-        "a": "Oui. Dans les transferts entre villes, choisissez autres destinations, dites-nous où vous allez et nous organiserons votre trajet privé."
+        "q": "Comment mes données personnelles sont-elles traitées ?",
+        "a": "OUDY Limousine respecte la vie privée de tous ses clients. Les renseignements personnels sont recueillis et utilisés dans la mesure nécessaire pour gérer les réservations, communiquer avec les clients et fournir les services. Les données des clients ne sont pas partagées avec d’autres parties, sauf lorsque cela est nécessaire pour fournir le service ou en vertu d’obligations légales applicables. L’entreprise traite les renseignements personnels conformément aux lois sur la protection de la vie privée en vigueur au Québec."
       },
       "z1": {
-        "q": "Offrez-vous des services pour les entreprises ?",
-        "a": "Oui. Nous proposons des solutions de chauffeur haut de gamme pour les sociétés, les agences et les partenaires. Consultez la section Entreprises du menu."
+        "q": "Que se passe-t-il en cas de force majeure ?",
+        "a": "L’entreprise n’est pas responsable de l’impossibilité de fournir le service, ni d’un retard, causés par des circonstances exceptionnelles indépendantes de sa volonté, telles que des conditions météorologiques extrêmes, des catastrophes naturelles, des fermetures de routes, des décisions gouvernementales ou d’autres cas de force majeure. Dans ces cas, l’entreprise s’efforce d’informer le client dès que possible et de trouver des solutions ou arrangements de rechange appropriés, conformément à la loi."
       },
       "z2": {
-        "q": "Comment mon agence peut-elle devenir partenaire ?",
-        "a": "Ouvrez la page Partenariats dans le menu Entreprises ou contactez-nous, et nous discuterons de la façon d'offrir nos services de chauffeur à vos clients."
+        "q": "Est-ce que j’accepte les conditions en réservant ?",
+        "a": "La finalisation d’une réservation vaut acceptation par le client des présentes conditions. Elles s’appliquent à tous les services d’OUDY Limousine, sauf entente écrite contraire. L’entreprise se réserve le droit de mettre à jour ces conditions au besoin, et la version mise à jour est publiée sur le site Web. Ces conditions sont régies par les lois et règlements en vigueur dans la province de Québec, au Canada."
       }
     },
     "trust": {
-      "support": "Équipe disponible 24h/24 et 7j/7",
-      "flight": "Suivi de vol pour les prises en charge à l'aéroport",
-      "chauffeurs": "Chauffeurs professionnels"
+      "support": "Réservation confirmée après approbation de l’entreprise",
+      "flight": "Attente comptée à partir de l’heure d’atterrissage",
+      "chauffeurs": "Normes professionnelles de sécurité et de qualité"
     },
     "quick": {
       "delayed": {
         "title": "Vol retardé",
-        "text": "Nous suivons votre vol, votre chauffeur s'adapte à votre heure d'atterrissage."
+        "text": "L’attente à l’aéroport est comptée à partir de l’heure d’atterrissage de l’appareil."
       },
       "change": {
         "title": "Modifier une réservation",
-        "text": "Date, heure ou lieu de prise en charge, réglé en un message.",
+        "text": "Les changements d’arrêts, de destination ou d’itinéraire sont soumis à l’approbation de l’entreprise.",
         "message": "Bonjour Oudy, je souhaite modifier ma réservation.\nNom :\nDate :\nPrise en charge :"
       },
       "pay": {
-        "title": "Réservez maintenant, payez ensuite",
-        "text": "Aucun paiement à l'avance. Voyez comment fonctionne la facturation."
+        "title": "Facturation et paiements",
+        "text": "Dépôt, temps d’attente et annulation, expliqués."
       },
       "talk": {
         "title": "Parlez-nous",
-        "text": "Une vraie personne sur WhatsApp.",
+        "text": "Communiquez avec OUDY Limousine sur WhatsApp.",
         "message": "Bonjour Oudy, j'ai une question."
       }
     },
     "noResult": {
       "title": "Aucun résultat ? Écrivez-nous sur WhatsApp.",
-      "text": "Dites-nous ce que vous cherchiez et une vraie personne vous répondra.",
+      "text": "Dites-nous ce que vous cherchiez et nous vous répondrons.",
       "button": "Demander sur WhatsApp",
       "message": "Bonjour Oudy, j'ai cherché « {{query}} » dans votre centre d'aide sans trouver de réponse."
     },
@@ -1040,104 +1048,67 @@
       "delay": {
         "label": "Signaler le retard",
         "message": "Bonjour Oudy, mon vol est retardé.\nNom :\nNuméro de vol :\nNouvelle heure d'atterrissage :"
-      },
-      "driver": {
-        "label": "Nous contacter maintenant",
-        "message": "Bonjour Oudy, je ne trouve pas mon chauffeur.\nNom :\nLieu de prise en charge :"
-      },
-      "quote": {
-        "label": "Obtenir une soumission sur WhatsApp",
-        "message": "Bonjour Oudy, je souhaite une soumission.\nDe :\nÀ :\nDate et heure :\nPassagers :"
-      },
-      "invoice": {
-        "label": "Demander un compte entreprise",
-        "message": "Bonjour Oudy, nous souhaitons ouvrir un compte entreprise.\nSociété :\nNom du contact :"
       }
     }
   },
   "billingCard": {
-    "title": "Réservez maintenant, payez ensuite",
-    "desc": "Modes de paiement, annulation et factures mensuelles."
+    "title": "Facturation et paiements",
+    "desc": "Dépôt, paiement, temps d’attente et annulation."
   },
   "welcomeModal": {
-    "badge": "PRIVILÈGES VIP",
-    "title": "Suivez vos réservations & voyagez en toute sérénité",
-    "description": "Créez votre compte pour suivre vos trajets en temps réel, gérer vos réservations et profiter d'avantages VIP exclusifs.",
-    "benefit1": "Suivi du chauffeur & du trajet en temps réel",
-    "benefit2": "Gestion des réservations & historique complet",
-    "benefit3": "Tarifs membres exclusifs & service prioritaire",
+    "badge": "VOTRE COMPTE",
+    "title": "Gérez vos réservations",
+    "description": "Créez un compte pour gérer vos réservations.",
+    "benefit1": "Vos réservations à venir au même endroit",
+    "benefit2": "Gérez vos réservations",
+    "benefit3": "Consultez l’historique de vos trajets",
     "signUp": "S'inscrire",
     "haveAccount": "Vous avez déjà un compte ?",
     "signIn": "Se connecter"
   },
   "billing": {
     "eyebrow": "Facturation et paiements",
-    "title": "Réservez maintenant. Payez ensuite.",
-    "subtitle": "Aucun paiement à l’avance. Réservez votre course aujourd’hui et réglez après le trajet, à votre façon.",
+    "title": "Politique de paiement et d’annulation",
+    "subtitle": "Un dépôt peut être demandé pour confirmer votre réservation. Le solde est payé au chauffeur après le trajet, sauf entente contraire.",
     "stepsTitle": "Comment fonctionne la facturation",
     "steps": {
       "book": {
         "title": "Réservez",
-        "text": "Simple confirmation. Aucun frais."
+        "text": "Envoyez votre demande. Votre réservation est confirmée une fois que nous approuvons les détails et le prix."
       },
       "reminder": {
-        "title": "Rappel",
-        "text": "Un message 24 heures avant votre course."
+        "title": "Dépôt",
+        "text": "Un dépôt peut être demandé. Nous vous indiquons le montant avant la confirmation."
       },
       "ride": {
         "title": "Trajet",
-        "text": "Détendez-vous. Votre chauffeur s’occupe du reste."
+        "text": "Le trajet est effectué selon l’itinéraire et la destination convenus lors de la confirmation de la réservation."
       },
       "pay": {
         "title": "Paiement",
-        "text": "À votre chauffeur, ou par lien sécurisé."
+        "text": "Le solde est payé au chauffeur après le trajet, sauf entente contraire."
       }
-    },
-    "payTitle": "Modes de paiement",
-    "methods": {
-      "visa": "Visa",
-      "mastercard": "Mastercard",
-      "amex": "American Express",
-      "debit": "Carte de débit",
-      "cash": "Comptant, sur demande"
     },
     "policyTitle": "Les conditions, en clair",
     "policy": {
       "free": {
-        "value": "24",
+        "value": "1",
         "unit": "h",
-        "title": "Annulation gratuite",
-        "text": "Annulez au moins 24 heures avant la prise en charge, sans frais."
+        "title": "Préavis d’annulation",
+        "text": "Annulez le plus tôt possible, et au moins 1 heure avant votre course."
       },
       "late": {
-        "value": "50",
-        "unit": "%",
+        "value": "—",
+        "unit": "",
         "title": "Annulation tardive",
-        "text": "S’applique si vous annulez dans les 24 heures précédant la prise en charge."
+        "text": "Chaque demande est examinée individuellement selon les lois du Québec. Les montants légalement dus peuvent être déduits, et tout solde du dépôt est remboursé."
       },
       "wait": {
-        "value": "60",
-        "unit": "min",
-        "title": "Attente avant absence",
-        "text": "Après 60 minutes sans nouvelles, le tarif complet s’applique."
+        "value": "1.36",
+        "unit": "$/min",
+        "title": "Temps d’attente",
+        "text": "Aéroport : 45 min gratuites dès l’atterrissage. Réservation standard : 15 min gratuites dès l’heure de prise en charge. Ensuite, 1,36 $ CA par minute."
       }
-    },
-    "corp": {
-      "eyebrow": "Hôtels, agences et entreprises",
-      "title": "Une facture par mois.",
-      "text": "Toutes les courses effectuées sur une seule facture consolidée, avec un suivi simple pour votre équipe.",
-      "show": "Voir les conditions de paiement +",
-      "hide": "Masquer les détails −",
-      "terms1": "Conditions de paiement : net 15 ou net 30, selon l’entente.",
-      "terms2": "Rappels après 7 jours. Des frais de retard peuvent s’appliquer après 15 jours.",
-      "cta": "Demander un compte entreprise"
-    },
-    "receiptTitle": "Un reçu clair, à chaque fois",
-    "receipt": {
-      "when": "Date et heure",
-      "route": "Prise en charge et destination",
-      "fare": "Tarif total",
-      "method": "Mode de paiement"
     },
     "askTitle": "Une question ?",
     "whatsapp": "Écrivez-nous sur WhatsApp"

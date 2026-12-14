@@ -50,7 +50,7 @@
     "perHour": "/ hr",
     "passengers": "Passengers",
     "luggage": "Luggage",
-    "currency": "SAR",
+    "currency": "CAD",
     "available": "Available",
     "inTrip": "In Trip",
     "confirmed": "Confirmed",
@@ -80,25 +80,25 @@
   "hero": {
     "badge": "Luxury Chauffeur & VIP Hospitality",
     "title": "Extraordinary Journeys Crafted for Your Highest Expectations",
-    "subtitle": "Experience unmatched executive transportation with the world's most luxurious fleet and 24/7 dedicated chauffeurs.",
+    "subtitle": "Book your private chauffeur with OUDY Limousine. Your booking is confirmed after company approval.",
     "exploreFleet": "Explore Luxury Fleet",
     "ourServices": "Our Premium Services",
     "contactUs": "Contact Us",
-    "featureSecurity": "Highest Safety Standards",
-    "featurePunctuality": "Strict Punctuality",
+    "featureSecurity": "Professional Safety Standards",
+    "featurePunctuality": "Price Confirmed Before Booking",
     "featureVip": "Absolute VIP Comfort",
-    "featureSupport": "24/7 Concierge Support",
+    "featureSupport": "Contact Us on WhatsApp",
     "slide2Title": "Airport & City Transfers",
-    "slide2Sub": "Punctual pickups and smooth drop-offs, every single time.",
+    "slide2Sub": "Private pickups and drop-offs with a chauffeur.",
     "slide3Title": "Our Luxury Fleet",
-    "slide3Sub": "Premium vehicles with professional chauffeurs, where your journey takes you.",
+    "slide3Sub": "Vehicles with professional chauffeurs, subject to availability.",
     "cta": "Our Services",
     "s1T": "Oudy Fleet",
     "s1S": "Luxury Chauffeur Services with a Premium Fleet for Every Journey.",
     "s2T": "Oudy City Experience",
     "s2S": "Discover the City. Experience the Difference.",
-    "s3T": "Private Jet Transfers",
-    "s3S": "Seamless Luxury Transfers from Private Jet Terminals to Your Final Destination.",
+    "s3T": "Airport Transfers",
+    "s3S": "Private Transfers from the Airport to Your Destination.",
     "s4T": "City-to-City Rides",
     "s4S": "Travel Between Cities in Comfort and Privacy with Professional Chauffeurs and Luxury Vehicles.",
     "s5T": "OUDY WEDDINGS & SPECIAL EVENTS",
@@ -287,7 +287,7 @@
     "tag": "Follow Our Journey",
     "title": "On Instagram",
     "follow": "Follow on Instagram",
-    "p1": "Before every ride: ready, clean, on time.",
+    "p1": "Safety and quality in every ride.",
     "p2": "A premium ride is more than a luxury car.",
     "p3": "Arrive in style. Safe. Private. Chauffeured."
   },
@@ -298,18 +298,18 @@
     "transfers": "Airport & City Transfers",
     "experiences": "Private City Experiences",
     "airport": "Airport Transfers",
-    "airportDesc": "Private airport pickup and drop-off with professional chauffeurs and stress-free service.",
+    "airportDesc": "Private airport pickup and drop-off with a chauffeur.",
     "cityToCity": "City-to-City Transfers",
-    "cityToCityDesc": "Discover a better way to travel between cities with OUDY. Enjoy private, door-to-door journeys in luxury vehicles, accompanied by professional chauffeurs who value your time, comfort, and privacy. Whether you're traveling for business or leisure, turn every mile into a smooth, relaxing experience where the journey is just as exceptional as the destination.",
+    "cityToCityDesc": "Private rides between cities with a chauffeur.",
     "vip": "Private Chauffeur",
-    "vipDesc": "Experience personalized luxury with OUDY’s VIP Chauffeur Service. From business meetings and special events to private outings, enjoy professional chauffeurs, premium vehicles, and discreet door-to-door service tailored to your needs. Every journey is designed to offer exceptional comfort, privacy, and a first-class experience.",
+    "vipDesc": "Private chauffeur service for business meetings, events and outings.",
     "readMore": "Read More",
     "exploreMontreal": "Explore the tours"
   },
   "contactSection": {
     "tag": "Contact & Dispatch",
     "title": "Get in Touch",
-    "desc": "Our reservation desk is available around the clock.",
+    "desc": "Contact us to book. Bookings are confirmed after company approval.",
     "phone": "Dispatch Phone",
     "email": "Email Support",
     "currency": "Base Currency",
@@ -493,8 +493,8 @@
     "errorLoading": "Failed to load services.",
     "errorSaving": "Failed to save service.",
     "errorDeleting": "Failed to delete service.",
-    "airportTitle": "Airport Meet & Greet",
-    "airportDesc": "Enjoy comfortable, stress-free airport transfers with OUDY. Our professional chauffeurs and luxury vehicles provide reliable pickups and drop-offs, with personalized service and privacy to make every journey smooth and comfortable, at any time of day.",
+    "airportTitle": "Airport Transfers",
+    "airportDesc": "Private airport pickup and drop-off with a chauffeur.",
     "businessTitle": "Executive & Corporate Transport",
     "businessDesc": "Modern fleet tailored for business executives, delegations, and corporate summits.",
     "eventsTitle": "Weddings & Special Occasions",
@@ -757,7 +757,7 @@
     "explore": "Explore",
     "ourNumbers": "Our Numbers",
     "contact": "Contact us",
-    "about": "Oudy is a modern chauffeur service for airport transfers, intercity rides and private city tours, built around comfort, punctuality and discretion.",
+    "about": "OUDY Limousine provides transport services in line with professional safety and quality standards.",
     "rights": "All rights reserved.",
     "chat": "Chat on WhatsApp",
     "chatNow": "Chat now"
@@ -782,8 +782,8 @@
   "pillars": {
     "title": "Luxury. Precision. Distinction.",
     "p1": "Luxury Chauffeur Service",
-    "p2": "Punctuality Without Compromise",
-    "p3": "Transparent, Tailored Pricing",
+    "p2": "Safety and Professional Quality",
+    "p3": "Price Confirmed Before Booking",
     "p4": "Bespoke Travel Experiences",
     "p5": "Excellence in Every Journey"
   },
@@ -818,7 +818,7 @@
     "s1T": "Book",
     "s1D": "Tell us where and when.",
     "s2T": "Confirm",
-    "s2D": "We confirm your ride.",
+    "s2D": "We confirm the service details and price.",
     "s3T": "Enjoy",
     "s3D": "Your chauffeur does the rest."
   },
@@ -830,7 +830,7 @@
   "bookingForm": {
     "eyebrow": "Booking",
     "title": "Request Your Ride",
-    "sub": "Tell us about your trip and we will confirm your booking shortly.",
+    "sub": "Tell us about your trip. Your booking is confirmed after company approval.",
     "name": "Full name",
     "email": "Email",
     "phone": "Phone",
@@ -842,10 +842,10 @@
     "passengers": "Passengers",
     "message": "Message (optional)",
     "send": "Send Request",
-    "note": "Your request opens in WhatsApp so we can confirm quickly.",
+    "note": "It is confirmed only after company approval.",
     "sent": "Thank you! Your request is ready in WhatsApp.",
     "successTitle": "Booking Request Received!",
-    "successMsg": "Your trip details have been sent to our dispatch team and opened in WhatsApp. Our concierge will confirm your booking shortly.",
+    "successMsg": "Your trip details were opened in WhatsApp. Your booking is confirmed only after the company approves it and confirms the service details and price.",
     "reopenWhatsapp": "Open WhatsApp Chat",
     "newBookingBtn": "Book Another Ride",
     "stopsLabel": "At stop (optional)",
@@ -876,47 +876,47 @@
   },
   "sections": {
     "airportPickup": "Airport Pickup",
-    "airportPickupDesc": "Your chauffeur is waiting for you at arrivals when your flight lands...",
-    "airportPickupPage": "Your chauffeur is waiting for you at arrivals when your flight lands. We track your flight in case of delays, help you with your luggage, and drive you straight to your destination in a comfortable luxury vehicle. No queues, no hunting for a taxi, just a smooth arrival with OUDY.",
+    "airportPickupDesc": "Airport pickup with up to 45 minutes of free waiting from landing time.",
+    "airportPickupPage": "A private ride from the airport to your destination. Free waiting is up to 45 minutes from the landing time, then $1.36 CAD per minute.",
     "airportDropoff": "Airport Drop-off",
-    "airportDropoffDesc": "A private ride from your door to the terminal, on time and without stress...",
-    "airportDropoffPage": "A private ride from your door to the terminal, on time and without stress. OUDY's chauffeur arrives at the agreed time, loads your luggage, and drives you to the airport in comfort, so you reach your terminal relaxed and with time to spare.",
+    "airportDropoffDesc": "A private ride from your door to the airport terminal.",
+    "airportDropoffPage": "A private ride from your door to the airport terminal.",
     "montrealCity": "Montréal City Tour",
     "montrealCityDesc": "Take a private tour of Montréal's landmarks and hidden gems in comfort with your own chauffeur.",
     "ottawa": "Montréal to Ottawa",
     "ottawaDesc": "Private ride from Montréal to Ottawa, in comfort and safety with a professional chauffeur...",
     "ottawaPage": "Private ride from Montréal to Ottawa, in comfort and safety with a professional chauffeur. He picks you up at your door and takes you to your destination in a comfortable vehicle.",
     "quebec": "Montréal to Québec City",
-    "quebecDesc": "Travel from Montréal to Québec City in a luxury vehicle, while your chauffeur handles the road from start to finish...",
-    "quebecPage": "Travel from Montréal to Québec City in a luxury vehicle, while your chauffeur handles the road from start to finish. Relax and enjoy your time until you arrive.",
+    "quebecDesc": "A private ride from Montréal to Québec City with a chauffeur.",
+    "quebecPage": "A private ride from Montréal to Québec City with a chauffeur.",
     "toronto": "Montréal to Toronto",
     "torontoDesc": "A long journey from Montréal to Toronto, made comfortable in a spacious vehicle with a private chauffeur...",
     "torontoPage": "A long journey from Montréal to Toronto, made comfortable in a spacious vehicle with a private chauffeur. You have the space to work or rest all the way.",
     "tremblant": "Montréal to Mont-Tremblant",
     "tremblantDesc": "Heading to Mont-Tremblant? We take you there from Montréal smoothly and comfortably, from your door to your destination...",
-    "tremblantPage": "Heading to Mont-Tremblant? We take you there from Montréal smoothly and comfortably, from your door to your destination. A professional chauffeur and a comfortable vehicle are waiting for you.",
+    "tremblantPage": "A private ride from Montréal to Mont-Tremblant with a chauffeur.",
     "cityOther": "Other City",
     "cityOtherDesc": "Traveling to a different city? Tell us where you are going and we will arrange your ride from Montréal...",
-    "cityOtherPage": "Traveling to a different city? Tell us where you are going and we will arrange your ride from Montréal. A professional chauffeur and a comfortable vehicle are waiting for you.",
+    "cityOtherPage": "Tell us where you are going. Rides are subject to vehicle and chauffeur availability.",
     "weddings": "Weddings",
     "weddingsDesc": "Make an unforgettable arrival, with an elegant chauffeur and an impeccable vehicle for the most beautiful day of your life...",
     "weddingsPage": "Make an unforgettable arrival, with an elegant chauffeur and an impeccable vehicle for the most beautiful day of your life. We take care of every detail of your transportation so your day stays calm and well organized.",
     "graduations": "Graduations",
     "graduationsDesc": "Celebrate your success in style, with a private chauffeur taking you and your family to the ceremony and then to the celebration...",
-    "graduationsPage": "Celebrate your success in style, with a private chauffeur taking you and your family to the ceremony and then to the celebration. You arrive relaxed and on time.",
+    "graduationsPage": "A private chauffeur for your graduation day.",
     "events": "Events & Parties",
     "eventsDesc": "Enjoy your evening without thinking about the road, as your chauffeur takes you there and brings you back safely...",
     "eventsPage": "Enjoy your evening without thinking about the road, as your chauffeur takes you there and brings you back safely. You go and return in complete comfort, from your door to your door.",
     "shopping": "Shopping & Personal Errands",
-    "shoppingDesc": "Shop at your own pace, while your chauffeur waits for you, carries your bags and drives you from one stop to the next...",
-    "shoppingPage": "Shop at your own pace, while your chauffeur waits for you, carries your bags and drives you from one stop to the next. You get your errands done in less time and with less effort.",
+    "shoppingDesc": "A private chauffeur for your shopping trips.",
+    "shoppingPage": "A private chauffeur for your shopping trips.",
     "hourly": "Hourly Chauffeur Service",
-    "hourlyDesc": "A chauffeur at your disposal for your meetings, site visits and full business days, with a flexible schedule that suits you...",
-    "hourlyPage": "A chauffeur at your disposal for your meetings, site visits and full business days, with a flexible schedule that suits you. You move between appointments without worrying about driving or finding parking."
+    "hourlyDesc": "A chauffeur booked by the hour. Service time starts at the agreed time, and extensions are subject to company approval.",
+    "hourlyPage": "A chauffeur booked by the hour. Service time starts at the agreed time, and extensions are subject to company approval."
   },
   "help": {
     "title": "How can we help?",
-    "subtitle": "Quick answers about booking, airport transfers, pricing and our services.",
+    "subtitle": "Quick answers about booking, cancellation, waiting time and payment.",
     "searchPlaceholder": "Search for a question…",
     "searchLabel": "Search the help center",
     "clearSearch": "Clear search",
@@ -924,98 +924,106 @@
     "resultsFor": "Results for",
     "noResults": "We could not find an answer. Try other words, or contact us directly.",
     "stillNeed": "Still need help?",
-    "stillNeedDesc": "Our team is available 24/7. Send us a message and we will answer as soon as possible.",
+    "stillNeedDesc": "Send us a message.",
     "whatsapp": "Chat on WhatsApp",
     "email": "Send an email",
     "cats": {
       "booking": "Booking",
       "airport": "Airport",
       "pricing": "Pricing",
-      "services": "Our services",
-      "business": "Business"
+      "services": "Safety & conduct",
+      "business": "Terms"
     },
     "faq": {
       "b1": {
-        "q": "How do I book a chauffeur?",
-        "a": "Open the service you need, fill in the booking form with your date, time and addresses, and send it. We will confirm your ride with you. You can also message us on WhatsApp."
-      },
-      "b2": {
-        "q": "How far in advance should I book?",
-        "a": "As early as you can, especially for weddings, events and airport transfers at busy times. For a last-minute ride, contact us on WhatsApp and we will check availability."
+        "q": "How do I book?",
+        "a": "Bookings are made by contacting OUDY Limousine through the available contact methods. Please give correct and complete trip information, including pickup time, location, destination, number of passengers and luggage. A booking is confirmed only after the company approves it and confirms the service details and price. All bookings are subject to vehicle and chauffeur availability."
       },
       "b3": {
-        "q": "Can I change or cancel my booking?",
-        "a": "Yes, please contact us as soon as possible with your booking details and we will tell you the options available for your ride."
+        "q": "How do I cancel my booking?",
+        "a": "A deposit may be requested to confirm the booking and assign the vehicle and chauffeur. To cancel, please notify the company as early as possible, and at least 1 hour before the ride. Each cancellation request is reviewed individually under the laws of Québec. If you cancel less than 1 hour before the ride, the company may deduct the amounts legally owed as a result of the cancellation and of assigning a vehicle and chauffeur to the ride, and any remaining balance of the deposit is returned to you, if any. This policy applies to all types of bookings and services."
+      },
+      "b4": {
+        "q": "Can I add stops or change the route?",
+        "a": "The ride is carried out on the route and destination agreed when the booking is confirmed. Any request to add stops, change the destination or change the route must be communicated to the chauffeur or the company. Changes are subject to the company's approval, and extra fees may apply, which are explained to you in advance when possible."
+      },
+      "b5": {
+        "q": "How many passengers and bags are allowed?",
+        "a": "The maximum number of passengers allowed for the vehicle type must be respected. Please give accurate information about the number and size of bags when booking. The company reserves the right to refuse any luggage that exceeds the safe and permitted capacity of the vehicle."
+      },
+      "b6": {
+        "q": "What if my ride is delayed?",
+        "a": "OUDY Limousine does its best to respect the agreed pickup and arrival times. Delays may occur because of traffic, accidents, road closures, weather or other circumstances beyond the company's control. The company is not responsible for delays caused by these circumstances, to the extent permitted by applicable law."
       },
       "a1": {
-        "q": "Do you track my flight?",
-        "a": "Yes. For airport pickups we follow your flight, so your chauffeur is there even if the plane is early or late."
-      },
-      "a2": {
-        "q": "Where will my chauffeur meet me?",
-        "a": "Your chauffeur waits at arrivals and drives you from the airport to your destination."
-      },
-      "a3": {
-        "q": "Do you also offer airport drop-offs?",
-        "a": "Yes. We pick you up at your door and take you to the airport terminal, on time and without stress."
+        "q": "How long do you wait for me at the airport?",
+        "a": "We provide up to 45 minutes of free waiting for international and domestic flights, counted from the aircraft's landing time according to the flight information. After the free waiting time, additional waiting fees apply at the company's tariff of $1.36 CAD per minute."
       },
       "p1": {
-        "q": "How is the price of my ride set?",
-        "a": "It depends on the service, the route, the duration and the vehicle. Contact us with your trip details and we will confirm the price before your ride."
+        "q": "How do I pay?",
+        "a": "The remaining amount of the ride is paid directly to the chauffeur at the end of the service, unless a different arrangement was agreed in advance. Payments are accepted through the payment methods available with the company."
       },
-      "p2": {
-        "q": "How can I get a quote?",
-        "a": "Send us your trip details through the booking form or on WhatsApp, and we will reply with a clear quote."
+      "p3": {
+        "q": "Do I pay a deposit?",
+        "a": "The company may request a deposit to confirm the booking, and you are told the amount before the booking is confirmed."
+      },
+      "p4": {
+        "q": "How does waiting time work?",
+        "a": "Airport: up to 45 minutes free, counted from the landing time, then $1.36 CAD per minute. Standard booking: 15 minutes free from the pickup time set in the booking, then $1.36 CAD per minute. Hourly booking: the service time starts from the time agreed in the booking, and any extension is subject to the company's approval, at the agreed tariff of $1.36 CAD per minute. No-show: if the client does not show up and cannot be reached after the free waiting period, the booking is handled under the cancellation and refund policy and the laws in force in Québec."
+      },
+      "p5": {
+        "q": "Are taxes and tips included?",
+        "a": "The applicable taxes are added in accordance with the laws in force in Québec. Gratuity is not included in the price of the ride and is optional for the client."
       },
       "s1": {
-        "q": "What services do you offer?",
-        "a": "Airport transfers, private city experiences in Montréal, city-to-city transfers, and a private chauffeur for weddings, graduations, events, shopping and business by the hour."
+        "q": "What are the safety and conduct rules in the vehicle?",
+        "a": "OUDY Limousine provides a safe and comfortable environment for all passengers. Passengers must follow the safety rules and the chauffeur's instructions. Any behaviour that may endanger the passengers, the chauffeur or the vehicle is prohibited. The client is responsible for any material damage resulting from misuse or unacceptable behaviour by them or their companions, in accordance with applicable law."
       },
       "s2": {
-        "q": "Can I hire a chauffeur by the hour?",
-        "a": "Yes. Our business-by-the-hour service puts a private chauffeur at your disposal for meetings and full days."
+        "q": "What is the company responsible for?",
+        "a": "The company provides transport services in line with professional safety and quality standards. It is not responsible for loss of or damage to personal belongings left by the client in the vehicle, except where the law holds the company responsible. No part of these terms exempts the company from a liability that the law does not allow to be excluded or limited."
       },
       "s3": {
-        "q": "Can you take me to a city that is not listed?",
-        "a": "Yes. Under city-to-city transfers, choose other destinations, tell us where you are going and we will arrange your private ride."
+        "q": "How is my personal data handled?",
+        "a": "OUDY Limousine respects the privacy of all its clients. Personal information is collected and used only as needed to manage bookings, communicate with clients and provide services. Client data is not shared with other parties except when necessary to provide the service or under applicable legal obligations. The company handles personal data in accordance with the privacy protection laws in force in Québec."
       },
       "z1": {
-        "q": "Do you offer services for companies?",
-        "a": "Yes. We offer premium chauffeur solutions for corporations, agencies and partners. See the Business section of the menu."
+        "q": "What happens in case of force majeure?",
+        "a": "The company is not responsible for being unable to provide the service, or for a delay, caused by exceptional circumstances beyond its control, such as severe weather, natural disasters, road closures, government decisions or other force majeure. In these cases, the company tries to inform the client as soon as possible and to find suitable alternative solutions or arrangements, in accordance with the law."
       },
       "z2": {
-        "q": "How can my agency become a partner?",
-        "a": "Open the Partnerships page in the Business menu or contact us, and we will discuss how to offer our chauffeur services to your customers."
+        "q": "Do I accept the terms when I book?",
+        "a": "Completing a booking counts as the client's acceptance of these terms and conditions. They apply to all OUDY Limousine services unless other terms are agreed in writing. The company may update the terms when needed, and the updated version is published on the website. These terms are governed by the laws and regulations in force in the province of Québec, Canada."
       }
     },
     "trust": {
-      "support": "Team available 24/7",
-      "flight": "Flight tracking on airport pickups",
-      "chauffeurs": "Professional chauffeurs"
+      "support": "Booking confirmed after company approval",
+      "flight": "Waiting time counted from landing time",
+      "chauffeurs": "Safety and professional quality standards"
     },
     "quick": {
       "delayed": {
         "title": "Flight delayed",
-        "text": "We follow your flight, so your chauffeur adjusts to your landing time."
+        "text": "Airport waiting time is counted from your aircraft’s landing time."
       },
       "change": {
         "title": "Change a booking",
-        "text": "Date, time or pick-up point, sorted in one message.",
+        "text": "Changes to stops, destination or route are subject to company approval.",
         "message": "Hello Oudy, I'd like to change my booking.\nName:\nDate:\nPick-up:"
       },
       "pay": {
-        "title": "Book now, pay later",
-        "text": "No prepayment. See how billing works."
+        "title": "Billing & payments",
+        "text": "Deposit, waiting time and cancellation, explained."
       },
       "talk": {
         "title": "Talk to us",
-        "text": "A real person on WhatsApp.",
+        "text": "Contact OUDY Limousine on WhatsApp.",
         "message": "Hello Oudy, I have a question."
       }
     },
     "noResult": {
       "title": "No match? Ask us on WhatsApp.",
-      "text": "Tell us what you were looking for and a real person will reply.",
+      "text": "Tell us what you were looking for and we will reply.",
       "button": "Ask on WhatsApp",
       "message": "Hello Oudy, I searched for “{{query}}” in your help center and couldn't find an answer."
     },
@@ -1040,104 +1048,67 @@
       "delay": {
         "label": "Tell us about the delay",
         "message": "Hello Oudy, my flight is delayed.\nName:\nFlight number:\nNew landing time:"
-      },
-      "driver": {
-        "label": "Contact us now",
-        "message": "Hello Oudy, I can't find my chauffeur.\nName:\nPick-up location:"
-      },
-      "quote": {
-        "label": "Get a quote on WhatsApp",
-        "message": "Hello Oudy, I'd like a quote.\nFrom:\nTo:\nDate and time:\nPassengers:"
-      },
-      "invoice": {
-        "label": "Ask about a corporate account",
-        "message": "Hello Oudy, we'd like to set up a corporate account.\nCompany:\nContact name:"
       }
     }
   },
   "billingCard": {
-    "title": "Book now, pay later",
-    "desc": "Payment methods, cancellation and monthly invoices."
+    "title": "Billing & payments",
+    "desc": "Deposit, payment, waiting time and cancellation."
   },
   "welcomeModal": {
-    "badge": "VIP MEMBERSHIP",
-    "title": "Track Your Bookings & Travel in Luxury",
-    "description": "Create an account to manage your rides effortlessly, track your chauffeur in real time, and unlock exclusive VIP privileges.",
-    "benefit1": "Live ride status & real-time chauffeur tracking",
-    "benefit2": "Manage upcoming bookings & view ride history",
-    "benefit3": "Exclusive VIP rates & priority dispatch",
+    "badge": "YOUR ACCOUNT",
+    "title": "Manage Your Bookings",
+    "description": "Create an account to manage your bookings.",
+    "benefit1": "Your upcoming bookings in one place",
+    "benefit2": "Manage your bookings",
+    "benefit3": "View your ride history",
     "signUp": "Sign Up",
     "haveAccount": "Already have an account?",
     "signIn": "Sign In"
   },
   "billing": {
     "eyebrow": "Billing & Payments",
-    "title": "Book now. Pay later.",
-    "subtitle": "No prepayment. Reserve your ride today and settle after the journey, your way.",
+    "title": "Payment and cancellation policy",
+    "subtitle": "A deposit may be requested to confirm your booking. The balance is paid to your chauffeur after the ride, unless agreed otherwise.",
     "stepsTitle": "How billing works",
     "steps": {
       "book": {
         "title": "Book",
-        "text": "Confirmation only. No charge."
+        "text": "Send your request. Your booking is confirmed once we approve the details and price."
       },
       "reminder": {
-        "title": "Reminder",
-        "text": "A message 24 hours before your ride."
+        "title": "Deposit",
+        "text": "A deposit may be requested. We tell you the amount before confirming."
       },
       "ride": {
         "title": "Ride",
-        "text": "Sit back. Your chauffeur handles the rest."
+        "text": "The ride is carried out on the route and destination agreed when the booking is confirmed."
       },
       "pay": {
         "title": "Pay",
-        "text": "To your chauffeur, or by secure link."
+        "text": "The balance is paid to your chauffeur after the ride, unless agreed otherwise."
       }
-    },
-    "payTitle": "Ways to pay",
-    "methods": {
-      "visa": "Visa",
-      "mastercard": "Mastercard",
-      "amex": "American Express",
-      "debit": "Debit card",
-      "cash": "Cash, on request"
     },
     "policyTitle": "The fine print, made simple",
     "policy": {
       "free": {
-        "value": "24",
+        "value": "1",
         "unit": "h",
-        "title": "Free cancellation",
-        "text": "Cancel at least 24 hours before pickup at no cost."
+        "title": "Cancellation notice",
+        "text": "Please cancel as early as possible, and at least 1 hour before your ride."
       },
       "late": {
-        "value": "50",
-        "unit": "%",
+        "value": "—",
+        "unit": "",
         "title": "Late cancellation",
-        "text": "Applies when you cancel within 24 hours of pickup."
+        "text": "Each request is reviewed individually under Québec law. Amounts legally owed may be deducted, and any remaining deposit is refunded."
       },
       "wait": {
-        "value": "60",
-        "unit": "min",
-        "title": "Waiting before no-show",
-        "text": "After 60 minutes without notice, the full fare applies."
+        "value": "1.36",
+        "unit": "$/min",
+        "title": "Waiting time",
+        "text": "Airport: 45 min free from landing. Standard booking: 15 min free from pickup. After that, $1.36 CAD per minute."
       }
-    },
-    "corp": {
-      "eyebrow": "Hotels, agencies & companies",
-      "title": "One invoice a month.",
-      "text": "All completed rides on a single consolidated invoice, with simple tracking for your team.",
-      "show": "See payment terms +",
-      "hide": "Hide details −",
-      "terms1": "Payment terms: Net 15 or Net 30, depending on the agreement.",
-      "terms2": "Reminders after 7 days. A late fee may apply after 15 days.",
-      "cta": "Request a corporate account"
-    },
-    "receiptTitle": "A clear receipt, every time",
-    "receipt": {
-      "when": "Date and time",
-      "route": "Pickup and drop-off",
-      "fare": "Total fare",
-      "method": "Payment method"
     },
     "askTitle": "Still have a question?",
     "whatsapp": "Chat with us on WhatsApp"

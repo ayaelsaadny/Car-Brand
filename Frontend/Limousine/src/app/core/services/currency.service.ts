@@ -9,7 +9,7 @@ export class CurrencyService {
   private readonly publicService = inject(PublicService);
   private readonly platformId = inject(PLATFORM_ID);
 
-  readonly currency = signal<string>('SAR');
+  readonly currency = signal<string>('CAD');
 
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
