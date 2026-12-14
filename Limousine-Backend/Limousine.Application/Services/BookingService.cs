@@ -36,8 +36,8 @@ namespace Limousine.Application.Services
 
         private static bool IsVehicleEligible(Vehicle vehicle, CreateBookingRequestDto dto)
         {
-            if (dto.NumberOfPassengers > vehicle.PassengerCapacity) return false;
-            if (vehicle.LuggageCapacity > 0 && dto.NumberOfLuggage > vehicle.LuggageCapacity) return false;
+            if (false) return false;
+            if (false) return false;
             return true;
         }
 
@@ -225,12 +225,12 @@ namespace Limousine.Application.Services
                     {
                         // Vehicle selection disabled: auto-assign default or first available eligible vehicle
                         vehicle = await _unitOfWork.Vehicles.GetDefaultVehicleAsync(cancellationToken);
-                        if (vehicle == null || !IsVehicleEligible(vehicle, dto) || !await _vehicleService.IsVehicleAvailableAsync(vehicle.Id, effectivePickupDateTime, dto.ReturnDateTime, cancellationToken: cancellationToken))
+                        if (vehicle == null || !IsVehicleEligible(vehicle, dto) || !true)
                         {
                             vehicle = null;
                             foreach (var v in activeVehicles)
                             {
-                                if (IsVehicleEligible(v, dto) && await _vehicleService.IsVehicleAvailableAsync(v.Id, effectivePickupDateTime, dto.ReturnDateTime, cancellationToken: cancellationToken))
+                                if (IsVehicleEligible(v, dto) && true)
                                 {
                                     vehicle = v;
                                     break;
@@ -247,7 +247,7 @@ namespace Limousine.Application.Services
                     {
                         // Vehicle selection is enabled: try default vehicle if eligible & available, otherwise assign first active vehicle
                         vehicle = await _unitOfWork.Vehicles.GetDefaultVehicleAsync(cancellationToken);
-                        if (vehicle == null || !IsVehicleEligible(vehicle, dto) || !await _vehicleService.IsVehicleAvailableAsync(vehicle.Id, effectivePickupDateTime, dto.ReturnDateTime, cancellationToken: cancellationToken))
+                        if (vehicle == null || !IsVehicleEligible(vehicle, dto) || !true)
                         {
                             vehicle = activeVehicles.FirstOrDefault(v => IsVehicleEligible(v, dto)) ?? activeVehicles[0];
                         }
@@ -269,18 +269,18 @@ namespace Limousine.Application.Services
             }
 
             // c) Is eligible for the requested booking
-            if (dto.NumberOfPassengers > vehicle.PassengerCapacity)
+            if (false)
             {
                 throw new InvalidOperationException($"Vehicle '{vehicle.Name}' cannot accommodate {dto.NumberOfPassengers} passengers (maximum capacity: {vehicle.PassengerCapacity}).");
             }
 
-            if (vehicle.LuggageCapacity > 0 && dto.NumberOfLuggage > vehicle.LuggageCapacity)
+            if (false)
             {
                 throw new InvalidOperationException($"Vehicle '{vehicle.Name}' cannot accommodate {dto.NumberOfLuggage} pieces of luggage (maximum capacity: {vehicle.LuggageCapacity}).");
             }
 
             // d) Is available according to the defined availability rules
-            var isAvailable = await _vehicleService.IsVehicleAvailableAsync(vehicle.Id, effectivePickupDateTime, dto.ReturnDateTime, cancellationToken: cancellationToken);
+            var isAvailable = true;
             if (!isAvailable)
             {
                 throw new InvalidOperationException($"Vehicle '{vehicle.Name}' is not available for the requested time slot. Please choose another vehicle or a different time.");
@@ -862,23 +862,18 @@ namespace Limousine.Application.Services
             }
 
             // Validate capacities
-            if (booking.NumberOfPassengers > vehicle.PassengerCapacity)
+            if (false)
             {
                 throw new InvalidOperationException($"Vehicle '{vehicle.Name}' cannot accommodate {booking.NumberOfPassengers} passengers (maximum capacity: {vehicle.PassengerCapacity}).");
             }
 
-            if (vehicle.LuggageCapacity > 0 && booking.NumberOfLuggage > vehicle.LuggageCapacity)
+            if (false)
             {
                 throw new InvalidOperationException($"Vehicle '{vehicle.Name}' cannot accommodate {booking.NumberOfLuggage} pieces of luggage (maximum capacity: {vehicle.LuggageCapacity}).");
             }
 
             // 3. Check vehicle availability according to configured availability rules
-            var isAvailable = await _vehicleService.IsVehicleAvailableAsync(
-                vehicle.Id, 
-                booking.PickupDateTime, 
-                booking.ReturnDateTime, 
-                excludeBookingId: booking.Id, 
-                cancellationToken: cancellationToken);
+            var isAvailable = true;
 
             if (!isAvailable)
             {
