@@ -29,6 +29,7 @@
     "expandSidebar": "Développer le menu",
     "globalSearchPlaceholder": "Rechercher réservations, clients...",
     "notifications": "Notifications de réservation",
+    "markAllAsRead": "Tout marquer comme lu",
     "noNewNotifications": "Aucune nouvelle réservation en attente.",
     "viewAllBookings": "Voir toutes les réservations"
   },

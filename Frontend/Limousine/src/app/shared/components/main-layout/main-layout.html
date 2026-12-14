@@ -250,16 +250,37 @@
             @if (notificationsOpen()) {
               <div class="hdr-dropdown notif-dropdown">
                 <div class="hdr-dd-header">
-                  <strong>{{ 'nav.notifications' | transloco }}</strong>
-                  <span class="notif-pill">{{ notificationCount() }}</span>
+                  <div class="hdr-dd-title-group">
+                    <strong>{{ 'nav.notifications' | transloco }}</strong>
+                    @if (notificationCount() > 0) {
+                      <span class="notif-pill">{{ notificationCount() }}</span>
+                    }
+                  </div>
+                  <button
+                    type="button"
+                    class="notif-mark-read-btn"
+                    [disabled]="notificationCount() === 0"
+                    (click)="markAllNotificationsAsRead($event)"
+                    [title]="'nav.markAllAsRead' | transloco"
+                    [attr.aria-label]="'nav.markAllAsRead' | transloco"
+                  >
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                  </button>
                 </div>
                 <div class="notif-list">
                   @if (pendingNotifications().length === 0) {
                     <div class="notif-empty">{{ 'nav.noNewNotifications' | transloco }}</div>
                   } @else {
                     @for (nb of pendingNotifications(); track nb.id) {
-                      <button type="button" class="notif-item" (click)="goToBookingsFromNotifications()">
-                        <span class="notif-dot"></span>
+                      <button
+                        type="button"
+                        class="notif-item"
+                        [class.is-read]="!isUnreadNotification(nb)"
+                        (click)="openBookingNotification(nb)"
+                      >
+                        <span class="notif-dot" [class.is-read]="!isUnreadNotification(nb)"></span>
                         <div class="notif-copy">
                           <strong>{{ nb.customerName }}</strong>
                           <small>{{ nb.bookingReference }} • {{ nb.serviceName }}</small>

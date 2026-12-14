@@ -273,7 +273,7 @@ namespace Limousine.API.Services
         <div style=""text-align:center;margin:28px 0 8px;"">
           <a href=""{Enc(adminBookingsUrl)}""
              style=""display:inline-block;padding:14px 28px;background-color:#B0102F;color:#FFFFFF;text-decoration:none;font-size:15px;font-weight:700;border-radius:10px;"">
-            View Booking in Admin Panel
+            View All Bookings
           </a>
         </div>
         <p style=""margin:10px 0 0;text-align:center;font-size:12px;color:#5C677D;"">

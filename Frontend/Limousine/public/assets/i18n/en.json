@@ -29,6 +29,7 @@
     "expandSidebar": "Expand sidebar",
     "globalSearchPlaceholder": "Search bookings, references, clients...",
     "notifications": "Booking Notifications",
+    "markAllAsRead": "Mark all as read",
     "noNewNotifications": "All caught up — no pending bookings.",
     "viewAllBookings": "View All Bookings"
   },

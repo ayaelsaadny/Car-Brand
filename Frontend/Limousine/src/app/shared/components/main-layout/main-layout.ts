@@ -7,6 +7,7 @@ import { LanguageService } from '../../../core/services/language.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { AdminBadgeService } from '../../../core/services/admin-badge.service';
 import { PublicService } from '../../../core/services/public.service';
+import { BookingRequestItem } from '../../../core/interfaces/api.models';
 import { resolveMediaUrl } from '../../../core/utils/media.utils';
 import { LanguageSwitcherComponent } from '../language-switcher/language-switcher.component';
 
@@ -151,7 +152,7 @@ export class MainLayoutComponent implements OnInit {
     const isEmployee = this.authService.isEmployee();
     const isCustomer = this.authService.isCustomer();
 
-    const bookingsBadge = this.adminBadgeService.bookingsBadge() || this.adminBadgeService.pendingBookings().length;
+    const bookingsBadge = this.adminBadgeService.bookingsBadge();
     const reviewsBadge = this.adminBadgeService.reviewsBadge();
     const usersBadge = this.adminBadgeService.usersBadge();
 
@@ -290,11 +291,14 @@ export class MainLayoutComponent implements OnInit {
     return { bookings: matchedBookings, users: matchedUsers };
   });
 
-  readonly pendingNotifications = computed(() => this.adminBadgeService.pendingBookings().slice(0, 5));
+  readonly pendingNotifications = computed(() => {
+    const pending = this.adminBadgeService.pendingBookings();
+    const unread = pending.filter(b => this.adminBadgeService.isBookingUnread(b));
+    const read = pending.filter(b => !this.adminBadgeService.isBookingUnread(b));
+    return [...unread, ...read].slice(0, 6);
+  });
 
-  readonly notificationCount = computed(() =>
-    this.adminBadgeService.bookingsBadge() || this.adminBadgeService.pendingBookings().length
-  );
+  readonly notificationCount = computed(() => this.adminBadgeService.bookingsBadge());
 
   readonly computedLogoutLabel = computed<string>(() => {
     const custom = this.logoutLabel();
@@ -333,9 +337,25 @@ export class MainLayoutComponent implements OnInit {
     this.profileMenuOpen.update(v => !v);
   }
 
+  isUnreadNotification(booking: BookingRequestItem): boolean {
+    return this.adminBadgeService.isBookingUnread(booking);
+  }
+
+  markAllNotificationsAsRead(event: Event): void {
+    event.stopPropagation();
+    this.adminBadgeService.markBookingsAsSeen();
+  }
+
+  openBookingNotification(booking: BookingRequestItem): void {
+    this.notificationsOpen.set(false);
+    this.adminBadgeService.markBookingNotificationAsSeen(booking.id);
+    this.router.navigate([`/${this.currentLang()}/bookings`], {
+      queryParams: booking.bookingReference ? { search: booking.bookingReference } : undefined
+    });
+  }
+
   goToBookingsFromNotifications(): void {
     this.notificationsOpen.set(false);
-    this.adminBadgeService.markBookingsAsSeen();
     this.router.navigate([`/${this.currentLang()}/bookings`]);
   }
 
