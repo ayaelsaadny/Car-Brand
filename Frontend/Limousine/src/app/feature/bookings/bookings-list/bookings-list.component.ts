@@ -173,7 +173,7 @@ export class BookingsListComponent implements OnInit {
         b.customerPhone?.toLowerCase().includes(query) ||
         b.serviceName?.toLowerCase().includes(query);
 
-      const statusStr = String(b.statusName || b.status || '').toLowerCase();
+      const statusStr = String(b.statusName || b.status || '').toLowerCase().replace('accepted', 'confirmed');
       const matchesStatus = filter === 'all' || statusStr === filter;
 
       return matchesQuery && matchesStatus;
@@ -331,7 +331,7 @@ export class BookingsListComponent implements OnInit {
   }
 
   isCompleted(b: BookingRequestItem): boolean {
-    const s = String(b.statusName || b.status || '').toLowerCase();
+    const s = String(b.statusName || b.status || '').toLowerCase().replace('accepted', 'confirmed');
     return s === 'completed' || s === '4';
   }
 
