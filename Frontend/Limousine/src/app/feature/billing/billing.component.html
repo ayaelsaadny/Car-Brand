@@ -1,7 +1,6 @@
 <!-- Hero -->
 <section class="bill-hero">
   <div class="bill-container">
-    <span class="bill-eyebrow">{{ 'billing.eyebrow' | transloco }}</span>
     <h1>{{ 'billing.title' | transloco }}</h1>
     <p class="bill-sub">{{ 'billing.subtitle' | transloco }}</p>
   </div>
@@ -14,7 +13,11 @@
     <ol class="bill-steps">
       @for (s of steps; track s; let i = $index) {
         <li class="bill-step">
-          <span class="bill-step-n">{{ i + 1 }}</span>
+          <span class="bill-pin2" aria-hidden="true">
+            <svg class="pin-shape" viewBox="0 0 100 124"><path d="M50 4C26 4 6 23 6 47c0 30 36 62 44 73 8-11 44-43 44-73C94 23 74 4 50 4z"/></svg>
+            <span class="pin-disc"><b>{{ i + 1 }}</b></span>
+            <i class="pin-base"></i>
+          </span>
           <h3>{{ 'billing.steps.' + s + '.title' | transloco }}</h3>
           <p>{{ 'billing.steps.' + s + '.text' | transloco }}</p>
         </li>
