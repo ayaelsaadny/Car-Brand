@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, HostListener, afterNextRender, input, signal } from '@angular/core';
 
 /** string = paragraph, string[] = bullet list, { h } = sub-heading */
 type Block = string | string[] | { h: string };
@@ -209,17 +209,41 @@ const FR: Terms = {
     </header>
     <article>
       @for (p of t.intro; track $index) { <p>{{ p }}</p> }
+      <div class="toolbar">
+        <button type="button" class="all" (click)="toggleAll()">
+          {{ allOpen()
+            ? (lang() === 'fr' ? 'Tout fermer' : 'Collapse all')
+            : (lang() === 'fr' ? 'Tout ouvrir' : 'Expand all') }}
+        </button>
+      </div>
       @for (s of t.sections; track $index) {
-        <h2>{{ $index + 1 }}. {{ s.title }}</h2>
-        @for (b of s.blocks; track $index) {
-          @if (isList(b)) {
-            <ul>@for (item of b; track $index) { <li>{{ item }}</li> }</ul>
-          } @else if (isHeading(b)) {
-            <h3>{{ b.h }}</h3>
-          } @else {
-            <p>{{ b }}</p>
+        <section class="item" [attr.id]="ids[$index]" [class.open]="isOpen($index)">
+          <h2>
+            <button type="button" class="head" [attr.aria-expanded]="isOpen($index)"
+                    (click)="toggle($index)">
+              <span>{{ $index + 1 }}- {{ s.title }}</span>
+              <span class="sign" aria-hidden="true">{{ isOpen($index) ? '−' : '+' }}</span>
+            </button>
+          </h2>
+          @if (isOpen($index)) {
+            <div class="body">
+              @for (b of s.blocks; track $index) {
+                @if (isList(b)) {
+                  <ul>@for (item of b; track $index) { <li>{{ item }}</li> }</ul>
+                } @else if (isHeading(b)) {
+                  <h3>{{ b.h }}</h3>
+                } @else {
+                  <p>{{ b }}</p>
+                }
+              }
+              <button type="button" class="copy" (click)="copy($index)">
+                {{ copied() === $index
+                  ? (lang() === 'fr' ? 'Lien copié' : 'Link copied')
+                  : (lang() === 'fr' ? 'Copier le lien' : 'Copy link') }}
+              </button>
+            </div>
           }
-        }
+        </section>
       }
     </article>
   `,
@@ -227,15 +251,66 @@ const FR: Terms = {
     :host { display: block; }
     .hero { padding: calc(var(--header-h, 68px) + 56px) 20px 48px; background: var(--c-navy); text-align: center; }
     h1 { margin: 0; color: #fff; }
-    article { width: min(760px, 100% - 40px); margin: 40px auto 64px; line-height: 1.8; color: var(--c-text); }
-    h2 { margin: 32px 0 8px; font-size: 1.2rem; color: var(--c-navy); }
-    h3 { margin: 20px 0 4px; font-size: 1rem; color: var(--c-navy); }
-    ul { padding-inline-start: 20px; list-style: disc; }
+    article { width: calc(100% - clamp(32px, 6vw, 96px)); margin: 40px auto 64px; line-height: 1.8; color: var(--c-text); }
+    article > p { margin: 0 0 12px; }
+    .toolbar { display: flex; justify-content: flex-end; margin: 24px 0 8px; }
+    .all, .copy { background: none; border: 0; padding: 4px 0; cursor: pointer; font: inherit;
+      font-size: .9rem; color: var(--c-navy); text-decoration: underline; }
+    .copy { margin-top: 8px; }
+    .all:focus-visible, .copy:focus-visible { outline: 2px solid var(--c-navy); outline-offset: 2px; }
+    .item { scroll-margin-top: calc(var(--header-h, 68px) + 16px); }
+    .item { border-bottom: 1px solid rgba(0, 0, 0, .1); }
+    h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+    .head { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 18px 4px; background: none; border: 0; cursor: pointer; text-align: start;
+      font: inherit; color: var(--c-navy); }
+    .head:focus-visible { outline: 2px solid var(--c-navy); outline-offset: 2px; }
+    .sign { font-size: 1.5rem; line-height: 1; }
+    .body { padding: 0 4px 20px; }
+    .body p { margin: 0 0 8px; }
+    h3 { margin: 16px 0 4px; font-size: 1rem; color: var(--c-navy); }
+    ul { margin: 0 0 8px; padding-inline-start: 1.2em; list-style: disc; }
   `]
 })
 export class TermsComponent {
   readonly lang = input<string>('en');
+  /** Stable ids so a link like /en/terms#cancellation opens that section. Same order as the sections. */
+  readonly ids = ['booking', 'payment', 'cancellation', 'waiting', 'luggage', 'safety',
+    'stops', 'delays', 'liability', 'privacy', 'force-majeure', 'acceptance'];
+  readonly open = signal<Set<number>>(new Set<number>());
+  readonly copied = signal<number | null>(null);
 
+  constructor() { afterNextRender(() => this.openFromHash()); }
+
+  @HostListener('window:hashchange') onHashChange(): void { this.openFromHash(); }
+
+  isOpen(i: number): boolean { return this.open().has(i); }
+  allOpen(): boolean { return this.open().size === this.ids.length; }
+  toggle(i: number): void {
+    const s = new Set(this.open());
+    if (!s.delete(i)) s.add(i);
+    this.open.set(s);
+  }
+  toggleAll(): void {
+    this.open.set(this.allOpen() ? new Set<number>() : new Set(this.ids.map((_, i) => i)));
+  }
+
+  private openFromHash(): void {
+    let id = '';
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const i = this.ids.indexOf(id);
+    if (i < 0) return;
+    this.open.set(new Set([i]));
+    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  }
+
+  async copy(i: number): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(`${location.origin}${location.pathname}#${this.ids[i]}`);
+      this.copied.set(i);
+      setTimeout(() => this.copied.set(null), 1500);
+    } catch { /* clipboard blocked: nothing to do */ }
+  }
   content(): Terms { return this.lang() === 'fr' ? FR : EN; }
   isList(b: Block): b is string[] { return Array.isArray(b); }
   isHeading(b: Block): b is { h: string } { return typeof b === 'object' && !Array.isArray(b); }
