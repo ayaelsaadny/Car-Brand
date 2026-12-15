@@ -58,15 +58,3 @@
 </section>
 
 <!-- Still have a question -->
-<section class="bill-section bill-soft" id="billing-contact">
-  <div class="bill-container bill-last">
-    <div class="bill-ask">
-      <h3>{{ 'billing.askTitle' | transloco }}</h3>
-      @if (whatsappUrl()) {
-        <a class="bill-btn bill-btn-navy" [href]="whatsappUrl()" target="_blank" rel="noopener">
-          {{ 'billing.whatsapp' | transloco }}
-        </a>
-      }
-    </div>
-  </div>
-</section>
