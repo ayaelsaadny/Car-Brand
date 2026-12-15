@@ -14,3 +14,7 @@ node_modules/
 _backup_*/
 *.bak
 faq-*.txt
+Frontend/Limousine/_backup_*
+Frontend/Limousine/src/app/feature/home/*.bak2
+_code_dump7.txt
+api-log.txt
