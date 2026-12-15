@@ -1080,7 +1080,7 @@
   },
   "billing": {
     "eyebrow": "Billing & Payments",
-    "title": "Payment and cancellation policy",
+    "title": "Billing & Cancellation",
     "subtitle": "A deposit may be requested to confirm your booking. The balance is paid to your chauffeur after the ride, unless agreed otherwise.",
     "stepsTitle": "How billing works",
     "steps": {

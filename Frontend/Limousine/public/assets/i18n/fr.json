@@ -1080,7 +1080,7 @@
   },
   "billing": {
     "eyebrow": "Facturation et paiements",
-    "title": "Politique de paiement et d’annulation",
+    "title": "Facturation et annulation",
     "subtitle": "Un dépôt peut être demandé pour confirmer votre réservation. Le solde est payé au chauffeur après le trajet, sauf entente contraire.",
     "stepsTitle": "Comment fonctionne la facturation",
     "steps": {
