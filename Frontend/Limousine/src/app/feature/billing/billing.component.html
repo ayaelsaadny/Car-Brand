@@ -31,10 +31,23 @@
   <div class="bill-container">
     <h2 class="bill-h2">{{ 'billing.policyTitle' | transloco }}</h2>
     <div class="bill-policies">
-      @for (p of policies; track p) {
+      @for (p of policies; track p; let i = $index) {
         <article class="bill-policy">
-          <div class="bill-policy-num">
-            {{ 'billing.policy.' + p + '.value' | transloco }}@if (p !== 'late') {<small>{{ 'billing.policy.' + p + '.unit' | transloco }}</small>}
+          <div class="bill-policy-head">
+            <span class="bill-policy-ico" aria-hidden="true">
+              @switch (i) {
+                @case (0) { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> }
+                @case (1) { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg> }
+                @default { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10M7 21h10"/><path d="M8 3v3.5a4 4 0 0 0 1.5 3.1L12 12l-2.5 2.4A4 4 0 0 0 8 17.5V21M16 3v3.5a4 4 0 0 1-1.5 3.1L12 12l2.5 2.4a4 4 0 0 1 1.5 3.1V21"/></svg> }
+              }
+            </span>
+            <div class="bill-policy-num">
+              @if (p === 'late') {
+                <span class="bill-policy-val bill-policy-val-text">{{ 'billing.policy.late.badge' | transloco }}</span>
+              } @else {
+                <span class="bill-policy-val">{{ 'billing.policy.' + p + '.value' | transloco }}<small>{{ 'billing.policy.' + p + '.unit' | transloco }}</small></span>
+              }
+            </div>
           </div>
           <h3>{{ 'billing.policy.' + p + '.title' | transloco }}</h3>
           <p>{{ 'billing.policy.' + p + '.text' | transloco }}</p>

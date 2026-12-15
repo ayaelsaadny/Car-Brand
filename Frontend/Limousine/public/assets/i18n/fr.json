@@ -1113,7 +1113,8 @@
         "value": "—",
         "unit": "",
         "title": "Annulation tardive",
-        "text": "Chaque demande est examinée individuellement selon les lois du Québec. Les montants légalement dus peuvent être déduits, et tout solde du dépôt est remboursé."
+        "text": "Chaque demande est examinée individuellement selon les lois du Québec. Les montants légalement dus peuvent être déduits, et tout solde du dépôt est remboursé.",
+        "badge": "Cas par cas"
       },
       "wait": {
         "value": "1.36",

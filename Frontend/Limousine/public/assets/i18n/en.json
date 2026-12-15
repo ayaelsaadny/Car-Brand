@@ -1113,7 +1113,8 @@
         "value": "—",
         "unit": "",
         "title": "Late cancellation",
-        "text": "Each request is reviewed individually under Québec law. Amounts legally owed may be deducted, and any remaining deposit is refunded."
+        "text": "Each request is reviewed individually under Québec law. Amounts legally owed may be deducted, and any remaining deposit is refunded.",
+        "badge": "Case by case"
       },
       "wait": {
         "value": "1.36",
