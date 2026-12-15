@@ -137,11 +137,6 @@
 .bill-terms ul { overflow: hidden; margin: 0; padding: 0 0 0 18px; color: var(--c-text); }
 .bill-terms li { margin-top: 6px; }
 
-/* ---------- Last row ---------- */
-.bill-last { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; justify-content: space-between; }
-.bill-ask { flex: 0 1 340px; }
-.bill-ask h3 { margin: 0 0 12px; color: var(--c-navy); font-size: var(--fs-lg); letter-spacing: 0; }
-
 /* ---------- Buttons ---------- */
 .bill-btn {
   display: inline-flex;

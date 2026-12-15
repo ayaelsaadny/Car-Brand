@@ -1122,9 +1122,7 @@
         "title": "Temps d’attente",
         "text": "Aéroport : 45 min gratuites dès l’atterrissage. Réservation standard : 15 min gratuites dès l’heure de prise en charge. Ensuite, 1,36 $ CA par minute."
       }
-    },
-    "askTitle": "Une question ?",
-    "whatsapp": "Écrivez-nous sur WhatsApp"
+    }
   },
   "account": {
     "profileTitle": "Mon Profil",

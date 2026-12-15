@@ -15,8 +15,6 @@ const POLICIES = ['free', 'late', 'wait'] as const;
 })
 export class BillingComponent {
   /** Passed from home.component.html, same as <app-help> */
-  readonly whatsappUrl = input('');
-  readonly email = input('');
 
   readonly steps = STEPS;
   readonly policies = POLICIES;
