@@ -1,0 +1,982 @@
+<div class="landing-page" dir="ltr">
+  <!-- 0. Top ticker (marquee) -->
+  <div class="top-ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>{{ 'ticker.one' | transloco }}</span>
+      <span>{{ 'ticker.two' | transloco }}</span>
+      <span>{{ 'ticker.three' | transloco }}</span>
+      <span>{{ 'ticker.one' | transloco }}</span>
+      <span>{{ 'ticker.two' | transloco }}</span>
+      <span>{{ 'ticker.three' | transloco }}</span>
+    </div>
+  </div>
+
+  <!-- 1. Header Navigation -->
+  <header class="public-navbar" id="top" [class.solid]="scrolled() || view() !== 'home' || megaOpen() || isMobileMenuOpen()">
+    <div class="nav-container">
+      <div class="brand">
+        <a [routerLink]="['/' + langService.currentLang()]" class="brand-link">
+          <img class="brand-logo" src="assets/logo/logo-white.png" alt="Oudy" width="146" height="58">
+        </a>
+      </div>
+
+      <nav class="nav-links">
+        <a href="#top" class="nav-link" [class.active]="view() === 'home'" (click)="goTo('top', $event)">{{ 'nav.home' | transloco }}</a>
+
+        <!-- Services dropdown: click a group NAME to open its page, click the small arrow to open what is inside it. -->
+        <div class="nav-item has-dd" (click)="$event.stopPropagation()">
+          <button type="button" class="nav-link nav-link-dd" [class.active]="megaOpen()"
+                  (click)="toggleMega()" aria-haspopup="true" [attr.aria-expanded]="megaOpen()">
+            {{ 'nav.ourServices' | transloco }}
+            <svg class="dd-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+
+          <div class="dd-panel" [class.open]="megaOpen()">
+            <div class="dd-row" *ngFor="let g of groups()">
+              <div class="dd-item" role="button" tabindex="0"
+                   [class.active]="activeGroup() === g.key"
+                   (click)="onGroupClick(g.key, $event)" (keydown.enter)="onGroupClick(g.key, $event)">
+                <span style="flex:1">{{ g.title || (g.titleKey | transloco) }}</span>
+                <span class="dd-chev" aria-hidden="true">›</span>
+              </div>
+              <div class="dd-sub" [class.open]="activeGroup() === g.key">
+                <a *ngFor="let it of g.items" [routerLink]="link(it.view)" class="dd-sub-link" (click)="closeNav()">{{ it.title || (it.titleKey | transloco) }}</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <a [routerLink]="link('help')" class="nav-link" [class.active]="view() === 'help'" (click)="closeNav()">{{ 'nav.help' | transloco }}</a>
+        <a [routerLink]="link('terms')" class="nav-link" [class.active]="view() === 'terms'" (click)="closeNav()">{{ langService.currentLang() === 'fr' ? 'Conditions générales' : 'Terms & Conditions' }}</a>
+        <a href="#contact" class="nav-link" (click)="goTo('contact', $event)">{{ 'nav.contactUs' | transloco }}</a>
+      </nav>
+
+      <div class="nav-actions">
+        <!-- ONE language button: shows the current language, click switches to the other one -->
+        <button type="button" class="lang-toggle" (click)="toggleLanguage()"
+                [attr.aria-label]="'Switch language to ' + otherLang().toUpperCase()"
+                [title]="otherLang().toUpperCase()">
+          <!-- Flag of the current language (SVG so it also shows on Windows) -->
+          <svg *ngIf="langService.currentLang() === 'fr'" class="flag" viewBox="0 0 3 2" aria-hidden="true">
+            <rect width="1" height="2" fill="#0055a4"/>
+            <rect x="1" width="1" height="2" fill="#ffffff"/>
+            <rect x="2" width="1" height="2" fill="#ef4135"/>
+          </svg>
+          <svg *ngIf="langService.currentLang() !== 'fr'" class="flag" viewBox="0 0 60 40" aria-hidden="true">
+            <rect width="60" height="40" fill="#012169"/>
+            <path d="M0 0L60 40M60 0L0 40" stroke="#ffffff" stroke-width="8"/>
+            <path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/>
+            <path d="M30 0V40M0 20H60" stroke="#ffffff" stroke-width="12"/>
+            <path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="7"/>
+          </svg>
+          <span>{{ langService.currentLang().toUpperCase() }}</span>
+        </button>
+
+        <ng-container *ngIf="authService.isLoggedIn(); else guestActions">
+          <div class="user-chip-menu">
+            <a [routerLink]="['/' + langService.currentLang() + '/dashboard']" class="user-avatar-btn" [title]="authService.currentUser()?.fullName || 'Dashboard'">
+              <span class="user-avatar">{{ authService.currentUser()?.fullName?.charAt(0) || 'U' }}</span>
+            </a>
+            <div class="user-info desktop-only">
+              <strong>{{ authService.currentUser()?.fullName }}</strong>
+              <small>{{ authService.currentUser()?.role || ('auth.client' | transloco) }}</small>
+            </div>
+            <a [routerLink]="['/' + langService.currentLang() + '/dashboard']" class="btn btn-outline-gold desktop-only">
+              <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="3" width="7" height="9" rx="1"/>
+                <rect x="14" y="3" width="7" height="5" rx="1"/>
+                <rect x="14" y="12" width="7" height="9" rx="1"/>
+                <rect x="3" y="16" width="7" height="5" rx="1"/>
+              </svg>
+              <span>{{ 'nav.dashboard' | transloco }}</span>
+            </a>
+            <button (click)="logout()" class="btn-logout desktop-only" [title]="'nav.logout' | transloco">
+              <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 2v10M18.36 6.64a9 9 0 1 1-12.73 0"/>
+              </svg>
+            </button>
+          </div>
+        </ng-container>
+
+        <ng-template #guestActions>
+          <button (click)="openAuthModal('login')" class="user-auth-btn" [title]="'auth.myAccount' | transloco" aria-label="Account">
+            <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M6 20v-1a6 6 0 0 1 12 0v1"/>
+            </svg>
+            <span class="user-btn-text desktop-only">{{ 'nav.login' | transloco }}</span>
+          </button>
+        </ng-template>
+
+        <button
+          type="button"
+          class="mobile-hamburger-btn mobile-only"
+          [class.open]="isMobileMenuOpen()"
+          (click)="toggleMobileMenu()"
+          aria-label="Toggle navigation menu"
+        >
+          <span class="bar bar-1"></span>
+          <span class="bar bar-2"></span>
+          <span class="bar bar-3"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile dropdown (slides from the top) -->
+    <div class="mobile-dropdown-panel" [class.open]="isMobileMenuOpen()">
+      <div class="mobile-dropdown-inner">
+        <nav class="mobile-vertical-links">
+          <a href="#top" class="m-link" (click)="goTo('top', $event)">{{ 'nav.home' | transloco }}</a>
+
+          <div class="m-group">
+            <button type="button" class="m-link m-toggle" [class.open]="mobileSection() === 'services'" (click)="toggleMobileSection('services')">
+              <span>{{ 'nav.ourServices' | transloco }}</span><svg class="dd-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="m-sub" [class.open]="mobileSection() === 'services'">
+              <ng-container *ngFor="let g of groups()">
+                <a [routerLink]="link(g.key)" class="m-sublink" style="font-weight:700" (click)="closeNav()">{{ g.title || (g.titleKey | transloco) }}</a>
+                <a *ngFor="let it of g.items" [routerLink]="link(it.view)" class="m-sublink" style="padding-left:56px" (click)="closeNav()">{{ it.title || (it.titleKey | transloco) }}</a>
+              </ng-container>
+            </div>
+          </div>
+
+          <a [routerLink]="link('help')" class="m-link" (click)="closeNav()">{{ 'nav.help' | transloco }}</a>
+          <a [routerLink]="link('terms')" class="m-link" (click)="closeNav()">{{ langService.currentLang() === 'fr' ? 'Conditions générales' : 'Terms & Conditions' }}</a>
+          <a href="#contact" class="m-link" (click)="goTo('contact', $event)">{{ 'nav.contactUs' | transloco }}</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <ng-container *ngIf="view() === 'home'">
+  <!-- 2. Hero Slider (full-bleed photo) -->
+  <section class="hero-section">
+    <div class="hero-slide"
+         *ngFor="let slide of heroSlides; let i = index"
+         [class.active]="heroReady() && currentSlide() === i">
+      <div class="hero-bg" [style.background-image]="'url(' + slide.image + ')'"></div>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <h1 class="hero-title">{{ slide.titleKey | transloco }}</h1>
+        <p class="hero-subtitle">{{ slide.subKey | transloco }}</p>
+        <div class="hero-actions">
+          <a [href]="'#' + slide.targetId" class="btn btn-gold btn-lg" (click)="goTo(slide.targetId, $event)">{{ 'hero.cta' | transloco }} →</a>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="hero-arrow hero-prev" (click)="prevSlide()" aria-label="Previous slide">‹</button>
+    <button type="button" class="hero-arrow hero-next" (click)="nextSlide()" aria-label="Next slide">›</button>
+  </section>
+
+  <!-- Choose your ride (light) -->
+  <section id="choose" class="choose-section" reveal="fade">
+    <div class="section-container">
+      <div class="sec-head" reveal>
+        <h2 class="sec-title">{{ 'choose.title' | transloco }}</h2>
+        <p class="sec-desc">{{ 'choose.desc' | transloco }}</p>
+      </div>
+      <div class="dest-grid">
+        <a class="dest-card" *ngFor="let c of chooseCards(); let i = index"
+           [routerLink]="link(c.view)" reveal="zoom" [revealDelay]="i * 120">
+          <span class="dest-media">
+            <span class="dest-photo">
+              <!-- SLIDER: one photo (image) or many (images) -->
+              <span class="dest-img">
+                <app-image-slider [image]="c.image" [images]="c.images"></app-image-slider>
+              </span>
+              <span class="dest-body">
+                <h3 class="dest-title">{{ c.title || (c.titleKey | transloco) }}</h3>
+                <p class="dest-desc">{{ c.desc || (c.descKey | transloco) }}</p>
+                <span class="dest-more">
+                  {{ c.btnKey | transloco }}
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </span>
+              </span>
+            </span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works (DARK band): a journey from pin to pin -->
+  <section class="how-section" reveal="fade">
+    <div class="section-container">
+      <div class="how-head" reveal>
+       
+        <h2 class="how-title">{{ 'how.title' | transloco }}</h2>
+        <p class="how-sub">{{ 'how.desc' | transloco }}</p>
+      </div>
+
+      <ol class="how-steps">
+        <li class="how-step" reveal [revealDelay]="0">
+          <span class="how-pin">
+            <span class="pin-head">
+              <svg class="pin-body" viewBox="0 0 120 150" aria-hidden="true"><path d="M60 146C60 146 8 92 8 56a52 52 0 1 1 104 0c0 36-52 90-52 90z"/></svg>
+              <span class="how-num">1</span>
+              <span class="how-icon">
+                <svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="9" width="30" height="28" rx="4"/><path d="M6 18h30M14 5v8M28 5v8"/><circle cx="14" cy="26" r="1.2" fill="currentColor"/><circle cx="21" cy="26" r="1.2" fill="currentColor"/><circle cx="28" cy="26" r="1.2" fill="currentColor"/><circle cx="14" cy="32" r="1.2" fill="currentColor"/><circle cx="21" cy="32" r="1.2" fill="currentColor"/><circle cx="35" cy="35" r="8" fill="rgba(6,12,28,0.95)"/><path d="M35 30v5l3 2"/></svg>
+              </span>
+            </span>
+            <span class="pin-ground"></span>
+          </span>
+          <h3>{{ 'how.s1T' | transloco }}</h3>
+          <p>{{ 'how.s1D' | transloco }}</p>
+        </li>
+
+        <li class="how-line l1" aria-hidden="true">
+          <svg class="how-car" viewBox="0 0 30 16"><path d="M2 11V8.5l3.5-1.8L9 2.5h11l4 4.2 4 1.3V11z" fill="#e11d33"/><path d="M10.5 3.8h4v2.9h-6zM16 3.8h3l2.2 2.9H16z" fill="rgba(255,255,255,0.8)"/><circle cx="9" cy="12" r="2.6" fill="#0b1226" stroke="#fff" stroke-width="1.2"/><circle cx="22" cy="12" r="2.6" fill="#0b1226" stroke="#fff" stroke-width="1.2"/></svg>
+        </li>
+
+        <li class="how-step" reveal [revealDelay]="200">
+          <span class="how-pin">
+            <span class="pin-head">
+              <svg class="pin-body" viewBox="0 0 120 150" aria-hidden="true"><path d="M60 146C60 146 8 92 8 56a52 52 0 1 1 104 0c0 36-52 90-52 90z"/></svg>
+              <span class="how-num">2</span>
+              <span class="how-icon">
+                <svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5l15 5v11c0 10-6.5 17-15 21C15.5 38 9 31 9 21V10z"/><path d="M17 23l5 5 9-10" style="stroke:var(--hot)"/></svg>
+              </span>
+            </span>
+            <span class="pin-ground"></span>
+          </span>
+          <h3>{{ 'how.s2T' | transloco }}</h3>
+          <p>{{ 'how.s2D' | transloco }}</p>
+        </li>
+
+        <li class="how-line l2" aria-hidden="true">
+          <svg class="how-car" viewBox="0 0 30 16"><path d="M2 11V8.5l3.5-1.8L9 2.5h11l4 4.2 4 1.3V11z" fill="#e11d33"/><path d="M10.5 3.8h4v2.9h-6zM16 3.8h3l2.2 2.9H16z" fill="rgba(255,255,255,0.8)"/><circle cx="9" cy="12" r="2.6" fill="#0b1226" stroke="#fff" stroke-width="1.2"/><circle cx="22" cy="12" r="2.6" fill="#0b1226" stroke="#fff" stroke-width="1.2"/></svg>
+        </li>
+
+        <li class="how-step" reveal [revealDelay]="400">
+          <span class="how-pin">
+            <span class="pin-head">
+              <svg class="pin-body" viewBox="0 0 120 150" aria-hidden="true"><path d="M60 146C60 146 8 92 8 56a52 52 0 1 1 104 0c0 36-52 90-52 90z"/></svg>
+              <span class="how-num">3</span>
+              <span class="how-icon">
+                <svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 28l3.2-9.5A4 4 0 0 1 18 16h12a4 4 0 0 1 3.8 2.5L37 28"/><rect x="7" y="28" width="34" height="11" rx="3.5"/><circle cx="14" cy="33.5" r="2"/><circle cx="34" cy="33.5" r="2"/><path d="M19 34h10M10 39v3M38 39v3"/></svg>
+              </span>
+            </span>
+            <span class="pin-ground"></span>
+          </span>
+          <h3>{{ 'how.s3T' | transloco }}</h3>
+          <p>{{ 'how.s3D' | transloco }}</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Reviews (light, separates the two dark bands) -->
+  <section id="reviews" class="section reviews-section" reveal="fade">
+    <div class="section-container">
+      <div class="reviews-header-wrap">
+        <div class="sec-head" reveal>
+          <h2 class="sec-title">{{ 'reviews.title' | transloco }}</h2>
+        </div>
+      </div>
+
+      <div class="reviews-viewport" (mouseenter)="pauseReviews()" (mouseleave)="resumeReviews()" *ngIf="reviews().length > 0">
+        <div class="reviews-track" [style.transform]="'translateX(-' + (currentReview() * (100 / perView())) + '%)'">
+          <div class="review-slot" *ngFor="let r of reviews()" [style.flex-basis]="(100 / perView()) + '%'">
+            <article class="review-card2">
+              <div class="review-head">
+                <span class="review-avatar2">{{ r.authorName.charAt(0) }}</span>
+                <div class="review-meta">
+                  <strong>{{ r.authorName }}</strong>
+                  <small>{{ r.city || ('reviews.admin.guest' | transloco) }}</small>
+                </div>
+                <div class="review-stars-display" [attr.aria-label]="r.rating + ' stars'">
+                  <span *ngFor="let s of [1,2,3,4,5]" class="card-star" [class.filled]="s <= r.rating">★</span>
+                </div>
+              </div>
+              <p class="review-text" *ngIf="r.comment">{{ r.comment }}</p>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <div class="rev-nav" *ngIf="reviews().length > perView()">
+        <button type="button" class="rev-btn" (click)="prevReview()" aria-label="Previous review">‹</button>
+        <div class="review-dots">
+          <button type="button" *ngFor="let d of reviewDots(); let i = index"
+                  class="review-dot" [class.active]="currentReview() === i"
+                  (click)="goToReview(i)" [attr.aria-label]="'Review ' + (i + 1)"></button>
+        </div>
+        <button type="button" class="rev-btn" (click)="nextReview()" aria-label="Next review">›</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Luxury. Precision. Distinction. (DARK band over a photo, lighter overlay) -->
+  <section class="pillars-section" reveal="fade">
+    <h2 class="pillars-title">
+  {{ 'pillars.title' | transloco }}
+</h2>
+    <div class="pillars-grid">
+      <div class="pillar" reveal="zoom" [revealDelay]="0">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1.2-5.5A2 2 0 0 1 9.1 10h5.8a2 2 0 0 1 1.9 1.5L18 17"/><path d="M4 17v2M20 17v2M9 7h6l1 3H8z"/></svg>
+        <span>{{ 'pillars.p1' | transloco }}</span>
+      </div>
+      <div class="pillar" reveal="zoom" [revealDelay]="100">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>{{ 'pillars.p2' | transloco }}</span>
+      </div>
+      <div class="pillar" reveal="zoom" [revealDelay]="200">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.4-.9-1.4-1.4-2.5-1.4-1.4 0-2.5.8-2.5 1.9s1 1.6 2.5 2 2.5.8 2.5 2-1.1 1.9-2.5 1.9c-1.1 0-2.1-.5-2.5-1.4M12 6.5v1.3M12 16.2v1.3"/></svg>
+        <span>{{ 'pillars.p3' | transloco }}</span>
+      </div>
+      <div class="pillar" reveal="zoom" [revealDelay]="300">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        <span>{{ 'pillars.p4' | transloco }}</span>
+      </div>
+      <div class="pillar" reveal="zoom" [revealDelay]="400">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3 7.5 9 12 21l4.5-12L15 3"/></svg>
+        <span>{{ 'pillars.p5' | transloco }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features (light): same block is also shown on the sub pages -->
+  <ng-container *ngTemplateOutlet="featuresTpl"></ng-container>
+
+  <!-- Numbers (DARK band over a photo) -->
+  <section id="stats" class="stats-section" reveal="fade">
+    <div class="stats-grid">
+      <div class="stat-item" reveal="zoom" [revealDelay]="i * 140" *ngFor="let s of stats; let i = index">
+        <div class="stat-number">{{ statValues()[i] | number:(s.decimals ? '1.1-1' : '1.0-0') }}<span>{{ s.suffix }}</span></div>
+        <div class="stat-label">{{ s.labelKey | transloco }}</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Contact Section -->
+  <section id="contact" class="section contact-section" reveal="fade">
+    <div class="section-container">
+      <div class="contact-box" reveal="zoom">
+        <div class="contact-details">
+          <span class="section-tag">{{ 'contactSection.tag' | transloco }}</span>
+          <h2>{{ settings()['CompanyName'] || 'Oudy' }}</h2>
+          <p>{{ 'contactSection.desc' | transloco }}</p>
+
+          <div class="contact-items">
+            <a class="contact-row" [href]="contact.phoneHref">
+              <span class="contact-icon"><svg class="icon-outline icon-outline-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span>
+              <div>
+                <small>{{ 'contactSection.phone' | transloco }}</small>
+                <strong>{{ contact.phone }}</strong>
+              </div>
+            </a>
+
+            <a class="contact-row" [href]="contact.whatsappUrl" target="_blank" rel="noopener">
+              <span class="contact-icon"><svg class="icon-outline icon-outline-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M9 8.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-.8.8a3.5 3.5 0 0 1-1.5-1.5l.8-.8-1-2L9 8.5z"/></svg></span>
+              <div>
+                <small>{{ 'contactSection.whatsapp' | transloco }}</small>
+                <strong>{{ contact.whatsappDisplay }}</strong>
+              </div>
+            </a>
+
+            <a class="contact-row" [href]="'mailto:' + contact.email">
+              <span class="contact-icon"><svg class="icon-outline icon-outline-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+              <div>
+                <small>{{ 'contactSection.email' | transloco }}</small>
+                <strong>{{ contact.email }}</strong>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <div class="contact-cta">
+          <h3>{{ 'contactSection.specialEvent' | transloco }}</h3>
+          <p>{{ 'contactSection.specialEventDesc' | transloco }}</p>
+          <button (click)="openAuthModal('register')" class="btn btn-gold btn-lg">{{ 'contactSection.instantAccount' | transloco }}</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  </ng-container>
+
+  <!-- Sub pages : dark title band + photo cards (not used by the Help page) -->
+  <ng-container *ngIf="view() !== 'home' && view() !== 'help' && view() !== 'billing' && view() !== 'terms'">
+    <section class="page-hero" reveal="fade">
+      <h1>{{ pageTitle() || (pageTitleKey() | transloco) }}</h1>
+    </section>
+
+    <section class="section page-section">
+      <div class="container">
+        <!-- Service page (Airport / City-to-City / VIP): intro (text + photo) and an elegant booking form -->
+        <ng-container *ngIf="isBookable() && currentItem() as it">
+          <section class="svc-intro" reveal>
+            <div class="svc-intro-text">
+              <h2>{{ it.title || (it.titleKey | transloco) }}</h2>
+              <p>{{ pageText(it) }}</p>
+              <div class="detail-actions">
+                <a href="#booking" class="svc-btn detail-btn" (click)="scrollToBooking($event)">{{ it.buttonText || ('common.bookNow' | transloco) }}</a>
+                <a *ngIf="parentGroup() as pg" [routerLink]="link(pg.key)" class="detail-back">← {{ pg.title || (pg.titleKey | transloco) }}</a>
+              </div>
+            </div>
+            <div class="svc-intro-img">
+              <!-- SLIDER: one photo (image) or many (images) -->
+              <span class="svc-intro-photo">
+                <app-image-slider [image]="it.image" [images]="it.images"></app-image-slider>
+              </span>
+            </div>
+          </section>
+
+          <section class="bk-section" id="booking" reveal>
+            <div class="bk-head" *ngIf="!bookingSent()">
+              <span class="svc-eyebrow">{{ 'bookingForm.eyebrow' | transloco }}</span>
+              <h2>{{ 'bookingForm.title' | transloco }}</h2>
+              <p>{{ 'bookingForm.sub' | transloco }}</p>
+            </div>
+
+            <!-- SUCCESS CONFIRMATION STATE -->
+            <div class="bk-success-box" *ngIf="bookingSent()">
+              <div class="bk-success-icon-wrap">
+                <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 6L9 17l-5-5"/>
+                </svg>
+              </div>
+              <h3 class="bk-success-title">{{ 'bookingForm.successTitle' | transloco }}</h3>
+              <p class="bk-success-desc">{{ 'bookingForm.successMsg' | transloco }}</p>
+
+              <div class="bk-success-actions">
+                <a *ngIf="lastWhatsappUrl()" [href]="lastWhatsappUrl()" target="_blank" rel="noopener" class="bk-btn-wa">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                    <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/>
+                  </svg>
+                  <span>{{ 'bookingForm.reopenWhatsapp' | transloco }}</span>
+                </a>
+                <button type="button" class="bk-btn-new" (click)="resetBookingForm()">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                  <span>{{ 'bookingForm.newBookingBtn' | transloco }}</span>
+                </button>
+              </div>
+            </div>
+
+            <form *ngIf="!bookingSent()" class="bk-form" #bf="ngForm" [class.submitted]="bf.submitted" (ngSubmit)="bf.valid && submitBooking()" novalidate>
+              <div class="bk-grid">
+                <label class="bk-field span3">
+                  <span>{{ 'bookingForm.name' | transloco }} <i>*</i></span>
+                  <input type="text" name="name" [(ngModel)]="booking.name" required autocomplete="name">
+                </label>
+               <label class="bk-field span3">
+  <span>{{ 'bookingForm.email' | transloco }} <i>*</i></span>
+  <input type="email" name="email" [(ngModel)]="booking.email" required autocomplete="email">
+</label>
+
+                <label class="bk-field span3">
+                  <span>{{ 'bookingForm.phone' | transloco }} <i>*</i></span>
+                  <input type="tel" name="phone" [(ngModel)]="booking.phone" placeholder="+1 263 899 9998" required autocomplete="tel" (blur)="onBookingPhoneBlur()">
+                  <small class="bk-error" *ngIf="bookingPhoneError()">{{ 'auth.phoneInvalid' | transloco }}</small>
+                </label>
+                <label class="bk-field span3">
+                  <span>{{ 'bookingForm.service' | transloco }}</span>
+                  <input type="text" class="bk-readonly" name="service" [value]="it.title || (it.titleKey | transloco)" readonly>
+                </label>
+
+                <!-- Pickup + Drop-off -->
+                <label class="bk-field span3">
+                  <span>{{ 'bookingForm.from' | transloco }} <i>*</i></span>
+                  <input type="text" name="from" [(ngModel)]="booking.from" required>
+                </label>
+                <label class="bk-field span3">
+                  <span>{{ 'bookingForm.to' | transloco }} <i>*</i></span>
+                  <input type="text" name="to" [(ngModel)]="booking.to" required>
+                </label>
+
+                <!-- Optional stops along the way (if a stop is added, it must be filled) -->
+                <div class="bk-field span6 bk-stops">
+                  <span>{{ 'bookingForm.stopsLabel' | transloco }}</span>
+                  <small class="bk-hint">{{ 'bookingForm.stopsHint' | transloco }}</small>
+
+                  <div class="bk-stop-row" *ngFor="let s of booking.stops; let i = index">
+                    <span class="bk-stop-num" aria-hidden="true">{{ i + 1 }}</span>
+                   <input type="text" [name]="'stop' + i" [(ngModel)]="s.value" required
+       [placeholder]="'bookingForm.stopPlaceholder' | transloco">
+                    <button type="button" class="bk-stop-remove" (click)="removeStop(i)"
+                            [attr.aria-label]="'bookingForm.removeStop' | transloco">×</button>
+                  </div>
+
+                  <button type="button" class="bk-add-stop" *ngIf="booking.stops.length < 3" (click)="addStop()">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                    {{ 'bookingForm.addStop' | transloco }}
+                  </button>
+                </div>
+
+                <label class="bk-field span3">
+  <span>{{ 'bookingForm.date' | transloco }} <i>*</i></span>
+  <input type="date" name="date" [(ngModel)]="booking.date" [min]="minDate" required>
+</label>
+<label class="bk-field span3">
+  <span>{{ 'bookingForm.time' | transloco }} <i>*</i></span>
+  <input type="time" name="time" [(ngModel)]="booking.time" required>
+</label>
+
+                <!-- Passengers: adults / children / infants -->
+                <div class="bk-field span6 bk-pax">
+                  <span>{{ 'bookingForm.passengers' | transloco }}</span>
+
+                  <div class="bk-pax-row" *ngFor="let p of paxTypes">
+                    <div class="bk-pax-info">
+                      <strong>{{ p.label | transloco }}</strong>
+                      <small>{{ p.hint | transloco }}</small>
+                    </div>
+                    <div class="bk-counter">
+                      <button type="button" (click)="changeCount(p.key, -1)" [disabled]="booking[p.key] <= p.min" aria-label="-">−</button>
+                      <output>{{ booking[p.key] }}</output>
+                      <button type="button" (click)="changeCount(p.key, 1)" [disabled]="totalPassengers() >= 6" aria-label="+">+</button>
+                    </div>
+                  </div>
+
+                  <!-- Car seat: only when there is a child or an infant -->
+                  <div class="bk-seat" *ngIf="hasKids()">
+                    <div class="bk-seat-q">{{ 'bookingForm.carSeatQ' | transloco }}</div>
+                    <div class="bk-toggle" role="group">
+                      <button type="button" [class.active]="booking.carSeat === 'yes'" (click)="booking.carSeat = 'yes'">{{ 'bookingForm.yes' | transloco }}</button>
+                      <button type="button" [class.active]="booking.carSeat === 'no'" (click)="booking.carSeat = 'no'">{{ 'bookingForm.no' | transloco }}</button>
+                    </div>
+                    <select class="bk-select" name="carSeatType" *ngIf="booking.carSeat === 'yes'" [(ngModel)]="booking.carSeatType">
+                      <option value="infant">{{ 'bookingForm.seatInfant' | transloco }}</option>
+                      <option value="child">{{ 'bookingForm.seatChild' | transloco }}</option>
+                      <option value="booster">{{ 'bookingForm.seatBooster' | transloco }}</option>
+                    </select>
+                  </div>
+
+                  <!-- Summary -->
+                  <div class="bk-summary">
+                    <strong>{{ 'bookingForm.total' | transloco }}: {{ totalPassengers() }}</strong>
+                    <span class="bk-chip">{{ booking.adults }} {{ 'bookingForm.adults' | transloco }}</span>
+                    <span class="bk-chip" *ngIf="booking.children">{{ booking.children }} {{ 'bookingForm.children' | transloco }}</span>
+                    <span class="bk-chip" *ngIf="booking.infants">{{ booking.infants }} {{ 'bookingForm.infants' | transloco }}</span>
+                    <span class="bk-chip bk-chip-seat" *ngIf="hasKids() && booking.carSeat === 'yes'">{{ 'bookingForm.carSeat' | transloco }}</span>
+                  </div>
+                </div>
+
+                <div class="bk-field span6 bk-pax">
+                  <span>{{ 'bookingForm.luggage' | transloco }}</span>
+                  <div class="bk-pax-row">
+                    <div class="bk-pax-info">
+                      <strong>{{ 'bookingForm.bigBags' | transloco }}</strong>
+                      <small>{{ 'bookingForm.bigBagsHint' | transloco }}</small>
+                    </div>
+                    <div class="bk-counter">
+                      <button type="button" (click)="changeBags('bigBags', -1)" [disabled]="booking.bigBags <= 0" aria-label="-">−</button>
+                      <output>{{ booking.bigBags }}</output>
+                      <button type="button" (click)="changeBags('bigBags', 1)" [disabled]="booking.bigBags >= 6" aria-label="+">+</button>
+                    </div>
+                  </div>
+                  <div class="bk-pax-row">
+                    <div class="bk-pax-info">
+                      <strong>{{ 'bookingForm.smallBags' | transloco }}</strong>
+                      <small>{{ 'bookingForm.smallBagsHint' | transloco }}</small>
+                    </div>
+                    <div class="bk-counter">
+                      <button type="button" (click)="changeBags('smallBags', -1)" [disabled]="booking.smallBags <= 0" aria-label="-">−</button>
+                      <output>{{ booking.smallBags }}</output>
+                      <button type="button" (click)="changeBags('smallBags', 1)" [disabled]="booking.smallBags >= 6" aria-label="+">+</button>
+                    </div>
+                  </div>
+                </div>
+
+                <label class="bk-field span6">
+                  <span>{{ 'bookingForm.message' | transloco }} </span>
+                  <textarea name="message" rows="4" [(ngModel)]="booking.message" ></textarea>
+                </label>
+              </div>
+
+               <p class="bk-form-error" role="alert" *ngIf="bf.submitted && bf.invalid">
+                {{ 'bookingForm.fillAll' | transloco }}
+              </p>
+
+              
+              <button type="submit" class="bk-submit">
+                {{ 'bookingForm.send' | transloco }}
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+              <p class="bk-note">{{ 'bookingForm.note' | transloco }}</p>
+              <p class="bk-note">{{ langService.currentLang() === 'fr' ? 'En réservant, vous acceptez nos' : 'By booking, you agree to our' }} <a [routerLink]="link('terms')" target="_blank">{{ langService.currentLang() === 'fr' ? 'conditions générales' : 'Terms & Conditions' }}</a>.</p>
+            </form>
+          </section>
+        </ng-container>
+
+        <!-- Other single pages -->
+        <div class="detail-wrap" reveal *ngIf="!isBookable() && currentItem() as it">
+          <ng-container *ngIf="view() !== 'montreal'">
+            <!-- SLIDER: one photo (image) or many (images) -->
+            <div class="detail-img">
+              <app-image-slider [image]="it.image" [images]="it.images"></app-image-slider>
+            </div>
+            <div class="detail-text">
+              <h2>{{ it.title || (it.titleKey | transloco) }}</h2>
+              <p>{{ it.desc || (it.descKey | transloco) }}</p>
+              <div class="detail-actions">
+                <button type="button" class="svc-btn detail-btn" (click)="openAuthModal('login')">{{ 'common.bookNow' | transloco }}</button>
+                <a *ngIf="parentGroup() as pg" [routerLink]="link(pg.key)" class="detail-back">← {{ pg.title || (pg.titleKey | transloco) }}</a>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+
+        <!-- Journey: road + pins + car (service pages).
+             The cards come from groups[x].items in the .ts file: add an item there and a new stop appears. -->
+        <div class="journey" id="journey" *ngIf="journeyItems().length"
+             [style.--cx]="journeyCar().x + '%'" [style.--cy]="(journeyCar().p * 100) + '%'" [style.--rot]="journeyCar().rot + 'deg'">
+
+          <svg class="j-road" [attr.viewBox]="'0 0 100 ' + (journeyItems().length * 100)" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <clipPath id="jTrail"><rect x="0" y="0" width="100" [attr.height]="journeyCar().p * journeyItems().length * 100"/></clipPath>
+            </defs>
+            <path class="j-road-bed" [attr.d]="journeyPath()"/>
+            <path class="j-road-dash" [attr.d]="journeyPath()"/>
+            <path class="j-road-trail" [attr.d]="journeyPath()" clip-path="url(#jTrail)"/>
+          </svg>
+
+          <!-- the car (seen from above, driving down the page) -->
+          <span class="j-car" aria-hidden="true">
+            <svg viewBox="0 0 18 34">
+              <rect x="1.5" y="1.5" width="15" height="31" rx="6.5" fill="#e11d33"/>
+              <rect x="4" y="21" width="10" height="6" rx="2" fill="rgba(255,255,255,0.9)"/>
+              <rect x="4.5" y="7" width="9" height="4" rx="1.5" fill="rgba(255,255,255,0.55)"/>
+              <rect x="4" y="12" width="10" height="8" rx="2" fill="rgba(7,22,52,0.35)"/>
+              <circle cx="4.6" cy="31" r="1.5" fill="#ffe9a8"/>
+              <circle cx="13.4" cy="31" r="1.5" fill="#ffe9a8"/>
+              <rect x="3" y="2" width="3.5" height="1.6" rx="0.8" fill="#7a0a1a"/>
+              <rect x="11.5" y="2" width="3.5" height="1.6" rx="0.8" fill="#7a0a1a"/>
+            </svg>
+          </span>
+
+          <div class="j-row" *ngFor="let it of journeyItems(); let i = index"
+               [class.flip]="i % 2 === 1" [style.--px]="pinX(i) + '%'">
+
+            <span class="j-pin" [class.on]="journeyCar().p * journeyItems().length >= i + 0.5" aria-hidden="true">
+              <svg viewBox="0 0 120 150"><path d="M60 146C60 146 8 92 8 56a52 52 0 1 1 104 0c0 36-52 90-52 90z"/><circle cx="60" cy="56" r="20"/></svg>
+            </span>
+
+            <a class="j-card" [routerLink]="link(it.view)" reveal="zoom" [revealDelay]="0">
+              <span class="j-photo">
+                <!-- SLIDER: one photo (image) or many (images) -->
+               <span class="j-img">
+  <app-image-slider [image]="it.image"></app-image-slider>
+</span>
+              </span>
+              <span class="j-glass">
+                <h3 class="j-title">{{ it.title || (it.titleKey | transloco) }}</h3>
+                <p class="j-desc">{{ it.desc || (it.descKey | transloco) }}</p>
+                <span class="j-more">
+                  {{ it.buttonText || ((it.btnKey || 'megaMenu.readMore') | transloco) }}
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </span>
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Montréal: real services from your API -->
+        <div class="svc-grid two" *ngIf="view() === 'montreal'">
+          <article *ngFor="let s of montrealServices(); let i = index" class="svc-card" reveal="zoom" revealTilt [revealDelay]="i * 120">
+            <div class="svc-media" [style.background-image]="(s.imageUrl || s.image) ? 'url(' + (s.imageUrl || s.image) + ')' : null"></div>
+            <div class="svc-shade"></div>
+            <span class="svc-badge" *ngIf="s.categoryName">{{ s.categoryName }}</span>
+            <div class="svc-body">
+              <h3 class="svc-title">{{ s.name }}</h3>
+              <p class="svc-desc">{{ s.description }}</p>
+              <div class="svc-footer">
+                <button type="button" class="svc-btn" (click)="openAuthModal('login')">{{ 'servicesSection.bookService' | transloco }} →</button>
+                <div class="svc-price" *ngIf="s.price"><strong>{{ s.price | number:'1.2-2' }}</strong> <small>{{ currencyService.currency() }}</small></div>
+              </div>
+            </div>
+          </article>
+        </div>
+        <div *ngIf="view() === 'montreal' && montrealServices().length === 0" class="loading-state"><p>{{ 'servicesSection.noServices' | transloco }}</p></div>
+      </div>
+    </section>
+
+    <ng-container *ngTemplateOutlet="featuresTpl"></ng-container>
+  </ng-container>
+
+  <!-- Help page -->
+  <ng-container *ngIf="view() === 'help'">
+    <app-help [whatsappUrl]="contact.whatsappUrl" [email]="contact.email" [billingLink]="link('billing')" />
+  </ng-container>
+
+  <ng-container *ngIf="view() === 'terms'">
+    <app-terms [lang]="langService.currentLang()" />
+  </ng-container>
+
+  <!-- Billing page -->
+  <ng-container *ngIf="view() === 'billing'">
+    <app-billing [email]="contact.email" />
+  </ng-container>
+
+  <!-- The 6 feature cards (used on the home page and on all sub pages) -->
+  <ng-template #featuresTpl>
+  <section class="features-section" reveal="fade">
+    <div class="features-grid">
+      <div class="feat-card" tabindex="0" reveal="blur" [revealDelay]="0">
+        <span class="feat-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+        <h3>{{ 'featuresGrid.f1T' | transloco }}</h3>
+        <p>{{ 'featuresGrid.f1D' | transloco }}</p>
+      </div>
+      <div class="feat-card" tabindex="0" reveal="blur" [revealDelay]="130">
+        <span class="feat-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4z"/><path d="M9 4v13M15 7v13"/></svg></span>
+        <h3>{{ 'featuresGrid.f2T' | transloco }}</h3>
+        <p>{{ 'featuresGrid.f2D' | transloco }}</p>
+      </div>
+      <div class="feat-card" tabindex="0" reveal="blur" [revealDelay]="260">
+        <span class="feat-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></span>
+        <h3>{{ 'featuresGrid.f3T' | transloco }}</h3>
+        <p>{{ 'featuresGrid.f3D' | transloco }}</p>
+      </div>
+      <div class="feat-card" tabindex="0" reveal="blur" [revealDelay]="0">
+        <span class="feat-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/></svg></span>
+        <h3>{{ 'featuresGrid.f4T' | transloco }}</h3>
+        <p>{{ 'featuresGrid.f4D' | transloco }}</p>
+      </div>
+      <div class="feat-card" tabindex="0" reveal="blur" [revealDelay]="130">
+        <span class="feat-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 2.6 4 5.6 4 9s-1.2 6.4-4 9c-2.8-2.6-4-5.6-4-9s1.2-6.4 4-9z"/></svg></span>
+        <h3>{{ 'featuresGrid.f5T' | transloco }}</h3>
+        <p>{{ 'featuresGrid.f5D' | transloco }}</p>
+      </div>
+      <div class="feat-card" tabindex="0" reveal="blur" [revealDelay]="260">
+        <span class="feat-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 5 13.5h6L10 22l9-12h-6.5z"/></svg></span>
+        <h3>{{ 'featuresGrid.f6T' | transloco }}</h3>
+        <p>{{ 'featuresGrid.f6D' | transloco }}</p>
+      </div>
+    </div>
+  </section>
+  </ng-template>
+
+  <button type="button" class="to-top" [class.show]="showTop()" (click)="scrollTop()" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <!-- 10. Footer (4 columns) -->
+  <footer class="public-footer" reveal="fade">
+    <div class="footer-container">
+      <div class="footer-col footer-brand-col" reveal [revealDelay]="0">
+        <div class="footer-brand">
+          <img class="footer-logo" src="assets/logo/logo-white.png" alt="Oudy" width="132" height="52">
+        </div>
+        <p class="footer-about">{{ 'footer.about' | transloco }}</p>
+      </div>
+
+      <div class="footer-col" reveal [revealDelay]="110">
+        <h4>{{ 'footer.quickLinks' | transloco }}</h4>
+        <div class="footer-links">
+          <a [routerLink]="link('airport')">{{ 'megaMenu.airport' | transloco }}</a>
+          <a [routerLink]="link('experiences')">{{ 'megaMenu.experiences' | transloco }}</a>
+          <a [routerLink]="link('help')">{{ 'nav.help' | transloco }}</a>
+          <a [routerLink]="link('billing')">{{ 'nav.billing' | transloco }}</a>
+          <a [routerLink]="link('terms')">{{ langService.currentLang() === 'fr' ? 'Conditions générales' : 'Terms & Conditions' }}</a>
+          <a href="#contact" (click)="goTo('contact', $event)">{{ 'nav.contactUs' | transloco }}</a>
+          <a [routerLink]="['/' + langService.currentLang() + '/dashboard']">{{ 'nav.dashboard' | transloco }}</a>
+        </div>
+      </div>
+
+      <div class="footer-col" reveal [revealDelay]="220">
+        <h4>{{ 'footer.explore' | transloco }}</h4>
+        <div class="footer-links">
+          <a [routerLink]="link('cityToCity')">{{ 'megaMenu.cityToCity' | transloco }}</a>
+          <a [routerLink]="link('vip')">{{ 'megaMenu.vip' | transloco }}</a>
+          <a [routerLink]="link('montreal')">{{ 'megaMenu.montrealTitle' | transloco }}</a>
+        </div>
+      </div>
+
+      <div class="footer-col" reveal [revealDelay]="330">
+        <h4>{{ 'footer.contact' | transloco }}</h4>
+        <div class="footer-links footer-contact">
+         <a [href]="contact.phoneHref">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+            <span>{{ contact.phone }}</span>
+          </a>
+        
+<a [href]="contact.whatsappUrl" target="_blank" rel="noopener">
+  <svg
+    viewBox="0 0 24 24"
+    width="18"
+    height="18"
+    fill="currentColor"
+    aria-hidden="true">
+    <path d="M20.52 3.48A11.78 11.78 0 0 0 12.04 0C5.45 0 .09 5.36.09 11.95c0 2.11.55 4.17 1.6 5.99L0 24l6.22-1.63a11.9 11.9 0 0 0 5.81 1.48h.01c6.59 0 11.95-5.36 11.95-11.95a11.87 11.87 0 0 0-3.47-8.42ZM12.04 21.8a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.69.97.98-3.6-.23-.37a9.83 9.83 0 0 1-1.51-5.26c0-5.44 4.43-9.87 9.88-9.87a9.8 9.8 0 0 1 6.98 2.89 9.8 9.8 0 0 1 2.89 6.99c0 5.44-4.43 9.87-9.88 9.87Zm5.42-7.39c-.3-.15-1.77-.87-2.05-.97-.28-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.67-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.71.63.72.23 1.37.2 1.88.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/>
+  </svg>
+  <span>{{ contact.whatsappDisplay }}</span>
+</a>
+
+          <a [href]="'mailto:' + contact.email">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <span>{{ contact.email }}</span>
+          </a>
+        </div>
+        <div class="footer-social">
+          <a [href]="contact.whatsappUrl" target="_blank" rel="noopener" aria-label="WhatsApp">
+            <svg class="icon-outline icon-outline-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>
+          </a>
+          <a [href]="'mailto:' + contact.email" aria-label="Email">
+            <svg class="icon-outline icon-outline-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+    <p class="footer-copy">© 2026 {{ settings()['CompanyName'] || 'Oudy' }}. {{ 'footer.rights' | transloco }}</p>
+  </footer>
+
+  <!-- Floating WhatsApp button -->
+  <a class="whatsapp-float" [href]="contact.whatsappUrl" target="_blank" rel="noopener" aria-label="WhatsApp">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.2A8.5 8.5 0 1 1 21 11.5z"/>
+      <path d="M9 8.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-.8.8a3.5 3.5 0 0 1-1.5-1.5l.8-.8-1-2L9 8.5z"/>
+    </svg>
+  </a>
+
+  <!-- Welcome / Sign-up Promo Modal -->
+  <div class="modal-backdrop" *ngIf="showWelcomeModal()" (click)="closeWelcomeModal()">
+    <div class="auth-modal-card welcome-modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="welcome-header-title">
+          <span class="welcome-header-badge">{{ 'welcomeModal.badge' | transloco }}</span>
+        </div>
+        <button class="close-modal-btn" (click)="closeWelcomeModal()" aria-label="Close">
+          <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body welcome-modal-body">
+        <div class="welcome-icon-wrap">
+          <div class="welcome-icon-circle">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.8C2.1 10.7 2 11 2 11.3V16c0 .6.4 1 1 1h2"/>
+              <circle cx="7" cy="17" r="2"/>
+              <path d="M9 17h6"/>
+              <circle cx="17" cy="17" r="2"/>
+            </svg>
+          </div>
+        </div>
+
+        <h3 class="welcome-title">{{ 'welcomeModal.title' | transloco }}</h3>
+        <p class="welcome-desc">{{ 'welcomeModal.description' | transloco }}</p>
+
+        <div class="welcome-benefits">
+          <div class="benefit-item">
+            <div class="benefit-icon">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <span>{{ 'welcomeModal.benefit1' | transloco }}</span>
+          </div>
+
+          <div class="benefit-item">
+            <div class="benefit-icon">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <span>{{ 'welcomeModal.benefit2' | transloco }}</span>
+          </div>
+
+          <div class="benefit-item">
+            <div class="benefit-icon">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <span>{{ 'welcomeModal.benefit3' | transloco }}</span>
+          </div>
+        </div>
+
+        <div class="welcome-actions">
+          <button type="button" class="btn btn-gold btn-block welcome-btn" (click)="openRegisterFromWelcome()">
+            <span>{{ 'welcomeModal.signUp' | transloco }}</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+
+          <div class="welcome-footer-links">
+            <span class="welcome-have-account">{{ 'welcomeModal.haveAccount' | transloco }}</span>
+            <button type="button" class="welcome-signin-link" (click)="openLoginFromWelcome()">
+              {{ 'welcomeModal.signIn' | transloco }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" *ngIf="showAuthModal()" (click)="closeAuthModal()">
+    <div class="auth-modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-tabs">
+          <button type="button" class="tab-btn" [class.active]="authTab() === 'login'" (click)="authTab.set('login')">
+            {{ 'auth.signInTab' | transloco }}
+          </button>
+          <button type="button" class="tab-btn" [class.active]="authTab() === 'register'" (click)="authTab.set('register')">
+            {{ 'auth.registerTab' | transloco }}
+          </button>
+        </div>
+        <button class="close-modal-btn" (click)="closeAuthModal()" aria-label="Close">
+          <svg class="icon-outline icon-outline-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div *ngIf="authError()" class="alert alert-error">{{ authError() }}</div>
+        <div *ngIf="authSuccess()" class="alert alert-success">{{ authSuccess() }}</div>
+
+        <form *ngIf="authTab() === 'login'" (ngSubmit)="onLogin()" class="auth-form">
+          <div class="form-group">
+            <label>{{ 'auth.email' | transloco }}</label>
+            <input type="email" name="email" [(ngModel)]="loginData.email" placeholder="example@mail.com" required />
+          </div>
+
+          <div class="form-group">
+            <label>{{ 'auth.password' | transloco }}</label>
+            <input type="password" name="password" [(ngModel)]="loginData.password" placeholder="••••••••" required />
+          </div>
+
+          <button type="submit" class="btn btn-gold btn-block" [disabled]="authLoading()">
+            <span *ngIf="!authLoading()">{{ 'auth.signInBtn' | transloco }}</span>
+            <span *ngIf="authLoading()">{{ 'auth.signingIn' | transloco }}</span>
+          </button>
+        </form>
+
+        <form *ngIf="authTab() === 'register'" (ngSubmit)="onRegister()" class="auth-form">
+          <div class="form-group">
+            <label>{{ 'auth.fullName' | transloco }}</label>
+            <input type="text" name="fullName" [(ngModel)]="registerData.fullName" placeholder="Alexandre Dumas" required />
+          </div>
+
+          <div class="form-group">
+            <label>{{ 'auth.email' | transloco }}</label>
+            <input type="email" name="regEmail" [(ngModel)]="registerData.email" placeholder="name@domain.com" required />
+          </div>
+
+          <div class="form-group">
+            <label>{{ 'auth.phone' | transloco }}</label>
+            <input type="tel" name="phone" [(ngModel)]="registerData.phoneNumber" placeholder="+1 647 952 5412" (blur)="onRegisterPhoneBlur()" />
+            <small class="auth-field-error" *ngIf="registerPhoneError()">{{ 'auth.phoneInvalid' | transloco }}</small>
+          </div>
+
+          <div class="form-group">
+            <label>{{ 'auth.password' | transloco }}</label>
+            <input type="password" name="regPassword" [(ngModel)]="registerData.password" placeholder="••••••••" required />
+          </div>
+
+          <button type="submit" class="btn btn-gold btn-block" [disabled]="authLoading()">
+            <span *ngIf="!authLoading()">{{ 'auth.registerBtn' | transloco }}</span>
+            <span *ngIf="authLoading()">{{ 'auth.creating' | transloco }}</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

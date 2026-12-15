@@ -1,0 +1,3631 @@
+﻿
+===== D:\Projects\Car-Brand\Limousine-Backend\Limousine.API\Controllers\Admin\AdminCategoriesController.cs =====
+using Limousine.API.Errors;
+using Limousine.Application.DTOs;
+using Limousine.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Limousine.API.Controllers.Admin
+{
+    [Authorize(Roles = "Admin")]
+    [Route("api/admin/categories")]
+    [Tags("Admin - Categories")]
+    public class AdminCategoriesController : BaseApiController
+    {
+        private static readonly HashSet<string> AllowedImageExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".jpg", ".jpeg", ".png", ".webp", ".svg"
+        };
+
+        private const long MaxImageSizeBytes = 5 * 1024 * 1024; // 5 MB
+
+        private readonly ICategoryService _categoryService;
+
+        public AdminCategoriesController(ICategoryService categoryService)
+        {
+            _categoryService = categoryService;
+        }
+
+        [HttpGet]
+        [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<CategoryDto>>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        public async Task<ActionResult<ApiResponse<IReadOnlyList<CategoryDto>>>> GetAll(
+            [FromQuery] bool? activeOnly,
+            [FromQuery] bool includeServices = false,
+            CancellationToken cancellationToken = default)
+        {
+            var categories = await _categoryService.GetAllAsync(activeOnly ?? false, includeServices, cancellationToken);
+            return HandleResult(categories);
+        }
+
+        [HttpGet("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<CategoryDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse<CategoryDto>>> GetById(
+            int id,
+            [FromQuery] bool includeServices = false,
+            CancellationToken cancellationToken = default)
+        {
+            var category = await _categoryService.GetByIdAsync(id, activeOnly: false, includeServices, cancellationToken);
+            return HandleResult(category);
+        }
+
+        [HttpPost]
+        [ProducesResponseType(typeof(ApiResponse<CategoryDto>), 201)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        public async Task<ActionResult<ApiResponse<CategoryDto>>> Create([FromBody] CreateCategoryDto dto, CancellationToken cancellationToken)
+        {
+            var created = await _categoryService.CreateAsync(dto, cancellationToken);
+            return HandleCreated(created, "Category created successfully");
+        }
+
+        [HttpPut("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<CategoryDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse<CategoryDto>>> Update(int id, [FromBody] UpdateCategoryDto dto, CancellationToken cancellationToken)
+        {
+            var updated = await _categoryService.UpdateAsync(id, dto, cancellationToken);
+            return HandleResult(updated, "Category updated successfully");
+        }
+
+        [HttpPatch("{id}/status")]
+        [HttpPut("{id}/status")]
+        [ProducesResponseType(typeof(ApiResponse<CategoryDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse<CategoryDto>>> UpdateStatus(int id, [FromBody] UpdateCategoryStatusDto dto, CancellationToken cancellationToken)
+        {
+            var updated = await _categoryService.SetStatusAsync(id, dto.IsActive, cancellationToken);
+            var statusLabel = dto.IsActive ? "activated" : "deactivated";
+            return HandleResult(updated, $"Category {statusLabel} successfully");
+        }
+
+        [HttpPatch("{id}/display-order")]
+        [HttpPut("{id}/display-order")]
+        [ProducesResponseType(typeof(ApiResponse<CategoryDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse<CategoryDto>>> UpdateDisplayOrder(int id, [FromBody] UpdateCategoryDisplayOrderDto dto, CancellationToken cancellationToken)
+        {
+            var updated = await _categoryService.UpdateDisplayOrderAsync(id, dto.DisplayOrder, cancellationToken);
+            return HandleResult(updated, "Display order updated successfully");
+        }
+
+        [HttpPost("{id}/image")]
+        [Consumes("multipart/form-data")]
+        [ProducesResponseType(typeof(ApiResponse<CategoryDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse<CategoryDto>>> UploadImage(int id, IFormFile file, CancellationToken cancellationToken)
+        {
+            if (file == null || file.Length == 0)
+            {
+                return BadRequest(new ApiResponse(400, "No image file was uploaded."));
+            }
+
+            if (file.Length > MaxImageSizeBytes)
+            {
+                return BadRequest(new ApiResponse(400, $"Image file size exceeds the maximum limit of {MaxImageSizeBytes / (1024 * 1024)}MB."));
+            }
+
+            var extension = Path.GetExtension(file.FileName);
+            if (string.IsNullOrWhiteSpace(extension) || !AllowedImageExtensions.Contains(extension))
+            {
+                return BadRequest(new ApiResponse(400, "Invalid image format. Allowed formats: .jpg, .jpeg, .png, .webp, .svg."));
+            }
+
+            using var stream = file.OpenReadStream();
+            var updated = await _categoryService.UploadImageAsync(id, stream, file.FileName, cancellationToken);
+            return HandleResult(updated, "Category image uploaded successfully");
+        }
+
+        [HttpDelete("{id}")]
+        [ProducesResponseType(typeof(ApiResponse), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse>> Delete(int id, [FromQuery] bool hardDelete = false, CancellationToken cancellationToken = default)
+        {
+            var success = await _categoryService.DeleteAsync(id, archiveOnly: !hardDelete, cancellationToken);
+            if (!success)
+            {
+                return HandleNotFound($"Category with ID {id} not found.");
+            }
+
+            var actionLabel = hardDelete ? "permanently deleted" : "archived/deactivated";
+            return HandleSuccess($"Category {actionLabel} successfully");
+        }
+    }
+}
+
+
+===== D:\Projects\Car-Brand\Limousine-Backend\Limousine.API\Controllers\Admin\AdminReviewsController.cs =====
+using Limousine.API.Errors;
+using Limousine.Application.DTOs;
+using Limousine.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Limousine.API.Controllers.Admin
+{
+    [Authorize(Roles = "Admin")]
+    [Route("api/admin/reviews")]
+    [Tags("Admin - Reviews")]
+    public class AdminReviewsController : BaseApiController
+    {
+        private const string NotAvailableMessage =
+            "A review link is only available for completed bookings that have not been reviewed yet.";
+
+        private readonly IReviewService _reviewService;
+
+        public AdminReviewsController(IReviewService reviewService)
+        {
+            _reviewService = reviewService;
+        }
+
+        /// <summary>
+        /// Retrieves all reviews with advanced filters:
+        /// - isApproved: null (all), true (approved), false (pending/rejected)
+        /// - rating: filter by exact star rating (1 to 5)
+        /// - fromDate / toDate: date range filtering
+        /// </summary>
+        [HttpGet]
+        [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<ReviewDto>>), 200)]
+        public async Task<ActionResult<ApiResponse<IReadOnlyList<ReviewDto>>>> GetAllReviews(
+            [FromQuery] bool? isApproved,
+            [FromQuery] int? rating,
+            [FromQuery] DateTime? fromDate,
+            [FromQuery] DateTime? toDate,
+            CancellationToken cancellationToken)
+        {
+            var reviews = await _reviewService.GetAllReviewsAsync(isApproved, rating, fromDate, toDate, cancellationToken);
+            return HandleResult(reviews);
+        }
+
+        /// <summary>
+        /// Review-link state (None / Sent / Reviewed / Expired) for a list of bookings.
+        /// Example: GET api/admin/reviews/booking-states?ids=1&amp;ids=2&amp;ids=3
+        /// </summary>
+        [HttpGet("booking-states")]
+        [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<BookingReviewStateDto>>), 200)]
+        public async Task<ActionResult<ApiResponse<IReadOnlyList<BookingReviewStateDto>>>> GetBookingStates(
+            [FromQuery] int[] ids,
+            CancellationToken cancellationToken)
+        {
+            var states = await _reviewService.GetBookingReviewStatesAsync(ids ?? Array.Empty<int>(), cancellationToken);
+            return HandleResult(states);
+        }
+
+        /// <summary>
+        /// Gets the active single-use review link of a completed booking, or creates it.
+        /// Used by the "Send on WhatsApp" and "Copy link" buttons of the booking.
+        /// </summary>
+        [HttpPost("booking/{bookingId:int}/invitation")]
+        [ProducesResponseType(typeof(ApiResponse<ReviewInvitationDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        public async Task<ActionResult<ApiResponse<ReviewInvitationDto>>> GetBookingInvitation(
+            int bookingId,
+            CancellationToken cancellationToken)
+        {
+            var invitation = await _reviewService.GetOrCreateBookingInvitationAsync(bookingId, GetBaseUrl(), cancellationToken);
+            if (invitation == null)
+            {
+                return BadRequest(new ApiResponse(400, NotAvailableMessage));
+            }
+
+            return HandleResult(invitation, "Review link ready.");
+        }
+
+        /// <summary>
+        /// Issues a brand new review link for a booking. Any older unused link stops working.
+        /// </summary>
+        [HttpPost("booking/{bookingId:int}/invitation/resend")]
+        [ProducesResponseType(typeof(ApiResponse<ReviewInvitationDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        public async Task<ActionResult<ApiResponse<ReviewInvitationDto>>> ResendBookingInvitation(
+            int bookingId,
+            CancellationToken cancellationToken)
+        {
+            var invitation = await _reviewService.ResendBookingInvitationAsync(bookingId, GetBaseUrl(), cancellationToken);
+            if (invitation == null)
+            {
+                return BadRequest(new ApiResponse(400, NotAvailableMessage));
+            }
+
+            return HandleResult(invitation, "A new review link was generated. The previous link no longer works.");
+        }
+
+        /// <summary>
+        /// Generates a single-use review link for a completed booking.
+        /// Kept for compatibility; the booking buttons use the booking/{id}/invitation routes.
+        /// </summary>
+        [HttpPost("invitations")]
+        [ProducesResponseType(typeof(ApiResponse<ReviewInvitationDto>), 201)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        public async Task<ActionResult<ApiResponse<ReviewInvitationDto>>> GenerateInvitation(
+            [FromBody] GenerateReviewInvitationDto dto,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                var invitation = await _reviewService.GenerateInvitationAsync(dto, createdByAdmin: true, baseUrl: GetBaseUrl(), cancellationToken: cancellationToken);
+                return HandleCreated(invitation, "Single-use review link generated successfully.");
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new ApiResponse(400, ex.Message));
+            }
+        }
+
+        /// <summary>
+        /// Approves a review so it appears publicly on the website.
+        /// </summary>
+        [HttpPut("{id:int}/approve")]
+        [ProducesResponseType(typeof(ApiResponse), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse>> ApproveReview(int id, CancellationToken cancellationToken)
+        {
+            var success = await _reviewService.UpdateReviewStatusAsync(id, true, cancellationToken);
+            if (!success)
+            {
+                return HandleNotFound("Review not found.");
+            }
+
+            return HandleSuccess("Review approved successfully and published to public site.");
+        }
+
+        /// <summary>
+        /// Rejects a review so it remains hidden from the public website.
+        /// </summary>
+        [HttpPut("{id:int}/reject")]
+        [ProducesResponseType(typeof(ApiResponse), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse>> RejectReview(int id, CancellationToken cancellationToken)
+        {
+            var success = await _reviewService.UpdateReviewStatusAsync(id, false, cancellationToken);
+            if (!success)
+            {
+                return HandleNotFound("Review not found.");
+            }
+
+            return HandleSuccess("Review rejected and hidden from public display.");
+        }
+
+        /// <summary>
+        /// Permanently deletes a review.
+        /// </summary>
+        [HttpDelete("{id:int}")]
+        [ProducesResponseType(typeof(ApiResponse), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse>> DeleteReview(int id, CancellationToken cancellationToken)
+        {
+            var success = await _reviewService.DeleteReviewAsync(id, cancellationToken);
+            if (!success)
+            {
+                return HandleNotFound("Review not found.");
+            }
+
+            return HandleSuccess("Review deleted successfully.");
+        }
+
+        /// <summary>
+        /// Website address used to build the review link (the admin site the request came from).
+        /// </summary>
+        private string GetBaseUrl()
+        {
+            string origin = Request.Headers["Origin"].ToString();
+            if (string.IsNullOrWhiteSpace(origin))
+            {
+                origin = Request.Headers["Referer"].ToString();
+                if (!string.IsNullOrWhiteSpace(origin) && Uri.TryCreate(origin, UriKind.Absolute, out var refUri))
+                {
+                    origin = $"{refUri.Scheme}://{refUri.Authority}";
+                }
+            }
+
+            return !string.IsNullOrWhiteSpace(origin) ? origin : $"{Request.Scheme}://{Request.Host.Value}";
+        }
+    }
+}
+
+===== D:\Projects\Car-Brand\Limousine-Backend\Limousine.API\Controllers\Admin\AdminServicesController.cs =====
+using Limousine.API.Errors;
+using Limousine.Application.DTOs;
+using Limousine.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Limousine.API.Controllers.Admin
+{
+    [Authorize(Roles = "Admin")]
+    [Route("api/admin/services")]
+    [Tags("Admin - Services")]
+    public class AdminServicesController : BaseApiController
+    {
+        private static readonly HashSet<string> AllowedImageExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".jpg", ".jpeg", ".png", ".webp", ".svg"
+        };
+
+        private const long MaxImageSizeBytes = 5 * 1024 * 1024; // 5 MB
+
+        private readonly IServiceManagementService _serviceManagementService;
+        private readonly IFileService _fileService;
+
+        public AdminServicesController(IServiceManagementService serviceManagementService, IFileService fileService)
+        {
+            _serviceManagementService = serviceManagementService;
+            _fileService = fileService;
+        }
+
+        [HttpGet]
+        [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<ServiceDto>>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        public async Task<ActionResult<ApiResponse<IReadOnlyList<ServiceDto>>>> GetAll(
+            [FromQuery] ServiceFilterQueryDto query,
+            CancellationToken cancellationToken = default)
+        {
+            // Admin portal must see both active and inactive services unless explicitly filtered
+            query.ActiveOnly ??= false;
+            var services = await _serviceManagementService.GetAllAsync(query, cancellationToken);
+            return HandleResult(services);
+        }
+
+        [HttpGet("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<ServiceDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse<ServiceDto>>> GetById(int id, CancellationToken cancellationToken)
+        {
+            var service = await _serviceManagementService.GetByIdAsync(id, activeOnly: false, cancellationToken);
+            return HandleResult(service);
+        }
+
+        [HttpPost]
+        [ProducesResponseType(typeof(ApiResponse<ServiceDto>), 201)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        public async Task<ActionResult<ApiResponse<ServiceDto>>> Create([FromBody] CreateServiceDto dto, CancellationToken cancellationToken)
+        {
+            var created = await _serviceManagementService.CreateAsync(dto, cancellationToken);
+            return HandleCreated(created, "Service created successfully");
+        }
+
+        [HttpPut("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<ServiceDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse<ServiceDto>>> Update(int id, [FromBody] UpdateServiceDto dto, CancellationToken cancellationToken)
+        {
+            var updated = await _serviceManagementService.UpdateAsync(id, dto, cancellationToken);
+            return HandleResult(updated, "Service updated successfully");
+        }
+
+        [HttpPatch("{id}/status")]
+        [HttpPut("{id}/status")]
+        [ProducesResponseType(typeof(ApiResponse<ServiceDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse<ServiceDto>>> UpdateStatus(int id, [FromBody] UpdateServiceStatusDto dto, CancellationToken cancellationToken)
+        {
+            var updated = await _serviceManagementService.SetStatusAsync(id, dto.IsActive, cancellationToken);
+            var statusLabel = dto.IsActive ? "activated" : "deactivated";
+            return HandleResult(updated, $"Service {statusLabel} successfully");
+        }
+
+        [HttpPatch("{id}/display-order")]
+        [HttpPut("{id}/display-order")]
+        [ProducesResponseType(typeof(ApiResponse<ServiceDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse<ServiceDto>>> UpdateDisplayOrder(int id, [FromBody] UpdateServiceDisplayOrderDto dto, CancellationToken cancellationToken)
+        {
+            var updated = await _serviceManagementService.UpdateDisplayOrderAsync(id, dto.DisplayOrder, cancellationToken);
+            return HandleResult(updated, "Display order updated successfully");
+        }
+
+        [HttpPost("{id}/image")]
+        [Consumes("multipart/form-data")]
+        [ProducesResponseType(typeof(ApiResponse<ServiceDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse<ServiceDto>>> UploadImage(int id, IFormFile file, CancellationToken cancellationToken)
+        {
+            if (file == null || file.Length == 0)
+            {
+                return BadRequest(new ApiResponse(400, "No image file was uploaded."));
+            }
+
+            if (file.Length > MaxImageSizeBytes)
+            {
+                return BadRequest(new ApiResponse(400, $"Image file size exceeds the maximum limit of {MaxImageSizeBytes / (1024 * 1024)}MB."));
+            }
+
+            var extension = Path.GetExtension(file.FileName);
+            if (string.IsNullOrWhiteSpace(extension) || !AllowedImageExtensions.Contains(extension))
+            {
+                return BadRequest(new ApiResponse(400, "Invalid image format. Allowed formats: .jpg, .jpeg, .png, .webp, .svg."));
+            }
+
+            using var stream = file.OpenReadStream();
+            var updated = await _serviceManagementService.UploadImageAsync(id, stream, file.FileName, cancellationToken);
+            return HandleResult(updated, "Service image uploaded successfully");
+        }
+
+        [HttpPost("gallery-image")]
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> UploadGalleryImage(IFormFile file, CancellationToken cancellationToken)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest(new ApiResponse(400, "No image file was uploaded."));
+            if (file.Length > MaxImageSizeBytes)
+                return BadRequest(new ApiResponse(400, "Image file size exceeds the maximum limit of 5MB."));
+            var ext = Path.GetExtension(file.FileName);
+            if (string.IsNullOrWhiteSpace(ext) || !AllowedImageExtensions.Contains(ext))
+                return BadRequest(new ApiResponse(400, "Invalid image format. Allowed formats: .jpg, .jpeg, .png, .webp, .svg."));
+
+            using var stream = file.OpenReadStream();
+            var url = await _fileService.SaveFileAsync(stream, file.FileName, "services", cancellationToken);
+            return Ok(new { success = true, statusCode = 200, message = "Image uploaded", data = url });
+        }
+
+        [HttpDelete("{id}")]
+        [ProducesResponseType(typeof(ApiResponse), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse>> Delete(int id, [FromQuery] bool hardDelete = false, CancellationToken cancellationToken = default)
+        {
+            var success = await _serviceManagementService.DeleteAsync(id, archiveOnly: !hardDelete, cancellationToken);
+            if (!success)
+            {
+                return HandleNotFound($"Service with ID {id} not found.");
+            }
+
+            var actionLabel = hardDelete ? "permanently deleted" : "archived/deactivated";
+            return HandleSuccess($"Service {actionLabel} successfully");
+        }
+    }
+}
+
+
+===== D:\Projects\Car-Brand\Limousine-Backend\Limousine.API\Controllers\Admin\AdminVehiclesController.cs =====
+using Limousine.API.Errors;
+using Limousine.Application.DTOs;
+using Limousine.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Limousine.API.Controllers.Admin
+{
+    [Authorize(Roles = "Admin")]
+    [Route("api/admin/vehicles")]
+    [Tags("Admin - Vehicles")]
+    public class AdminVehiclesController : BaseApiController
+    {
+        private static readonly HashSet<string> AllowedImageExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".jpg", ".jpeg", ".png", ".webp", ".svg"
+        };
+
+        private const long MaxImageSizeBytes = 5 * 1024 * 1024; // 5 MB
+
+        private readonly IVehicleService _vehicleService;
+
+        public AdminVehiclesController(IVehicleService vehicleService)
+        {
+            _vehicleService = vehicleService;
+        }
+
+        [HttpGet]
+        [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<VehicleDto>>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        public async Task<ActionResult<ApiResponse<IReadOnlyList<VehicleDto>>>> GetAll([FromQuery] bool? activeOnly, CancellationToken cancellationToken = default)
+        {
+            var vehicles = await _vehicleService.GetAllAsync(activeOnly ?? false, cancellationToken);
+            return HandleResult(vehicles);
+        }
+
+        [HttpGet("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<VehicleDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse<VehicleDto>>> GetById(int id, CancellationToken cancellationToken)
+        {
+            var vehicle = await _vehicleService.GetByIdAsync(id, activeOnly: false, cancellationToken);
+            return HandleResult(vehicle);
+        }
+
+        [HttpPost]
+        [ProducesResponseType(typeof(ApiResponse<VehicleDto>), 201)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        public async Task<ActionResult<ApiResponse<VehicleDto>>> Create([FromBody] CreateVehicleDto dto, CancellationToken cancellationToken)
+        {
+            var created = await _vehicleService.CreateAsync(dto, cancellationToken);
+            return HandleCreated(created, "Vehicle added to fleet successfully");
+        }
+
+        [HttpPut("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<VehicleDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse<VehicleDto>>> Update(int id, [FromBody] UpdateVehicleDto dto, CancellationToken cancellationToken)
+        {
+            var updated = await _vehicleService.UpdateAsync(id, dto, cancellationToken);
+            return HandleResult(updated, "Vehicle updated successfully");
+        }
+
+        [HttpPatch("{id}/status")]
+        [HttpPut("{id}/status")]
+        [ProducesResponseType(typeof(ApiResponse<VehicleDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse<VehicleDto>>> UpdateStatus(int id, [FromBody] UpdateVehicleStatusDto dto, CancellationToken cancellationToken)
+        {
+            var updated = await _vehicleService.SetStatusAsync(id, dto.IsActive, cancellationToken);
+            var statusLabel = dto.IsActive ? "activated" : "deactivated";
+            return HandleResult(updated, $"Vehicle {statusLabel} successfully");
+        }
+
+        [HttpPost("{id}/default")]
+        [HttpPut("{id}/default")]
+        [ProducesResponseType(typeof(ApiResponse), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse>> SetDefault(int id, CancellationToken cancellationToken)
+        {
+            var success = await _vehicleService.SetDefaultAsync(id, cancellationToken);
+            if (!success)
+            {
+                return HandleNotFound($"Vehicle with ID {id} not found.");
+            }
+
+            return HandleSuccess("Vehicle marked as default successfully");
+        }
+
+        [HttpPost("{id}/images/upload")]
+        [Consumes("multipart/form-data")]
+        [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<VehicleImageDto>>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse<IReadOnlyList<VehicleImageDto>>>> UploadImages(int id, [FromForm] List<IFormFile> files, CancellationToken cancellationToken)
+        {
+            if (files == null || files.Count == 0)
+            {
+                return BadRequest(new ApiResponse(400, "No image files were uploaded."));
+            }
+
+            foreach (var file in files)
+            {
+                if (file.Length > MaxImageSizeBytes)
+                {
+                    return BadRequest(new ApiResponse(400, $"File '{file.FileName}' exceeds the maximum size limit of {MaxImageSizeBytes / (1024 * 1024)}MB."));
+                }
+
+                var ext = Path.GetExtension(file.FileName);
+                if (string.IsNullOrWhiteSpace(ext) || !AllowedImageExtensions.Contains(ext))
+                {
+                    return BadRequest(new ApiResponse(400, $"File '{file.FileName}' has an invalid format. Allowed: .jpg, .jpeg, .png, .webp, .svg."));
+                }
+            }
+
+            var streams = new List<(Stream Stream, string FileName)>();
+            try
+            {
+                foreach (var file in files)
+                {
+                    streams.Add((file.OpenReadStream(), file.FileName));
+                }
+
+                var uploadedImages = await _vehicleService.UploadImagesAsync(id, streams, cancellationToken);
+                return HandleResult(uploadedImages, "Vehicle images uploaded successfully");
+            }
+            finally
+            {
+                foreach (var item in streams)
+                {
+                    await item.Stream.DisposeAsync();
+                }
+            }
+        }
+
+        [HttpPut("{id}/images/{imageId}/primary")]
+        [HttpPost("{id}/images/{imageId}/primary")]
+        [ProducesResponseType(typeof(ApiResponse), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse>> SetPrimaryImage(int id, int imageId, CancellationToken cancellationToken)
+        {
+            var success = await _vehicleService.SetPrimaryImageAsync(id, imageId, cancellationToken);
+            if (!success)
+            {
+                return HandleNotFound($"Image with ID {imageId} not found for vehicle {id}.");
+            }
+
+            return HandleSuccess("Primary vehicle image updated successfully");
+        }
+
+        [HttpPut("{id}/images/reorder")]
+        [ProducesResponseType(typeof(ApiResponse), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse>> ReorderImages(int id, [FromBody] ReorderVehicleImagesDto dto, CancellationToken cancellationToken)
+        {
+            if (dto.Orders == null || dto.Orders.Count == 0)
+            {
+                return BadRequest(new ApiResponse(400, "Orders list cannot be empty."));
+            }
+
+            var success = await _vehicleService.ReorderImagesAsync(id, dto.Orders, cancellationToken);
+            if (!success)
+            {
+                return HandleNotFound($"Vehicle with ID {id} not found.");
+            }
+
+            return HandleSuccess("Vehicle images reordered successfully");
+        }
+
+        [HttpDelete("images/{imageId}")]
+        [HttpDelete("{id}/images/{imageId}")]
+        [ProducesResponseType(typeof(ApiResponse), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse>> DeleteImage(int imageId, [FromRoute] int? id = null, CancellationToken cancellationToken = default)
+        {
+            var success = id.HasValue
+                ? await _vehicleService.DeleteImageAsync(id.Value, imageId, cancellationToken)
+                : await _vehicleService.DeleteImageAsync(imageId, cancellationToken);
+
+            if (!success)
+            {
+                return HandleNotFound($"Image with ID {imageId} not found.");
+            }
+
+            return HandleSuccess("Vehicle image removed successfully");
+        }
+
+        [HttpDelete("{id}")]
+        [ProducesResponseType(typeof(ApiResponse), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 401)]
+        [ProducesResponseType(typeof(ApiResponse), 403)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse>> Delete(int id, [FromQuery] bool hardDelete = false, CancellationToken cancellationToken = default)
+        {
+            var success = await _vehicleService.DeleteAsync(id, archiveOnly: !hardDelete, cancellationToken);
+            if (!success)
+            {
+                return HandleNotFound($"Vehicle with ID {id} not found.");
+            }
+
+            var actionLabel = hardDelete ? "permanently deleted" : "archived/deactivated";
+            return HandleSuccess($"Vehicle {actionLabel} successfully");
+        }
+    }
+}
+
+
+===== D:\Projects\Car-Brand\Limousine-Backend\Limousine.Application\DTOs\VehicleDtos.cs =====
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+
+namespace Limousine.Application.DTOs
+{
+    public class VehicleImageDto
+    {
+        public int Id { get; set; }
+        public int VehicleId { get; set; }
+        public string ImageUrl { get; set; } = string.Empty;
+        public bool IsPrimary { get; set; }
+        public bool IsMain => IsPrimary;
+        public int DisplayOrder { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+
+    public class VehicleDto
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public string Make { get; set; } = string.Empty;
+        public string Model { get; set; } = string.Empty;
+        public int Year { get; set; }
+        public string LicensePlate { get; set; } = string.Empty;
+        public string? Color { get; set; }
+        public int PassengerCapacity { get; set; }
+        public int LuggageCapacity { get; set; }
+        public decimal PricePerHour { get; set; }
+        public decimal? PricePerKm { get; set; }
+        public string? Features { get; set; }
+        public bool IsActive { get; set; }
+        public bool IsDefault { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+        public List<VehicleImageDto> Images { get; set; } = new List<VehicleImageDto>();
+    }
+
+    public class CreateVehicleDto
+    {
+        [Required(ErrorMessage = "Vehicle name is required")]
+        [StringLength(100, ErrorMessage = "Vehicle name cannot exceed 100 characters")]
+        public string Name { get; set; } = string.Empty;
+
+        [StringLength(1000, ErrorMessage = "Description cannot exceed 1000 characters")]
+        public string? Description { get; set; }
+
+        [Required(ErrorMessage = "Make is required")]
+        [StringLength(100, ErrorMessage = "Make cannot exceed 100 characters")]
+        public string Make { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Model is required")]
+        [StringLength(100, ErrorMessage = "Model cannot exceed 100 characters")]
+        public string Model { get; set; } = string.Empty;
+
+        [Range(1900, 2100, ErrorMessage = "Please provide a valid year")]
+        public int Year { get; set; }
+
+        [Required(ErrorMessage = "License plate is required")]
+        [StringLength(50, ErrorMessage = "License plate cannot exceed 50 characters")]
+        public string LicensePlate { get; set; } = string.Empty;
+
+        [StringLength(50, ErrorMessage = "Color cannot exceed 50 characters")]
+        public string? Color { get; set; }
+
+        [Range(1, 100, ErrorMessage = "Passenger capacity must be at least 1")]
+        public int PassengerCapacity { get; set; } = 4;
+
+        [Range(0, 100, ErrorMessage = "Luggage capacity cannot be negative")]
+        public int LuggageCapacity { get; set; } = 3;
+
+        [Range(0.01, 100000, ErrorMessage = "Price per hour must be greater than zero")]
+        public decimal PricePerHour { get; set; }
+
+        [Range(0, 100000, ErrorMessage = "Price per km must be greater than or equal to zero")]
+        public decimal? PricePerKm { get; set; }
+
+        [StringLength(1000, ErrorMessage = "Features cannot exceed 1000 characters")]
+        public string? Features { get; set; }
+
+        public bool IsActive { get; set; } = true;
+        public bool IsDefault { get; set; } = false;
+
+        public List<CreateVehicleImageDto>? Images { get; set; }
+    }
+
+    public class UpdateVehicleDto
+    {
+        [Required(ErrorMessage = "Vehicle name is required")]
+        [StringLength(100, ErrorMessage = "Vehicle name cannot exceed 100 characters")]
+        public string Name { get; set; } = string.Empty;
+
+        [StringLength(1000, ErrorMessage = "Description cannot exceed 1000 characters")]
+        public string? Description { get; set; }
+
+        [Required(ErrorMessage = "Make is required")]
+        [StringLength(100, ErrorMessage = "Make cannot exceed 100 characters")]
+        public string Make { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Model is required")]
+        [StringLength(100, ErrorMessage = "Model cannot exceed 100 characters")]
+        public string Model { get; set; } = string.Empty;
+
+        [Range(1900, 2100, ErrorMessage = "Please provide a valid year")]
+        public int Year { get; set; }
+
+        [Required(ErrorMessage = "License plate is required")]
+        [StringLength(50, ErrorMessage = "License plate cannot exceed 50 characters")]
+        public string LicensePlate { get; set; } = string.Empty;
+
+        [StringLength(50, ErrorMessage = "Color cannot exceed 50 characters")]
+        public string? Color { get; set; }
+
+        [Range(1, 100, ErrorMessage = "Passenger capacity must be at least 1")]
+        public int PassengerCapacity { get; set; } = 4;
+
+        [Range(0, 100, ErrorMessage = "Luggage capacity cannot be negative")]
+        public int LuggageCapacity { get; set; } = 3;
+
+        [Range(0.01, 100000, ErrorMessage = "Price per hour must be greater than zero")]
+        public decimal PricePerHour { get; set; }
+
+        [Range(0, 100000, ErrorMessage = "Price per km must be greater than or equal to zero")]
+        public decimal? PricePerKm { get; set; }
+
+        [StringLength(1000, ErrorMessage = "Features cannot exceed 1000 characters")]
+        public string? Features { get; set; }
+
+        public bool IsActive { get; set; } = true;
+        public bool IsDefault { get; set; } = false;
+    }
+
+    public class CreateVehicleImageDto
+    {
+        [Required(ErrorMessage = "Image URL is required")]
+        [StringLength(500, ErrorMessage = "Image URL cannot exceed 500 characters")]
+        public string ImageUrl { get; set; } = string.Empty;
+
+        public bool IsPrimary { get; set; } = false;
+        public bool IsMain
+        {
+            get => IsPrimary;
+            set => IsPrimary = value;
+        }
+        public int DisplayOrder { get; set; } = 0;
+    }
+
+    public class VehicleImageOrderDto
+    {
+        [Required(ErrorMessage = "ImageId is required")]
+        public int ImageId { get; set; }
+
+        [Range(0, int.MaxValue, ErrorMessage = "Display order must be a non-negative integer")]
+        public int DisplayOrder { get; set; }
+    }
+
+    public class ReorderVehicleImagesDto
+    {
+        [Required(ErrorMessage = "Orders list is required")]
+        public List<VehicleImageOrderDto> Orders { get; set; } = new();
+    }
+
+    public class UpdateVehicleStatusDto
+    {
+        [Required(ErrorMessage = "IsActive is required")]
+        public bool IsActive { get; set; }
+    }
+
+    public class UpdateVehicleDefaultDto
+    {
+        [Required(ErrorMessage = "IsDefault is required")]
+        public bool IsDefault { get; set; } = true;
+    }
+
+    public class AvailableVehiclesQueryDto
+    {
+        public int? ServiceId { get; set; }
+
+        [Required(ErrorMessage = "Pickup date and time is required")]
+        public DateTime PickupDateTime { get; set; }
+
+        public DateTime? ReturnDateTime { get; set; }
+
+        [Range(1, 100, ErrorMessage = "Number of passengers must be at least 1")]
+        public int NumberOfPassengers { get; set; } = 1;
+
+        [Range(0, 100, ErrorMessage = "Number of luggage cannot be negative")]
+        public int NumberOfLuggage { get; set; } = 0;
+    }
+
+    public class AvailableVehicleDto
+    {
+        public VehicleDto Vehicle { get; set; } = null!;
+        public bool IsEligible { get; set; }
+        public bool IsAvailable { get; set; }
+        public bool CanBeSelected { get; set; }
+        public string? IneligibilityReason { get; set; }
+        public string? UnavailabilityReason { get; set; }
+    }
+
+    public class DefaultVehicleDto : VehicleDto
+    {
+        public bool? IsAvailable { get; set; }
+        public string? UnavailabilityReason { get; set; }
+        public string AvailabilityNote => "Default status does not automatically imply permanent availability for every date/time.";
+    }
+
+    public class VehicleAvailabilityResponseDto
+    {
+        public bool AutoSelected { get; set; }
+        public bool VehicleSelectionEnabled { get; set; } = true;
+        public VehicleDto? DefaultVehicle { get; set; }
+        public bool IsDefaultVehicleAvailable { get; set; }
+        public VehicleDto? InitiallySelectedVehicle { get; set; }
+        public VehicleDto? SelectedVehicle { get; set; }
+        public IReadOnlyList<AvailableVehicleDto> AvailableVehicles { get; set; } = new List<AvailableVehicleDto>();
+    }
+}
+
+
+===== D:\Projects\Car-Brand\Limousine-Backend\Limousine.Application\Services\CategoryService.cs =====
+using Limousine.Application.DTOs;
+using Limousine.Application.Interfaces;
+using Limousine.Core.Entities;
+using Limousine.Core.Interfaces.Repositories;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Limousine.Application.Services
+{
+    public class CategoryService : ICategoryService
+    {
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IFileService _fileService;
+        private readonly ICurrentLanguageService _languageService;
+        private readonly ILocalizationService _localizationService;
+
+        public CategoryService(
+            IUnitOfWork unitOfWork,
+            IFileService fileService,
+            ICurrentLanguageService languageService,
+            ILocalizationService localizationService)
+        {
+            _unitOfWork = unitOfWork;
+            _fileService = fileService;
+            _languageService = languageService;
+            _localizationService = localizationService;
+        }
+
+        public async Task<IReadOnlyList<CategoryDto>> GetAllAsync(bool? activeOnly = null, bool includeServices = false, CancellationToken cancellationToken = default)
+        {
+            var categories = await _unitOfWork.Repository<Category>().GetAllAsync(cancellationToken);
+            var categoryTranslations = await _unitOfWork.Repository<CategoryTranslation>().GetAllAsync(cancellationToken);
+
+            var currentLang = _languageService.CurrentLanguage;
+            var catTransLookup = categoryTranslations
+                .GroupBy(t => t.CategoryId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            (string Name, string? Description) ResolveCategoryText(Category c)
+            {
+                if (catTransLookup.TryGetValue(c.Id, out var transList))
+                {
+                    if (currentLang == "fr" || currentLang == "ar")
+                    {
+                        var localized = transList.FirstOrDefault(t => t.LanguageCode == currentLang);
+                        if (localized != null && !string.IsNullOrWhiteSpace(localized.Name))
+                        {
+                            return (localized.Name, localized.Description ?? c.Description);
+                        }
+                    }
+                    var en = transList.FirstOrDefault(t => t.LanguageCode == "en");
+                    if (en != null && !string.IsNullOrWhiteSpace(en.Name))
+                    {
+                        return (en.Name, en.Description ?? c.Description);
+                    }
+                }
+                return (c.Name, c.Description);
+            }
+
+            var query = categories.AsEnumerable();
+            if (activeOnly.HasValue && activeOnly.Value)
+            {
+                query = query.Where(c => c.IsActive);
+            }
+
+            var sorted = query
+                .OrderBy(c => c.DisplayOrder)
+                .ThenBy(c => c.Name)
+                .ToList();
+
+            var services = await _unitOfWork.Repository<Service>().GetAllAsync(cancellationToken);
+            var activeServicesQuery = services.AsEnumerable();
+            if (activeOnly.HasValue && activeOnly.Value)
+            {
+                activeServicesQuery = activeServicesQuery.Where(s => s.IsActive);
+            }
+
+            var serviceCountsByCategoryId = activeServicesQuery
+                .GroupBy(s => s.CategoryId)
+                .ToDictionary(g => g.Key, g => g.Count());
+
+            ILookup<int, ServiceDto>? servicesByCategoryLookup = null;
+            if (includeServices)
+            {
+                servicesByCategoryLookup = activeServicesQuery
+                    .OrderBy(s => s.DisplayOrder)
+                    .ThenBy(s => s.Name)
+                    .Select(s => new ServiceDto
+                    {
+                        Id = s.Id,
+                        CategoryId = s.CategoryId,
+                        CategoryName = sorted.FirstOrDefault(c => c.Id == s.CategoryId)?.Name ?? string.Empty,
+                        Name = s.Name,
+                        Description = s.Description,
+                        ImageUrl = s.ImageUrl,
+                        Price = s.Price,
+                        FromLocation = s.FromLocation,
+                        ToLocation = s.ToLocation,
+                        IsActive = s.IsActive,
+                        AllowVehicleSelection = s.AllowVehicleSelection,
+                        DisplayOrder = s.DisplayOrder,
+                        CreatedAt = s.CreatedAt,
+                        UpdatedAt = s.UpdatedAt
+                    })
+                    .ToLookup(s => s.CategoryId);
+            }
+
+            return sorted.Select(c =>
+            {
+                var (catName, catDesc) = ResolveCategoryText(c);
+                var translationsDict = catTransLookup.TryGetValue(c.Id, out var cTrans)
+                    ? cTrans
+                        .GroupBy(t => t.LanguageCode)
+                        .ToDictionary(g => g.Key, g => new EntityTranslationDto
+                        {
+                            Name = g.First().Name,
+                            Description = g.First().Description
+                        })
+                    : null;
+
+                return new CategoryDto
+                {
+                    Id = c.Id,
+                    Name = catName,
+                    Description = catDesc,
+                    ImageUrl = c.ImageUrl,
+                    IsActive = c.IsActive,
+                    DisplayOrder = c.DisplayOrder,
+                    CreatedAt = c.CreatedAt,
+                    UpdatedAt = c.UpdatedAt,
+                    ServicesCount = serviceCountsByCategoryId.TryGetValue(c.Id, out var count) ? count : 0,
+                    Services = includeServices && servicesByCategoryLookup != null 
+                        ? servicesByCategoryLookup[c.Id].ToList() 
+                        : null,
+                    Translations = translationsDict
+                };
+            }).ToList();
+        }
+
+        public async Task<CategoryDto?> GetByIdAsync(int id, bool? activeOnly = null, bool includeServices = false, CancellationToken cancellationToken = default)
+        {
+            var category = await _unitOfWork.Repository<Category>().GetByIdAsync(id, cancellationToken);
+            if (category == null) return null;
+
+            if (activeOnly.HasValue && activeOnly.Value && !category.IsActive)
+            {
+                return null;
+            }
+
+            var currentLang = _languageService.CurrentLanguage;
+            var catTranslations = await _unitOfWork.Repository<CategoryTranslation>()
+                .FindAsync(t => t.CategoryId == category.Id, cancellationToken);
+
+            string catName = category.Name;
+            string? catDesc = category.Description;
+
+            if (currentLang == "fr" || currentLang == "ar")
+            {
+                var localized = catTranslations.FirstOrDefault(t => t.LanguageCode == currentLang);
+                if (localized != null && !string.IsNullOrWhiteSpace(localized.Name))
+                {
+                    catName = localized.Name;
+                    catDesc = localized.Description ?? category.Description;
+                }
+                else
+                {
+                    var en = catTranslations.FirstOrDefault(t => t.LanguageCode == "en");
+                    if (en != null && !string.IsNullOrWhiteSpace(en.Name))
+                    {
+                        catName = en.Name;
+                        catDesc = en.Description ?? category.Description;
+                    }
+                }
+            }
+            else
+            {
+                var en = catTranslations.FirstOrDefault(t => t.LanguageCode == "en");
+                if (en != null && !string.IsNullOrWhiteSpace(en.Name))
+                {
+                    catName = en.Name;
+                    catDesc = en.Description ?? category.Description;
+                }
+            }
+
+            var services = await _unitOfWork.Repository<Service>().GetAllAsync(cancellationToken);
+            var categoryServicesQuery = services.Where(s => s.CategoryId == category.Id);
+            if (activeOnly.HasValue && activeOnly.Value)
+            {
+                categoryServicesQuery = categoryServicesQuery.Where(s => s.IsActive);
+            }
+
+            var sortedServices = categoryServicesQuery
+                .OrderBy(s => s.DisplayOrder)
+                .ThenBy(s => s.Name)
+                .Select(s => new ServiceDto
+                {
+                    Id = s.Id,
+                    CategoryId = s.CategoryId,
+                    CategoryName = catName,
+                    Name = s.Name,
+                    Description = s.Description,
+                    ImageUrl = s.ImageUrl,
+                    Price = s.Price,
+                    FromLocation = s.FromLocation,
+                    ToLocation = s.ToLocation,
+                    IsActive = s.IsActive,
+                    AllowVehicleSelection = s.AllowVehicleSelection,
+                    DisplayOrder = s.DisplayOrder,
+                    CreatedAt = s.CreatedAt,
+                    UpdatedAt = s.UpdatedAt
+                }).ToList();
+
+            var translationsDict = catTranslations
+                .GroupBy(t => t.LanguageCode)
+                .ToDictionary(g => g.Key, g => new EntityTranslationDto
+                {
+                    Name = g.First().Name,
+                    Description = g.First().Description
+                });
+
+            return new CategoryDto
+            {
+                Id = category.Id,
+                Name = catName,
+                Description = catDesc,
+                ImageUrl = category.ImageUrl,
+                IsActive = category.IsActive,
+                DisplayOrder = category.DisplayOrder,
+                CreatedAt = category.CreatedAt,
+                UpdatedAt = category.UpdatedAt,
+                ServicesCount = sortedServices.Count,
+                Services = includeServices ? sortedServices : null,
+                Translations = translationsDict
+            };
+        }
+
+        public async Task<IReadOnlyList<ServiceDto>> GetServicesByCategoryIdAsync(int categoryId, bool? activeOnly = null, CancellationToken cancellationToken = default)
+        {
+            var category = await _unitOfWork.Repository<Category>().GetByIdAsync(categoryId, cancellationToken);
+            if (category == null) return Array.Empty<ServiceDto>();
+
+            if (activeOnly.HasValue && activeOnly.Value && !category.IsActive)
+            {
+                return Array.Empty<ServiceDto>();
+            }
+
+            var currentLang = _languageService.CurrentLanguage;
+            var catTranslations = await _unitOfWork.Repository<CategoryTranslation>()
+                .FindAsync(t => t.CategoryId == category.Id, cancellationToken);
+
+            string catName = category.Name;
+            if (currentLang == "fr" || currentLang == "ar")
+            {
+                var localized = catTranslations.FirstOrDefault(t => t.LanguageCode == currentLang);
+                if (localized != null && !string.IsNullOrWhiteSpace(localized.Name))
+                {
+                    catName = localized.Name;
+                }
+                else
+                {
+                    var en = catTranslations.FirstOrDefault(t => t.LanguageCode == "en");
+                    if (en != null && !string.IsNullOrWhiteSpace(en.Name)) catName = en.Name;
+                }
+            }
+            else
+            {
+                var en = catTranslations.FirstOrDefault(t => t.LanguageCode == "en");
+                if (en != null && !string.IsNullOrWhiteSpace(en.Name)) catName = en.Name;
+            }
+
+            var services = await _unitOfWork.Repository<Service>().GetAllAsync(cancellationToken);
+            var query = services.Where(s => s.CategoryId == categoryId);
+            if (activeOnly.HasValue && activeOnly.Value)
+            {
+                query = query.Where(s => s.IsActive);
+            }
+
+            return query
+                .OrderBy(s => s.DisplayOrder)
+                .ThenBy(s => s.Name)
+                .Select(s => new ServiceDto
+                {
+                    Id = s.Id,
+                    CategoryId = s.CategoryId,
+                    CategoryName = catName,
+                    Name = s.Name,
+                    Description = s.Description,
+                    ImageUrl = s.ImageUrl,
+                    Price = s.Price,
+                    FromLocation = s.FromLocation,
+                    ToLocation = s.ToLocation,
+                    IsActive = s.IsActive,
+                    AllowVehicleSelection = s.AllowVehicleSelection,
+                    DisplayOrder = s.DisplayOrder,
+                    CreatedAt = s.CreatedAt,
+                    UpdatedAt = s.UpdatedAt
+                })
+                .ToList();
+        }
+
+        public async Task<CategoryDto> CreateAsync(CreateCategoryDto dto, CancellationToken cancellationToken = default)
+        {
+            string categoryName = dto.Name;
+            string? categoryDesc = dto.Description;
+
+            if (dto.Translations != null && dto.Translations.Count > 0)
+            {
+                if (!dto.Translations.TryGetValue("en", out var enTrans) || string.IsNullOrWhiteSpace(enTrans?.Name))
+                {
+                    throw new InvalidOperationException(_localizationService.GetMessage("Categories.EnglishRequired"));
+                }
+                categoryName = enTrans.Name.Trim();
+                categoryDesc = enTrans.Description?.Trim();
+            }
+            else if (string.IsNullOrWhiteSpace(categoryName))
+            {
+                throw new InvalidOperationException(_localizationService.GetMessage("Categories.EnglishRequired"));
+            }
+
+            var existingCategory = await _unitOfWork.Repository<Category>()
+                .FirstOrDefaultAsync(c => c.Name.ToLower() == categoryName.ToLower(), cancellationToken);
+
+            if (existingCategory != null)
+            {
+                throw new InvalidOperationException($"A category with the name '{categoryName}' already exists.");
+            }
+
+            var category = new Category
+            {
+                Name = categoryName,
+                Description = categoryDesc,
+                ImageUrl = dto.ImageUrl?.Trim() ?? string.Empty,
+                IsActive = dto.IsActive,
+                DisplayOrder = dto.DisplayOrder,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = null
+            };
+
+            await _unitOfWork.Repository<Category>().AddAsync(category, cancellationToken);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            // Save translations
+            if (dto.Translations != null && dto.Translations.Count > 0)
+            {
+                foreach (var (langCode, trans) in dto.Translations)
+                {
+                    if (!string.IsNullOrWhiteSpace(trans.Name))
+                    {
+                        await _unitOfWork.Repository<CategoryTranslation>().AddAsync(new CategoryTranslation
+                        {
+                            CategoryId = category.Id,
+                            LanguageCode = langCode.ToLowerInvariant(),
+                            Name = trans.Name.Trim(),
+                            Description = trans.Description?.Trim()
+                        }, cancellationToken);
+                    }
+                }
+            }
+            else
+            {
+                await _unitOfWork.Repository<CategoryTranslation>().AddAsync(new CategoryTranslation
+                {
+                    CategoryId = category.Id,
+                    LanguageCode = "en",
+                    Name = category.Name,
+                    Description = category.Description
+                }, cancellationToken);
+            }
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            return new CategoryDto
+            {
+                Id = category.Id,
+                Name = category.Name,
+                Description = category.Description,
+                ImageUrl = category.ImageUrl,
+                IsActive = category.IsActive,
+                DisplayOrder = category.DisplayOrder,
+                CreatedAt = category.CreatedAt,
+                UpdatedAt = category.UpdatedAt,
+                ServicesCount = 0
+            };
+        }
+
+        public async Task<CategoryDto?> UpdateAsync(int id, UpdateCategoryDto dto, CancellationToken cancellationToken = default)
+        {
+            var category = await _unitOfWork.Repository<Category>().GetByIdAsync(id, cancellationToken);
+            if (category == null) return null;
+
+            string categoryName = dto.Name;
+            string? categoryDesc = dto.Description;
+
+            if (dto.Translations != null && dto.Translations.Count > 0)
+            {
+                if (!dto.Translations.TryGetValue("en", out var enTrans) || string.IsNullOrWhiteSpace(enTrans?.Name))
+                {
+                    throw new InvalidOperationException(_localizationService.GetMessage("Categories.EnglishRequired"));
+                }
+                categoryName = enTrans.Name.Trim();
+                categoryDesc = enTrans.Description?.Trim();
+            }
+            else if (string.IsNullOrWhiteSpace(categoryName))
+            {
+                categoryName = category.Name;
+            }
+
+            var duplicate = await _unitOfWork.Repository<Category>()
+                .FirstOrDefaultAsync(c => c.Id != id && c.Name.ToLower() == categoryName.ToLower(), cancellationToken);
+
+            if (duplicate != null)
+            {
+                throw new InvalidOperationException($"Another category with the name '{categoryName}' already exists.");
+            }
+
+            category.Name = categoryName;
+            category.Description = categoryDesc;
+            if (!string.IsNullOrWhiteSpace(dto.ImageUrl))
+            {
+                category.ImageUrl = dto.ImageUrl.Trim();
+            }
+            category.IsActive = dto.IsActive;
+            category.DisplayOrder = dto.DisplayOrder;
+            category.UpdatedAt = DateTime.UtcNow;
+
+            _unitOfWork.Repository<Category>().Update(category);
+
+            // Update translations
+            var existingTranslations = await _unitOfWork.Repository<CategoryTranslation>()
+                .FindAsync(t => t.CategoryId == category.Id, cancellationToken);
+
+            if (dto.Translations != null && dto.Translations.Count > 0)
+            {
+                foreach (var (code, trans) in dto.Translations)
+                {
+                    var existing = existingTranslations.FirstOrDefault(t => t.LanguageCode == code.ToLowerInvariant());
+                    if (existing != null)
+                    {
+                        existing.Name = trans.Name.Trim();
+                        existing.Description = trans.Description?.Trim();
+                        _unitOfWork.Repository<CategoryTranslation>().Update(existing);
+                    }
+                    else if (!string.IsNullOrWhiteSpace(trans.Name))
+                    {
+                        await _unitOfWork.Repository<CategoryTranslation>().AddAsync(new CategoryTranslation
+                        {
+                            CategoryId = category.Id,
+                            LanguageCode = code.ToLowerInvariant(),
+                            Name = trans.Name.Trim(),
+                            Description = trans.Description?.Trim()
+                        }, cancellationToken);
+                    }
+                }
+            }
+
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            var serviceCount = await _unitOfWork.Repository<Service>()
+                .CountAsync(s => s.CategoryId == category.Id, cancellationToken);
+
+            return new CategoryDto
+            {
+                Id = category.Id,
+                Name = category.Name,
+                Description = category.Description,
+                ImageUrl = category.ImageUrl,
+                IsActive = category.IsActive,
+                DisplayOrder = category.DisplayOrder,
+                CreatedAt = category.CreatedAt,
+                UpdatedAt = category.UpdatedAt,
+                ServicesCount = serviceCount
+            };
+        }
+
+        public async Task<CategoryDto?> SetStatusAsync(int id, bool isActive, CancellationToken cancellationToken = default)
+        {
+            var category = await _unitOfWork.Repository<Category>().GetByIdAsync(id, cancellationToken);
+            if (category == null) return null;
+
+            category.IsActive = isActive;
+            category.UpdatedAt = DateTime.UtcNow;
+
+            _unitOfWork.Repository<Category>().Update(category);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            var serviceCount = await _unitOfWork.Repository<Service>()
+                .CountAsync(s => s.CategoryId == category.Id, cancellationToken);
+
+            return new CategoryDto
+            {
+                Id = category.Id,
+                Name = category.Name,
+                Description = category.Description,
+                ImageUrl = category.ImageUrl,
+                IsActive = category.IsActive,
+                DisplayOrder = category.DisplayOrder,
+                CreatedAt = category.CreatedAt,
+                UpdatedAt = category.UpdatedAt,
+                ServicesCount = serviceCount
+            };
+        }
+
+        public async Task<CategoryDto?> UpdateDisplayOrderAsync(int id, int displayOrder, CancellationToken cancellationToken = default)
+        {
+            var category = await _unitOfWork.Repository<Category>().GetByIdAsync(id, cancellationToken);
+            if (category == null) return null;
+
+            category.DisplayOrder = displayOrder;
+            category.UpdatedAt = DateTime.UtcNow;
+
+            _unitOfWork.Repository<Category>().Update(category);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            var serviceCount = await _unitOfWork.Repository<Service>()
+                .CountAsync(s => s.CategoryId == category.Id, cancellationToken);
+
+            return new CategoryDto
+            {
+                Id = category.Id,
+                Name = category.Name,
+                Description = category.Description,
+                ImageUrl = category.ImageUrl,
+                IsActive = category.IsActive,
+                DisplayOrder = category.DisplayOrder,
+                CreatedAt = category.CreatedAt,
+                UpdatedAt = category.UpdatedAt,
+                ServicesCount = serviceCount
+            };
+        }
+
+        public async Task<CategoryDto?> UploadImageAsync(int id, Stream imageStream, string fileName, CancellationToken cancellationToken = default)
+        {
+            var category = await _unitOfWork.Repository<Category>().GetByIdAsync(id, cancellationToken);
+            if (category == null) return null;
+
+            var oldImageUrl = category.ImageUrl;
+
+            var newImageUrl = await _fileService.SaveFileAsync(imageStream, fileName, "categories", cancellationToken);
+            category.ImageUrl = newImageUrl;
+            category.UpdatedAt = DateTime.UtcNow;
+
+            _unitOfWork.Repository<Category>().Update(category);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            // Clean up old uploaded file if it was in the uploads directory
+            if (!string.IsNullOrWhiteSpace(oldImageUrl) && oldImageUrl.StartsWith("/uploads/categories/"))
+            {
+                _fileService.DeleteFile(oldImageUrl);
+            }
+
+            var serviceCount = await _unitOfWork.Repository<Service>()
+                .CountAsync(s => s.CategoryId == category.Id, cancellationToken);
+
+            return new CategoryDto
+            {
+                Id = category.Id,
+                Name = category.Name,
+                Description = category.Description,
+                ImageUrl = category.ImageUrl,
+                IsActive = category.IsActive,
+                DisplayOrder = category.DisplayOrder,
+                CreatedAt = category.CreatedAt,
+                UpdatedAt = category.UpdatedAt,
+                ServicesCount = serviceCount
+            };
+        }
+
+        public async Task<bool> DeleteAsync(int id, bool archiveOnly = true, CancellationToken cancellationToken = default)
+        {
+            var category = await _unitOfWork.Repository<Category>().GetByIdAsync(id, cancellationToken);
+            if (category == null) return false;
+
+            if (archiveOnly)
+            {
+                // Soft delete / archive: Preserves existing services and historical bookings automatically
+                category.IsActive = false;
+                category.UpdatedAt = DateTime.UtcNow;
+                _unitOfWork.Repository<Category>().Update(category);
+                await _unitOfWork.CompleteAsync(cancellationToken);
+                return true;
+            }
+
+            // Hard delete request: Enforce business rule to protect existing services
+            var hasServices = await _unitOfWork.Repository<Service>()
+                .AnyAsync(s => s.CategoryId == id, cancellationToken);
+
+            if (hasServices)
+            {
+                throw new InvalidOperationException("Cannot permanently delete category with associated services. Archive or deactivate the category instead.");
+            }
+
+            _unitOfWork.Repository<Category>().Delete(category);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+            return true;
+        }
+    }
+}
+
+
+===== D:\Projects\Car-Brand\Limousine-Backend\Limousine.Application\Services\ServiceManagementService.cs =====
+using Limousine.Application.DTOs;
+using Limousine.Application.Interfaces;
+using Limousine.Core.Entities;
+using Limousine.Core.Interfaces.Repositories;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Limousine.Application.Services
+{
+    public class ServiceManagementService : IServiceManagementService
+    {
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IFileService _fileService;
+        private readonly ICurrentLanguageService _languageService;
+        private readonly ILocalizationService _localizationService;
+
+        public ServiceManagementService(
+            IUnitOfWork unitOfWork,
+            IFileService fileService,
+            ICurrentLanguageService languageService,
+            ILocalizationService localizationService)
+        {
+            _unitOfWork = unitOfWork;
+            _fileService = fileService;
+            _languageService = languageService;
+            _localizationService = localizationService;
+        }
+
+        public async Task<IReadOnlyList<ServiceDto>> GetAllAsync(int? categoryId = null, string? searchTerm = null, bool? activeOnly = null, CancellationToken cancellationToken = default)
+        {
+            return await GetAllAsync(new ServiceFilterQueryDto
+            {
+                CategoryId = categoryId,
+                Search = searchTerm,
+                ActiveOnly = activeOnly
+            }, cancellationToken);
+        }
+
+        public async Task<IReadOnlyList<ServiceDto>> GetAllAsync(ServiceFilterQueryDto filter, CancellationToken cancellationToken = default)
+        {
+            var services = await _unitOfWork.Repository<Service>().GetAllAsync(cancellationToken);
+            var categories = await _unitOfWork.Repository<Category>().GetAllAsync(cancellationToken);
+            var serviceTranslations = await _unitOfWork.Repository<ServiceTranslation>().GetAllAsync(cancellationToken);
+            var categoryTranslations = await _unitOfWork.Repository<CategoryTranslation>().GetAllAsync(cancellationToken);
+
+            var currentLang = _languageService.CurrentLanguage;
+
+            var serviceTransLookup = serviceTranslations
+                .GroupBy(t => t.ServiceId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            var catTransLookup = categoryTranslations
+                .GroupBy(t => t.CategoryId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            string ResolveCatName(Category c)
+            {
+                if (catTransLookup.TryGetValue(c.Id, out var transList))
+                {
+                    if (currentLang == "fr" || currentLang == "ar")
+                    {
+                        var localized = transList.FirstOrDefault(t => t.LanguageCode == currentLang);
+                        if (localized != null && !string.IsNullOrWhiteSpace(localized.Name)) return localized.Name;
+                    }
+                    var en = transList.FirstOrDefault(t => t.LanguageCode == "en");
+                    if (en != null && !string.IsNullOrWhiteSpace(en.Name)) return en.Name;
+                }
+                return c.Name;
+            }
+
+            var activeCategoryIds = categories.Where(c => c.IsActive).Select(c => c.Id).ToHashSet();
+            var categoryDict = categories.ToDictionary(c => c.Id, c => ResolveCatName(c));
+
+            var query = services.AsEnumerable();
+
+            // Business rule: Only active services under active categories should be returned for public display
+            var effectiveActiveOnly = filter.ActiveOnly ?? true;
+            if (effectiveActiveOnly)
+            {
+                query = query.Where(s => s.IsActive && activeCategoryIds.Contains(s.CategoryId));
+            }
+
+            // 1. Filter by Category ID
+            if (filter.CategoryId.HasValue)
+            {
+                if (effectiveActiveOnly && !activeCategoryIds.Contains(filter.CategoryId.Value))
+                {
+                    return Array.Empty<ServiceDto>();
+                }
+                query = query.Where(s => s.CategoryId == filter.CategoryId.Value);
+            }
+
+            // 2. Filter by Category Name (case-insensitive)
+            if (!string.IsNullOrWhiteSpace(filter.Category))
+            {
+                var catNameFilter = filter.Category.Trim().ToLowerInvariant();
+                var matchingCatIds = categories
+                    .Where(c => (!effectiveActiveOnly || c.IsActive) && c.Name.ToLowerInvariant().Contains(catNameFilter))
+                    .Select(c => c.Id)
+                    .ToHashSet();
+
+                if (!matchingCatIds.Any())
+                {
+                    return Array.Empty<ServiceDto>();
+                }
+
+                query = query.Where(s => matchingCatIds.Contains(s.CategoryId));
+            }
+
+            // 3. Search: Service Name, Service Description, Category Name (case-insensitive)
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                var term = filter.Search.Trim().ToLowerInvariant();
+                query = query.Where(s =>
+                    (s.Name != null && s.Name.ToLowerInvariant().Contains(term)) ||
+                    (s.Description != null && s.Description.ToLowerInvariant().Contains(term)) ||
+                    (categoryDict.TryGetValue(s.CategoryId, out var catName) && catName.ToLowerInvariant().Contains(term)) ||
+                    (s.FromLocation != null && s.FromLocation.ToLowerInvariant().Contains(term)) ||
+                    (s.ToLocation != null && s.ToLocation.ToLowerInvariant().Contains(term)));
+            }
+
+            // 4. Optional Additional Filters
+            if (filter.MinPrice.HasValue)
+            {
+                query = query.Where(s => s.Price >= filter.MinPrice.Value);
+            }
+
+            if (filter.MaxPrice.HasValue)
+            {
+                query = query.Where(s => s.Price <= filter.MaxPrice.Value);
+            }
+
+            if (filter.AllowVehicleSelection.HasValue)
+            {
+                query = query.Where(s => s.AllowVehicleSelection == filter.AllowVehicleSelection.Value);
+            }
+
+            // 5. Sorting (default: DisplayOrder ASC, Name ASC)
+            query = (filter.SortBy?.ToLowerInvariant()) switch
+            {
+                "priceasc" or "price_asc" or "price" => query.OrderBy(s => s.Price ?? decimal.MaxValue).ThenBy(s => s.DisplayOrder),
+                "pricedesc" or "price_desc" => query.OrderByDescending(s => s.Price ?? 0).ThenBy(s => s.DisplayOrder),
+                "name" or "nameasc" => query.OrderBy(s => s.Name),
+                "namedesc" => query.OrderByDescending(s => s.Name),
+                _ => query.OrderBy(s => s.DisplayOrder).ThenBy(s => s.Name)
+            };
+
+            var sorted = query.ToList();
+
+            var bookings = await _unitOfWork.BookingRequests.GetAllAsync(cancellationToken);
+            var bookingCounts = bookings
+                .GroupBy(b => b.ServiceId)
+                .ToDictionary(g => g.Key, g => g.Count());
+
+            (string Name, string? Description) ResolveServiceText(Service s)
+            {
+                if (serviceTransLookup.TryGetValue(s.Id, out var transList))
+                {
+                    if (currentLang == "fr" || currentLang == "ar")
+                    {
+                        var localized = transList.FirstOrDefault(t => t.LanguageCode == currentLang);
+                        if (localized != null && !string.IsNullOrWhiteSpace(localized.Name))
+                        {
+                            return (localized.Name, localized.Description ?? s.Description);
+                        }
+                    }
+                    var en = transList.FirstOrDefault(t => t.LanguageCode == "en");
+                    if (en != null && !string.IsNullOrWhiteSpace(en.Name))
+                    {
+                        return (en.Name, en.Description ?? s.Description);
+                    }
+                }
+                return (s.Name, s.Description);
+            }
+
+            (string? PageContent, string? ButtonText) ResolveServiceExtra(Service s)
+            {
+                if (!serviceTransLookup.TryGetValue(s.Id, out var list)) return (null, null);
+                var tr = list.FirstOrDefault(t => t.LanguageCode == currentLang)
+                         ?? list.FirstOrDefault(t => t.LanguageCode == "en");
+                return (tr?.PageContent, tr?.ButtonText);
+            }
+
+            return sorted.Select(s =>
+            {
+                var (svcName, svcDesc) = ResolveServiceText(s);
+                var (svcPage, svcButton) = ResolveServiceExtra(s);
+                var translationsDict = serviceTransLookup.TryGetValue(s.Id, out var sTrans)
+                    ? sTrans
+                        .GroupBy(t => t.LanguageCode)
+                        .ToDictionary(g => g.Key, g => new EntityTranslationDto
+                        {
+                            Name = g.First().Name,
+                            Description = g.First().Description,
+                            PageContent = g.First().PageContent,
+                            ButtonText = g.First().ButtonText
+                        })
+                    : null;
+                return new ServiceDto
+                {
+                    Id = s.Id,
+                    CategoryId = s.CategoryId,
+                    CategoryName = categoryDict.TryGetValue(s.CategoryId, out var name) ? name : string.Empty,
+                    Name = svcName,
+                    Description = svcDesc,
+                    ImageUrl = s.ImageUrl,
+                    Price = s.Price,
+                    FromLocation = s.FromLocation,
+                    ToLocation = s.ToLocation,
+                    IsActive = s.IsActive,
+                    AllowVehicleSelection = s.AllowVehicleSelection,
+                    DisplayOrder = s.DisplayOrder,
+
+                    DurationHours = s.DurationHours,
+                    CreatedAt = s.CreatedAt,
+                    UpdatedAt = s.UpdatedAt,
+        Slug = s.Slug,
+        GalleryJson = s.GalleryJson,
+                    PageContent = svcPage,
+                    ButtonText = svcButton,
+                    TotalBookings = bookingCounts.TryGetValue(s.Id, out var count) ? count : 0,
+                    Translations = translationsDict
+                };
+            }).ToList();
+        }
+
+        public async Task<ServiceDto?> GetByIdAsync(int id, bool? activeOnly = null, CancellationToken cancellationToken = default)
+        {
+            var service = await _unitOfWork.Repository<Service>().GetByIdAsync(id, cancellationToken);
+            if (service == null) return null;
+
+            var category = await _unitOfWork.Repository<Category>().GetByIdAsync(service.CategoryId, cancellationToken);
+
+            if (activeOnly.HasValue && activeOnly.Value)
+            {
+                if (!service.IsActive || category == null || !category.IsActive)
+                {
+                    return null;
+                }
+            }
+
+            var currentLang = _languageService.CurrentLanguage;
+            var serviceTranslations = await _unitOfWork.Repository<ServiceTranslation>()
+                .FindAsync(t => t.ServiceId == service.Id, cancellationToken);
+            var categoryTranslations = category != null
+                ? await _unitOfWork.Repository<CategoryTranslation>().FindAsync(t => t.CategoryId == category.Id, cancellationToken)
+                : Array.Empty<CategoryTranslation>();
+
+            string svcName = service.Name;
+            string? svcDesc = service.Description;
+            if (currentLang == "fr" || currentLang == "ar")
+            {
+                var localized = serviceTranslations.FirstOrDefault(t => t.LanguageCode == currentLang);
+                if (localized != null && !string.IsNullOrWhiteSpace(localized.Name))
+                {
+                    svcName = localized.Name;
+                    svcDesc = localized.Description ?? service.Description;
+                }
+                else
+                {
+                    var en = serviceTranslations.FirstOrDefault(t => t.LanguageCode == "en");
+                    if (en != null && !string.IsNullOrWhiteSpace(en.Name))
+                    {
+                        svcName = en.Name;
+                        svcDesc = en.Description ?? service.Description;
+                    }
+                }
+            }
+            else
+            {
+                var en = serviceTranslations.FirstOrDefault(t => t.LanguageCode == "en");
+                if (en != null && !string.IsNullOrWhiteSpace(en.Name))
+                {
+                    svcName = en.Name;
+                    svcDesc = en.Description ?? service.Description;
+                }
+            }
+
+            var tr = serviceTranslations.FirstOrDefault(t => t.LanguageCode == currentLang) ?? serviceTranslations.FirstOrDefault(t => t.LanguageCode == "en");
+        string catName = category?.Name ?? string.Empty;
+            if (category != null)
+            {
+                if (currentLang == "fr" || currentLang == "ar")
+                {
+                    var localizedCat = categoryTranslations.FirstOrDefault(t => t.LanguageCode == currentLang);
+                    if (localizedCat != null && !string.IsNullOrWhiteSpace(localizedCat.Name))
+                    {
+                        catName = localizedCat.Name;
+                    }
+                    else
+                    {
+                        var enCat = categoryTranslations.FirstOrDefault(t => t.LanguageCode == "en");
+                        if (enCat != null && !string.IsNullOrWhiteSpace(enCat.Name)) catName = enCat.Name;
+                    }
+                }
+                else
+                {
+                    var enCat = categoryTranslations.FirstOrDefault(t => t.LanguageCode == "en");
+                    if (enCat != null && !string.IsNullOrWhiteSpace(enCat.Name)) catName = enCat.Name;
+                }
+            }
+
+            var bookingCount = await _unitOfWork.BookingRequests.CountAsync(b => b.ServiceId == service.Id, cancellationToken);
+            var translationsDict = serviceTranslations
+                .GroupBy(t => t.LanguageCode)
+                .ToDictionary(g => g.Key, g => new EntityTranslationDto
+                {
+                    Name = g.First().Name,
+                    Description = g.First().Description
+                });
+
+            return new ServiceDto
+            {
+                Id = service.Id,
+                CategoryId = service.CategoryId,
+                CategoryName = catName,
+        PageContent = tr?.PageContent,
+        ButtonText = tr?.ButtonText,
+                Name = svcName,
+                Description = svcDesc,
+                ImageUrl = service.ImageUrl,
+                Price = service.Price,
+                FromLocation = service.FromLocation,
+                ToLocation = service.ToLocation,
+                IsActive = service.IsActive,
+                AllowVehicleSelection = service.AllowVehicleSelection,
+                DisplayOrder = service.DisplayOrder,
+
+                DurationHours = service.DurationHours,
+                CreatedAt = service.CreatedAt,
+                UpdatedAt = service.UpdatedAt,
+        Slug = service.Slug,
+        GalleryJson = service.GalleryJson,
+                TotalBookings = bookingCount,
+                Translations = activeOnly == false
+                    ? serviceTranslations
+                        .GroupBy(x => x.LanguageCode.ToLowerInvariant())
+                        .ToDictionary(g => g.Key, g => new EntityTranslationDto
+                        {
+                            Name = g.First().Name,
+                            Description = g.First().Description,
+                            PageContent = g.First().PageContent,
+                            ButtonText = g.First().ButtonText
+                        })
+                    : null
+            };
+        }
+
+        public async Task<ServiceDto?> GetBySlugAsync(string slug, CancellationToken cancellationToken = default)
+        {
+            var key = slug.Trim().ToLowerInvariant();
+            var svc = await _unitOfWork.Repository<Service>().FirstOrDefaultAsync(x => x.Slug == key, cancellationToken);
+            if (svc == null) return null;
+            return await GetByIdAsync(svc.Id, true, cancellationToken);
+        }
+        
+        public async Task<ServiceDto> CreateAsync(CreateServiceDto dto, CancellationToken cancellationToken = default)
+        {
+            var category = await _unitOfWork.Repository<Category>().GetByIdAsync(dto.CategoryId, cancellationToken);
+            if (category == null)
+            {
+                throw new InvalidOperationException($"Category with ID {dto.CategoryId} does not exist.");
+            }
+
+            string serviceName = dto.Name;
+            string? serviceDesc = dto.Description;
+
+            if (dto.Translations != null && dto.Translations.Count > 0)
+            {
+                if (!dto.Translations.TryGetValue("en", out var enTrans) || string.IsNullOrWhiteSpace(enTrans?.Name))
+                {
+                    throw new InvalidOperationException(_localizationService.GetMessage("Services.EnglishRequired"));
+                }
+                serviceName = enTrans.Name.Trim();
+                serviceDesc = enTrans.Description?.Trim();
+            }
+            else if (string.IsNullOrWhiteSpace(serviceName))
+            {
+                throw new InvalidOperationException(_localizationService.GetMessage("Services.EnglishRequired"));
+            }
+
+            var existingService = await _unitOfWork.Repository<Service>()
+                .FirstOrDefaultAsync(s => s.CategoryId == dto.CategoryId && s.Name.ToLower() == serviceName.ToLower(), cancellationToken);
+
+            if (existingService != null)
+            {
+                throw new InvalidOperationException($"A service with the name '{serviceName}' already exists in this category.");
+            }
+
+            var service = new Service
+            {
+                CategoryId = dto.CategoryId,
+                Name = serviceName,
+                Description = serviceDesc,
+                ImageUrl = dto.ImageUrl?.Trim() ?? string.Empty,
+                Price = dto.Price,
+                FromLocation = dto.FromLocation?.Trim(),
+                ToLocation = dto.ToLocation?.Trim(),
+                IsActive = dto.IsActive,
+                AllowVehicleSelection = dto.AllowVehicleSelection,
+                DisplayOrder = dto.DisplayOrder,
+                DurationHours = dto.DurationHours,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = null,
+        Slug = string.IsNullOrWhiteSpace(dto.Slug) ? null : dto.Slug.Trim().ToLowerInvariant(),
+        GalleryJson = dto.GalleryJson
+            };
+
+            await _unitOfWork.Repository<Service>().AddAsync(service, cancellationToken);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            // Save translations
+            if (dto.Translations != null && dto.Translations.Count > 0)
+            {
+                foreach (var (langCode, trans) in dto.Translations)
+                {
+                    if (!string.IsNullOrWhiteSpace(trans.Name))
+                    {
+                        await _unitOfWork.Repository<ServiceTranslation>().AddAsync(new ServiceTranslation
+                        {
+                            ServiceId = service.Id,
+                            LanguageCode = langCode.ToLowerInvariant(),
+                            Name = trans.Name.Trim(),
+                            Description = trans.Description?.Trim(),
+        PageContent = trans.PageContent?.Trim(),
+        ButtonText = trans.ButtonText?.Trim()
+                        }, cancellationToken);
+                    }
+                }
+            }
+            else
+            {
+                await _unitOfWork.Repository<ServiceTranslation>().AddAsync(new ServiceTranslation
+                {
+                    ServiceId = service.Id,
+                    LanguageCode = "en",
+                    Name = service.Name,
+                    Description = service.Description
+                }, cancellationToken);
+            }
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            return new ServiceDto
+            {
+                Id = service.Id,
+                CategoryId = service.CategoryId,
+                CategoryName = category.Name,
+                Name = service.Name,
+                Description = service.Description,
+                ImageUrl = service.ImageUrl,
+                Price = service.Price,
+                FromLocation = service.FromLocation,
+                ToLocation = service.ToLocation,
+                IsActive = service.IsActive,
+                AllowVehicleSelection = service.AllowVehicleSelection,
+                DisplayOrder = service.DisplayOrder,
+
+                DurationHours = service.DurationHours,
+                CreatedAt = service.CreatedAt,
+                UpdatedAt = service.UpdatedAt,
+        Slug = service.Slug,
+        GalleryJson = service.GalleryJson,
+                TotalBookings = 0
+            };
+        }
+
+        public async Task<ServiceDto?> UpdateAsync(int id, UpdateServiceDto dto, CancellationToken cancellationToken = default)
+        {
+            var service = await _unitOfWork.Repository<Service>().GetByIdAsync(id, cancellationToken);
+            if (service == null) return null;
+
+            var category = await _unitOfWork.Repository<Category>().GetByIdAsync(dto.CategoryId, cancellationToken);
+            if (category == null)
+            {
+                throw new InvalidOperationException($"Category with ID {dto.CategoryId} does not exist.");
+            }
+
+            string serviceName = dto.Name;
+            string? serviceDesc = dto.Description;
+
+            if (dto.Translations != null && dto.Translations.Count > 0)
+            {
+                if (!dto.Translations.TryGetValue("en", out var enTrans) || string.IsNullOrWhiteSpace(enTrans?.Name))
+                {
+                    throw new InvalidOperationException(_localizationService.GetMessage("Services.EnglishRequired"));
+                }
+                serviceName = enTrans.Name.Trim();
+                serviceDesc = enTrans.Description?.Trim();
+            }
+            else if (string.IsNullOrWhiteSpace(serviceName))
+            {
+                serviceName = service.Name;
+            }
+
+            var duplicate = await _unitOfWork.Repository<Service>()
+                .FirstOrDefaultAsync(s => s.Id != id && s.CategoryId == dto.CategoryId && s.Name.ToLower() == serviceName.ToLower(), cancellationToken);
+
+            if (duplicate != null)
+            {
+                throw new InvalidOperationException($"Another service with the name '{serviceName}' already exists in this category.");
+            }
+
+            service.CategoryId = dto.CategoryId;
+            service.Name = serviceName;
+            service.Description = serviceDesc;
+            if (!string.IsNullOrWhiteSpace(dto.ImageUrl))
+            {
+                service.ImageUrl = dto.ImageUrl.Trim();
+            }
+            service.Price = dto.Price;
+            service.FromLocation = dto.FromLocation?.Trim();
+            service.ToLocation = dto.ToLocation?.Trim();
+            service.IsActive = dto.IsActive;
+            service.AllowVehicleSelection = dto.AllowVehicleSelection;
+            service.DisplayOrder = dto.DisplayOrder;
+            service.DurationHours = dto.DurationHours;
+        service.Slug = string.IsNullOrWhiteSpace(dto.Slug) ? null : dto.Slug.Trim().ToLowerInvariant();
+        service.GalleryJson = dto.GalleryJson;
+            service.UpdatedAt = DateTime.UtcNow;
+
+            _unitOfWork.Repository<Service>().Update(service);
+
+            // Update translations
+            var existingTranslations = await _unitOfWork.Repository<ServiceTranslation>()
+                .FindAsync(t => t.ServiceId == service.Id, cancellationToken);
+
+            if (dto.Translations != null && dto.Translations.Count > 0)
+            {
+                foreach (var (code, trans) in dto.Translations)
+                {
+                    var existing = existingTranslations.FirstOrDefault(t => t.LanguageCode == code.ToLowerInvariant());
+                    if (existing != null)
+                    {
+                        existing.Name = trans.Name.Trim();
+                        existing.Description = trans.Description?.Trim();
+        existing.PageContent = trans.PageContent?.Trim();
+        existing.ButtonText = trans.ButtonText?.Trim();
+                        _unitOfWork.Repository<ServiceTranslation>().Update(existing);
+                    }
+                    else if (!string.IsNullOrWhiteSpace(trans.Name))
+                    {
+                        await _unitOfWork.Repository<ServiceTranslation>().AddAsync(new ServiceTranslation
+                        {
+                            ServiceId = service.Id,
+                            LanguageCode = code.ToLowerInvariant(),
+                            Name = trans.Name.Trim(),
+                            Description = trans.Description?.Trim(),
+        PageContent = trans.PageContent?.Trim(),
+        ButtonText = trans.ButtonText?.Trim()
+                        }, cancellationToken);
+                    }
+                }
+            }
+
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            var bookingCount = await _unitOfWork.BookingRequests.CountAsync(b => b.ServiceId == service.Id, cancellationToken);
+
+            return new ServiceDto
+            {
+                Id = service.Id,
+                CategoryId = service.CategoryId,
+                CategoryName = category.Name,
+                Name = service.Name,
+                Description = service.Description,
+                ImageUrl = service.ImageUrl,
+                Price = service.Price,
+                FromLocation = service.FromLocation,
+                ToLocation = service.ToLocation,
+                IsActive = service.IsActive,
+                AllowVehicleSelection = service.AllowVehicleSelection,
+                DisplayOrder = service.DisplayOrder,
+
+                DurationHours = service.DurationHours,
+                CreatedAt = service.CreatedAt,
+                UpdatedAt = service.UpdatedAt,
+        Slug = service.Slug,
+        GalleryJson = service.GalleryJson,
+                TotalBookings = bookingCount
+            };
+        }
+
+        public async Task<ServiceDto?> SetStatusAsync(int id, bool isActive, CancellationToken cancellationToken = default)
+        {
+            var service = await _unitOfWork.Repository<Service>().GetByIdAsync(id, cancellationToken);
+            if (service == null) return null;
+
+            service.IsActive = isActive;
+            service.UpdatedAt = DateTime.UtcNow;
+
+            _unitOfWork.Repository<Service>().Update(service);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            var category = await _unitOfWork.Repository<Category>().GetByIdAsync(service.CategoryId, cancellationToken);
+            var bookingCount = await _unitOfWork.BookingRequests.CountAsync(b => b.ServiceId == service.Id, cancellationToken);
+
+            return new ServiceDto
+            {
+                Id = service.Id,
+                CategoryId = service.CategoryId,
+                CategoryName = category?.Name ?? string.Empty,
+                Name = service.Name,
+                Description = service.Description,
+                ImageUrl = service.ImageUrl,
+                Price = service.Price,
+                FromLocation = service.FromLocation,
+                ToLocation = service.ToLocation,
+                IsActive = service.IsActive,
+                DisplayOrder = service.DisplayOrder,
+
+                DurationHours = service.DurationHours,
+                CreatedAt = service.CreatedAt,
+                UpdatedAt = service.UpdatedAt,
+        Slug = service.Slug,
+        GalleryJson = service.GalleryJson,
+                AllowVehicleSelection = service.AllowVehicleSelection,
+                TotalBookings = bookingCount
+            };
+        }
+
+        public async Task<ServiceDto?> UpdateDisplayOrderAsync(int id, int displayOrder, CancellationToken cancellationToken = default)
+        {
+            var service = await _unitOfWork.Repository<Service>().GetByIdAsync(id, cancellationToken);
+            if (service == null) return null;
+
+            service.DisplayOrder = displayOrder;
+            service.UpdatedAt = DateTime.UtcNow;
+
+            _unitOfWork.Repository<Service>().Update(service);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            var category = await _unitOfWork.Repository<Category>().GetByIdAsync(service.CategoryId, cancellationToken);
+            var bookingCount = await _unitOfWork.BookingRequests.CountAsync(b => b.ServiceId == service.Id, cancellationToken);
+
+            return new ServiceDto
+            {
+                Id = service.Id,
+                CategoryId = service.CategoryId,
+                CategoryName = category?.Name ?? string.Empty,
+                Name = service.Name,
+                Description = service.Description,
+                ImageUrl = service.ImageUrl,
+                Price = service.Price,
+                FromLocation = service.FromLocation,
+                ToLocation = service.ToLocation,
+                IsActive = service.IsActive,
+                DisplayOrder = service.DisplayOrder,
+
+                DurationHours = service.DurationHours,
+                CreatedAt = service.CreatedAt,
+                UpdatedAt = service.UpdatedAt,
+        Slug = service.Slug,
+        GalleryJson = service.GalleryJson,
+                AllowVehicleSelection = service.AllowVehicleSelection,
+                TotalBookings = bookingCount
+            };
+        }
+
+        public async Task<ServiceDto?> UploadImageAsync(int id, Stream imageStream, string fileName, CancellationToken cancellationToken = default)
+        {
+            var service = await _unitOfWork.Repository<Service>().GetByIdAsync(id, cancellationToken);
+            if (service == null) return null;
+
+            var oldImageUrl = service.ImageUrl;
+
+            var newImageUrl = await _fileService.SaveFileAsync(imageStream, fileName, "services", cancellationToken);
+            service.ImageUrl = newImageUrl;
+            service.UpdatedAt = DateTime.UtcNow;
+
+            _unitOfWork.Repository<Service>().Update(service);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            // Clean up old uploaded image if it was stored in local uploads
+            if (!string.IsNullOrWhiteSpace(oldImageUrl) && oldImageUrl.StartsWith("/uploads/services/"))
+            {
+                _fileService.DeleteFile(oldImageUrl);
+            }
+
+            var category = await _unitOfWork.Repository<Category>().GetByIdAsync(service.CategoryId, cancellationToken);
+            var bookingCount = await _unitOfWork.BookingRequests.CountAsync(b => b.ServiceId == service.Id, cancellationToken);
+
+            return new ServiceDto
+            {
+                Id = service.Id,
+                CategoryId = service.CategoryId,
+                CategoryName = category?.Name ?? string.Empty,
+                Name = service.Name,
+                Description = service.Description,
+                ImageUrl = service.ImageUrl,
+                Price = service.Price,
+                FromLocation = service.FromLocation,
+                ToLocation = service.ToLocation,
+                IsActive = service.IsActive,
+                AllowVehicleSelection = service.AllowVehicleSelection,
+                DisplayOrder = service.DisplayOrder,
+
+                DurationHours = service.DurationHours,
+                CreatedAt = service.CreatedAt,
+                UpdatedAt = service.UpdatedAt,
+        Slug = service.Slug,
+        GalleryJson = service.GalleryJson,
+                TotalBookings = bookingCount
+            };
+        }
+
+        public async Task<bool> DeleteAsync(int id, bool archiveOnly = true, CancellationToken cancellationToken = default)
+        {
+            var service = await _unitOfWork.Repository<Service>().GetByIdAsync(id, cancellationToken);
+            if (service == null) return false;
+
+            if (archiveOnly)
+            {
+                // Soft delete / archive: Preserves existing historical bookings automatically
+                service.IsActive = false;
+                service.UpdatedAt = DateTime.UtcNow;
+                _unitOfWork.Repository<Service>().Update(service);
+                await _unitOfWork.CompleteAsync(cancellationToken);
+                return true;
+            }
+
+            // Hard delete request: Enforce business rule to protect historical bookings
+            var hasBookings = await _unitOfWork.BookingRequests.AnyAsync(b => b.ServiceId == id, cancellationToken);
+            if (hasBookings)
+            {
+                throw new InvalidOperationException("Cannot permanently delete service with associated historical bookings. Archive/deactivate the service instead.");
+            }
+
+            _unitOfWork.Repository<Service>().Delete(service);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+            return true;
+        }
+    }
+}
+
+
+===== D:\Projects\Car-Brand\Limousine-Backend\Limousine.Application\Services\VehicleService.cs =====
+using Limousine.Application.DTOs;
+using Limousine.Application.Interfaces;
+using Limousine.Core.Entities;
+using Limousine.Core.Enums;
+using Limousine.Core.Interfaces.Repositories;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Limousine.Application.Services
+{
+    public class VehicleService : IVehicleService
+    {
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IFileService _fileService;
+
+        public VehicleService(IUnitOfWork unitOfWork, IFileService fileService)
+        {
+            _unitOfWork = unitOfWork;
+            _fileService = fileService;
+        }
+
+        public async Task<IReadOnlyList<VehicleDto>> GetAllAsync(bool? activeOnly = null, CancellationToken cancellationToken = default)
+        {
+            var vehicles = await _unitOfWork.Vehicles.GetAllWithImagesAsync(activeOnly ?? false, cancellationToken);
+            return vehicles.Select(MapToDto).ToList();
+        }
+
+        public async Task<VehicleDto?> GetByIdAsync(int id, bool? activeOnly = null, CancellationToken cancellationToken = default)
+        {
+            var vehicle = await _unitOfWork.Vehicles.GetVehicleWithImagesAsync(id, cancellationToken);
+            if (vehicle == null) return null;
+
+            if (activeOnly.HasValue && activeOnly.Value && !vehicle.IsActive)
+            {
+                return null;
+            }
+
+            return MapToDto(vehicle);
+        }
+
+        public async Task<VehicleDto?> GetDefaultVehicleAsync(CancellationToken cancellationToken = default)
+        {
+            var vehicle = await _unitOfWork.Vehicles.GetDefaultVehicleAsync(cancellationToken);
+            return vehicle == null ? null : MapToDto(vehicle);
+        }
+
+        public async Task<DefaultVehicleDto?> GetDefaultVehicleWithAvailabilityAsync(DateTime? pickupDateTime = null, DateTime? returnDateTime = null, CancellationToken cancellationToken = default)
+        {
+            var vehicle = await _unitOfWork.Vehicles.GetDefaultVehicleAsync(cancellationToken);
+            if (vehicle == null) return null;
+
+            bool? isAvailable = null;
+            string? unavailabilityReason = null;
+
+            if (pickupDateTime.HasValue)
+            {
+                var available = await IsVehicleAvailableAsync(vehicle.Id, pickupDateTime.Value, returnDateTime, cancellationToken: cancellationToken);
+                isAvailable = available;
+                if (!available)
+                {
+                    unavailabilityReason = "Vehicle is reserved during the requested time window. Default status does not guarantee availability.";
+                }
+            }
+
+            return MapToDefaultDto(vehicle, isAvailable, unavailabilityReason);
+        }
+
+        public async Task<VehicleDto> CreateAsync(CreateVehicleDto dto, CancellationToken cancellationToken = default)
+        {
+            if (dto.IsDefault && !dto.IsActive)
+            {
+                throw new InvalidOperationException("Cannot set an inactive vehicle as the default vehicle.");
+            }
+
+            var existingWithPlate = await _unitOfWork.Vehicles
+                .FirstOrDefaultAsync(v => v.LicensePlate.ToLower() == dto.LicensePlate.Trim().ToLower(), cancellationToken);
+
+            if (existingWithPlate != null)
+            {
+                throw new InvalidOperationException($"A vehicle with license plate '{dto.LicensePlate}' already exists.");
+            }
+
+            var totalVehicles = await _unitOfWork.Vehicles.CountAsync(v => true, cancellationToken);
+            var shouldBeDefault = dto.IsDefault || totalVehicles == 0;
+
+            var vehicle = new Vehicle
+            {
+                Name = dto.Name.Trim(),
+                Description = dto.Description?.Trim(),
+                Make = dto.Make.Trim(),
+                Model = dto.Model.Trim(),
+                Year = dto.Year,
+                LicensePlate = dto.LicensePlate.Trim().ToUpperInvariant(),
+                Color = dto.Color?.Trim(),
+                PassengerCapacity = dto.PassengerCapacity,
+                LuggageCapacity = dto.LuggageCapacity,
+                PricePerHour = dto.PricePerHour,
+                PricePerKm = dto.PricePerKm,
+                Features = dto.Features?.Trim(),
+                IsActive = dto.IsActive,
+                IsDefault = shouldBeDefault,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = null
+            };
+
+            if (dto.Images != null && dto.Images.Count > 0)
+            {
+                var hasPrimary = dto.Images.Any(i => i.IsPrimary);
+                var primaryAssigned = false;
+
+                for (var i = 0; i < dto.Images.Count; i++)
+                {
+                    var imgDto = dto.Images[i];
+                    var isPrimary = false;
+
+                    if (hasPrimary)
+                    {
+                        if (imgDto.IsPrimary && !primaryAssigned)
+                        {
+                            isPrimary = true;
+                            primaryAssigned = true;
+                        }
+                    }
+                    else if (i == 0)
+                    {
+                        isPrimary = true;
+                        primaryAssigned = true;
+                    }
+
+                    vehicle.Images.Add(new VehicleImage
+                    {
+                        ImageUrl = imgDto.ImageUrl.Trim(),
+                        IsPrimary = isPrimary,
+                        DisplayOrder = imgDto.DisplayOrder != 0 ? imgDto.DisplayOrder : i + 1,
+                        CreatedAt = DateTime.UtcNow
+                    });
+                }
+            }
+
+            await _unitOfWork.Vehicles.AddAsync(vehicle, cancellationToken);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            if (shouldBeDefault)
+            {
+                await _unitOfWork.Vehicles.SetDefaultVehicleAsync(vehicle.Id, cancellationToken);
+                await _unitOfWork.CompleteAsync(cancellationToken);
+            }
+
+            var created = await _unitOfWork.Vehicles.GetVehicleWithImagesAsync(vehicle.Id, cancellationToken);
+            return MapToDto(created ?? vehicle);
+        }
+
+        public async Task<VehicleDto?> UpdateAsync(int id, UpdateVehicleDto dto, CancellationToken cancellationToken = default)
+        {
+            var vehicle = await _unitOfWork.Vehicles.GetVehicleWithImagesAsync(id, cancellationToken);
+            if (vehicle == null) return null;
+
+            var duplicatePlate = await _unitOfWork.Vehicles
+                .FirstOrDefaultAsync(v => v.Id != id && v.LicensePlate.ToLower() == dto.LicensePlate.Trim().ToLower(), cancellationToken);
+
+            if (duplicatePlate != null)
+            {
+                throw new InvalidOperationException($"Another vehicle with license plate '{dto.LicensePlate}' already exists.");
+            }
+
+            if (dto.IsDefault && !dto.IsActive)
+            {
+                throw new InvalidOperationException("Cannot set an inactive vehicle as the default vehicle.");
+            }
+
+            // If deactivating the default vehicle, fallback default to another active vehicle
+            if (!dto.IsActive && vehicle.IsDefault)
+            {
+                vehicle.IsDefault = false;
+                var nextActive = await _unitOfWork.Vehicles.FirstOrDefaultAsync(v => v.Id != id && v.IsActive, cancellationToken);
+                if (nextActive != null)
+                {
+                    nextActive.IsDefault = true;
+                    _unitOfWork.Vehicles.Update(nextActive);
+                }
+            }
+
+            vehicle.Name = dto.Name.Trim();
+            vehicle.Description = dto.Description?.Trim();
+            vehicle.Make = dto.Make.Trim();
+            vehicle.Model = dto.Model.Trim();
+            vehicle.Year = dto.Year;
+            vehicle.LicensePlate = dto.LicensePlate.Trim().ToUpperInvariant();
+            vehicle.Color = dto.Color?.Trim();
+            vehicle.PassengerCapacity = dto.PassengerCapacity;
+            vehicle.LuggageCapacity = dto.LuggageCapacity;
+            vehicle.PricePerHour = dto.PricePerHour;
+            vehicle.PricePerKm = dto.PricePerKm;
+            vehicle.Features = dto.Features?.Trim();
+            vehicle.IsActive = dto.IsActive;
+            vehicle.UpdatedAt = DateTime.UtcNow;
+
+            _unitOfWork.Vehicles.Update(vehicle);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            if (dto.IsDefault && dto.IsActive)
+            {
+                await _unitOfWork.Vehicles.SetDefaultVehicleAsync(vehicle.Id, cancellationToken);
+                await _unitOfWork.CompleteAsync(cancellationToken);
+            }
+
+            var updated = await _unitOfWork.Vehicles.GetVehicleWithImagesAsync(vehicle.Id, cancellationToken);
+            return MapToDto(updated ?? vehicle);
+        }
+
+        public async Task<VehicleDto?> SetStatusAsync(int id, bool isActive, CancellationToken cancellationToken = default)
+        {
+            var vehicle = await _unitOfWork.Vehicles.GetVehicleWithImagesAsync(id, cancellationToken);
+            if (vehicle == null) return null;
+
+            vehicle.IsActive = isActive;
+            vehicle.UpdatedAt = DateTime.UtcNow;
+
+            // If deactivating the default vehicle, fallback default to another active vehicle
+            if (!isActive && vehicle.IsDefault)
+            {
+                vehicle.IsDefault = false;
+                var nextActive = await _unitOfWork.Vehicles.FirstOrDefaultAsync(v => v.Id != id && v.IsActive, cancellationToken);
+                if (nextActive != null)
+                {
+                    nextActive.IsDefault = true;
+                    _unitOfWork.Vehicles.Update(nextActive);
+                }
+            }
+
+            _unitOfWork.Vehicles.Update(vehicle);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            return MapToDto(vehicle);
+        }
+
+        public async Task<bool> SetDefaultAsync(int id, CancellationToken cancellationToken = default)
+        {
+            var vehicle = await _unitOfWork.Vehicles.GetByIdAsync(id, cancellationToken);
+            if (vehicle == null) return false;
+
+            if (!vehicle.IsActive)
+            {
+                throw new InvalidOperationException("Cannot set an inactive vehicle as the default vehicle.");
+            }
+
+            await _unitOfWork.Vehicles.SetDefaultVehicleAsync(id, cancellationToken);
+            vehicle.UpdatedAt = DateTime.UtcNow;
+            await _unitOfWork.CompleteAsync(cancellationToken);
+            return true;
+        }
+
+        public async Task<IReadOnlyList<VehicleImageDto>> GetVehicleImagesAsync(int vehicleId, CancellationToken cancellationToken = default)
+        {
+            var vehicle = await _unitOfWork.Vehicles.GetVehicleWithImagesAsync(vehicleId, cancellationToken);
+            if (vehicle == null)
+            {
+                return new List<VehicleImageDto>();
+            }
+
+            return vehicle.Images
+                .OrderBy(img => img.DisplayOrder)
+                .ThenBy(img => img.Id)
+                .Select(img => new VehicleImageDto
+                {
+                    Id = img.Id,
+                    VehicleId = img.VehicleId,
+                    ImageUrl = img.ImageUrl,
+                    IsPrimary = img.IsPrimary,
+                    DisplayOrder = img.DisplayOrder,
+                    CreatedAt = img.CreatedAt
+                }).ToList();
+        }
+
+        public async Task<VehicleImageDto?> GetPrimaryImageAsync(int vehicleId, CancellationToken cancellationToken = default)
+        {
+            var vehicle = await _unitOfWork.Vehicles.GetVehicleWithImagesAsync(vehicleId, cancellationToken);
+            if (vehicle == null || !vehicle.Images.Any())
+            {
+                return null;
+            }
+
+            var primary = vehicle.Images.FirstOrDefault(i => i.IsPrimary)
+                          ?? vehicle.Images.OrderBy(i => i.DisplayOrder).ThenBy(i => i.Id).FirstOrDefault();
+
+            if (primary == null) return null;
+
+            return new VehicleImageDto
+            {
+                Id = primary.Id,
+                VehicleId = primary.VehicleId,
+                ImageUrl = primary.ImageUrl,
+                IsPrimary = primary.IsPrimary,
+                DisplayOrder = primary.DisplayOrder,
+                CreatedAt = primary.CreatedAt
+            };
+        }
+
+        public async Task<IReadOnlyList<VehicleImageDto>> UploadImagesAsync(int vehicleId, IEnumerable<(Stream Stream, string FileName)> files, CancellationToken cancellationToken = default)
+        {
+            var vehicle = await _unitOfWork.Vehicles.GetVehicleWithImagesAsync(vehicleId, cancellationToken);
+            if (vehicle == null)
+            {
+                throw new InvalidOperationException($"Vehicle with ID {vehicleId} does not exist.");
+            }
+
+            var maxDisplayOrder = vehicle.Images.Any() ? vehicle.Images.Max(i => i.DisplayOrder) : 0;
+            var hasPrimaryImage = vehicle.Images.Any(i => i.IsPrimary);
+
+            var addedImages = new List<VehicleImage>();
+            var index = 0;
+
+            foreach (var (stream, fileName) in files)
+            {
+                var uploadedUrl = await _fileService.SaveFileAsync(stream, fileName, "vehicles", cancellationToken);
+                var isPrimary = !hasPrimaryImage && index == 0;
+
+                var image = new VehicleImage
+                {
+                    VehicleId = vehicleId,
+                    ImageUrl = uploadedUrl,
+                    IsPrimary = isPrimary,
+                    DisplayOrder = maxDisplayOrder + index + 1,
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                await _unitOfWork.Repository<VehicleImage>().AddAsync(image, cancellationToken);
+                vehicle.Images.Add(image);
+                addedImages.Add(image);
+                index++;
+            }
+
+            vehicle.UpdatedAt = DateTime.UtcNow;
+            _unitOfWork.Vehicles.Update(vehicle);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            return addedImages.Select(img => new VehicleImageDto
+            {
+                Id = img.Id,
+                VehicleId = img.VehicleId,
+                ImageUrl = img.ImageUrl,
+                IsPrimary = img.IsPrimary,
+                DisplayOrder = img.DisplayOrder,
+                CreatedAt = img.CreatedAt
+            }).ToList();
+        }
+
+        public async Task<VehicleImageDto> AddImageAsync(int vehicleId, CreateVehicleImageDto dto, CancellationToken cancellationToken = default)
+        {
+            var vehicle = await _unitOfWork.Vehicles.GetVehicleWithImagesAsync(vehicleId, cancellationToken);
+            if (vehicle == null)
+            {
+                throw new InvalidOperationException($"Vehicle with ID {vehicleId} does not exist.");
+            }
+
+            var shouldBePrimary = dto.IsPrimary || !vehicle.Images.Any();
+
+            if (shouldBePrimary)
+            {
+                foreach (var existing in vehicle.Images)
+                {
+                    if (existing.IsPrimary)
+                    {
+                        existing.IsPrimary = false;
+                        _unitOfWork.Repository<VehicleImage>().Update(existing);
+                    }
+                }
+            }
+
+            var maxDisplayOrder = vehicle.Images.Any() ? vehicle.Images.Max(i => i.DisplayOrder) : 0;
+            var displayOrder = dto.DisplayOrder != 0 ? dto.DisplayOrder : maxDisplayOrder + 1;
+
+            var image = new VehicleImage
+            {
+                VehicleId = vehicleId,
+                ImageUrl = dto.ImageUrl.Trim(),
+                IsPrimary = shouldBePrimary,
+                DisplayOrder = displayOrder,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await _unitOfWork.Repository<VehicleImage>().AddAsync(image, cancellationToken);
+            vehicle.Images.Add(image);
+            vehicle.UpdatedAt = DateTime.UtcNow;
+            _unitOfWork.Vehicles.Update(vehicle);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            return new VehicleImageDto
+            {
+                Id = image.Id,
+                VehicleId = image.VehicleId,
+                ImageUrl = image.ImageUrl,
+                IsPrimary = image.IsPrimary,
+                DisplayOrder = image.DisplayOrder,
+                CreatedAt = image.CreatedAt
+            };
+        }
+
+        public async Task<bool> SetPrimaryImageAsync(int vehicleId, int imageId, CancellationToken cancellationToken = default)
+        {
+            var vehicle = await _unitOfWork.Vehicles.GetVehicleWithImagesAsync(vehicleId, cancellationToken);
+            if (vehicle == null) return false;
+
+            var targetImage = vehicle.Images.FirstOrDefault(i => i.Id == imageId);
+            if (targetImage == null) return false;
+
+            foreach (var img in vehicle.Images)
+            {
+                var shouldBePrimary = (img.Id == imageId);
+                if (img.IsPrimary != shouldBePrimary)
+                {
+                    img.IsPrimary = shouldBePrimary;
+                    _unitOfWork.Repository<VehicleImage>().Update(img);
+                }
+            }
+
+            vehicle.UpdatedAt = DateTime.UtcNow;
+            _unitOfWork.Vehicles.Update(vehicle);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+            return true;
+        }
+
+        public Task<bool> SetMainImageAsync(int vehicleId, int imageId, CancellationToken cancellationToken = default)
+        {
+            return SetPrimaryImageAsync(vehicleId, imageId, cancellationToken);
+        }
+
+        public async Task<bool> ReorderImagesAsync(int vehicleId, List<VehicleImageOrderDto> orders, CancellationToken cancellationToken = default)
+        {
+            var vehicle = await _unitOfWork.Vehicles.GetVehicleWithImagesAsync(vehicleId, cancellationToken);
+            if (vehicle == null) return false;
+
+            var orderMap = orders.ToDictionary(o => o.ImageId, o => o.DisplayOrder);
+            var modified = false;
+
+            foreach (var img in vehicle.Images)
+            {
+                if (orderMap.TryGetValue(img.Id, out var newOrder) && img.DisplayOrder != newOrder)
+                {
+                    img.DisplayOrder = newOrder;
+                    _unitOfWork.Repository<VehicleImage>().Update(img);
+                    modified = true;
+                }
+            }
+
+            if (modified)
+            {
+                vehicle.UpdatedAt = DateTime.UtcNow;
+                _unitOfWork.Vehicles.Update(vehicle);
+                await _unitOfWork.CompleteAsync(cancellationToken);
+            }
+
+            return true;
+        }
+
+        public async Task<bool> DeleteImageAsync(int vehicleId, int imageId, CancellationToken cancellationToken = default)
+        {
+            var vehicle = await _unitOfWork.Vehicles.GetVehicleWithImagesAsync(vehicleId, cancellationToken);
+            if (vehicle == null) return false;
+
+            var image = vehicle.Images.FirstOrDefault(i => i.Id == imageId);
+            if (image == null) return false;
+
+            var wasPrimary = image.IsPrimary;
+
+            // Delete local file if present
+            _fileService.DeleteFile(image.ImageUrl);
+
+            _unitOfWork.Repository<VehicleImage>().Delete(image);
+            vehicle.Images.Remove(image);
+
+            // If primary was deleted, auto-promote next available image
+            if (wasPrimary && vehicle.Images.Any())
+            {
+                var nextPrimary = vehicle.Images.OrderBy(i => i.DisplayOrder).ThenBy(i => i.Id).First();
+                nextPrimary.IsPrimary = true;
+                _unitOfWork.Repository<VehicleImage>().Update(nextPrimary);
+            }
+
+            vehicle.UpdatedAt = DateTime.UtcNow;
+            _unitOfWork.Vehicles.Update(vehicle);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            return true;
+        }
+
+        public async Task<bool> DeleteImageAsync(int imageId, CancellationToken cancellationToken = default)
+        {
+            var image = await _unitOfWork.Repository<VehicleImage>().GetByIdAsync(imageId, cancellationToken);
+            if (image == null) return false;
+
+            return await DeleteImageAsync(image.VehicleId, imageId, cancellationToken);
+        }
+
+        public async Task<bool> DeleteAsync(int id, bool archiveOnly = true, CancellationToken cancellationToken = default)
+        {
+            var vehicle = await _unitOfWork.Vehicles.GetVehicleWithImagesAsync(id, cancellationToken);
+            if (vehicle == null) return false;
+
+            if (archiveOnly)
+            {
+                // Soft delete / archive
+                vehicle.IsActive = false;
+                vehicle.UpdatedAt = DateTime.UtcNow;
+
+                if (vehicle.IsDefault)
+                {
+                    vehicle.IsDefault = false;
+                    var nextActive = await _unitOfWork.Vehicles.FirstOrDefaultAsync(v => v.Id != id && v.IsActive, cancellationToken);
+                    if (nextActive != null)
+                    {
+                        nextActive.IsDefault = true;
+                        _unitOfWork.Vehicles.Update(nextActive);
+                    }
+                }
+
+                _unitOfWork.Vehicles.Update(vehicle);
+                await _unitOfWork.CompleteAsync(cancellationToken);
+                return true;
+            }
+
+            // Hard delete request: Check for associated bookings
+            var hasBookings = await _unitOfWork.BookingRequests.AnyAsync(b => b.VehicleId == id, cancellationToken);
+            if (hasBookings)
+            {
+                throw new InvalidOperationException("Cannot permanently delete vehicle with associated bookings. Deactivate/archive the vehicle instead.");
+            }
+
+            // Delete associated image files
+            if (vehicle.Images != null)
+            {
+                foreach (var img in vehicle.Images)
+                {
+                    _fileService.DeleteFile(img.ImageUrl);
+                }
+            }
+
+            _unitOfWork.Vehicles.Delete(vehicle);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+            return true;
+        }
+
+        public async Task<bool> IsVehicleAvailableAsync(int vehicleId, DateTime pickupDateTime, DateTime? returnDateTime, int? excludeBookingId = null, CancellationToken cancellationToken = default)
+        {
+            var reqStart = pickupDateTime;
+            var reqEnd = returnDateTime ?? pickupDateTime.AddHours(2);
+
+            // Buffer time: 30 minutes before and after for turnaround/cleaning/positioning
+            var bufferStart = reqStart.AddMinutes(-30);
+            var bufferEnd = reqEnd.AddMinutes(30);
+
+            var bookings = await _unitOfWork.BookingRequests.GetAllAsync(cancellationToken);
+            var conflicting = bookings.Any(b =>
+                b.VehicleId == vehicleId &&
+                (!excludeBookingId.HasValue || b.Id != excludeBookingId.Value) &&
+                b.Status != BookingStatus.Cancelled &&
+                b.Status != BookingStatus.Rejected &&
+                b.PickupDateTime < bufferEnd &&
+                (b.ReturnDateTime ?? b.PickupDateTime.AddHours(2)) > bufferStart);
+
+            return !conflicting;
+        }
+
+        public async Task<VehicleAvailabilityResponseDto> GetAvailableVehiclesAsync(AvailableVehiclesQueryDto query, CancellationToken cancellationToken = default)
+        {
+            var activeVehicles = await _unitOfWork.Vehicles.GetAllWithImagesAsync(activeOnly: true, cancellationToken);
+
+            bool vehicleSelectionEnabled = true;
+            if (query.ServiceId.HasValue && query.ServiceId.Value > 0)
+            {
+                var service = await _unitOfWork.Repository<Service>().GetByIdAsync(query.ServiceId.Value, cancellationToken);
+                if (service != null)
+                {
+                    vehicleSelectionEnabled = service.AllowVehicleSelection;
+                }
+            }
+
+            var isSingleActiveVehicle = activeVehicles.Count == 1;
+
+            var availableList = new List<AvailableVehicleDto>();
+
+            foreach (var vehicle in activeVehicles)
+            {
+                var vehicleDto = MapToDto(vehicle);
+
+                // 1. Eligibility Check
+                var isEligible = true;
+                string? ineligibilityReason = null;
+
+                if (query.NumberOfPassengers > vehicle.PassengerCapacity)
+                {
+                    isEligible = false;
+                    ineligibilityReason = $"Exceeds passenger capacity (Requested: {query.NumberOfPassengers}, Max: {vehicle.PassengerCapacity})";
+                }
+                else if (vehicle.LuggageCapacity > 0 && query.NumberOfLuggage > vehicle.LuggageCapacity)
+                {
+                    isEligible = false;
+                    ineligibilityReason = $"Exceeds luggage capacity (Requested: {query.NumberOfLuggage}, Max: {vehicle.LuggageCapacity})";
+                }
+
+                // 2. Availability Check
+                var isAvailable = await IsVehicleAvailableAsync(vehicle.Id, query.PickupDateTime, query.ReturnDateTime, cancellationToken: cancellationToken);
+                string? unavailabilityReason = isAvailable ? null : "Vehicle is reserved during the requested time window.";
+
+                var canBeSelected = isEligible && isAvailable && vehicleSelectionEnabled;
+
+                availableList.Add(new AvailableVehicleDto
+                {
+                    Vehicle = vehicleDto,
+                    IsEligible = isEligible,
+                    IsAvailable = isAvailable,
+                    CanBeSelected = canBeSelected,
+                    IneligibilityReason = ineligibilityReason,
+                    UnavailabilityReason = unavailabilityReason
+                });
+
+            }
+
+            // The default vehicle is the vehicle initially selected/displayed when a vehicle choice is required.
+            // Order availableList with the default vehicle displayed first:
+            var sortedVehicles = availableList
+                .OrderByDescending(v => v.Vehicle.IsDefault)
+                .ThenBy(v => v.Vehicle.Name)
+                .ToList();
+
+            var defaultActiveVehicle = activeVehicles.FirstOrDefault(v => v.IsDefault) ?? activeVehicles.FirstOrDefault();
+            VehicleDto? defaultVehicleDto = defaultActiveVehicle != null ? MapToDto(defaultActiveVehicle) : null;
+
+            var defaultItem = defaultActiveVehicle != null 
+                ? sortedVehicles.FirstOrDefault(v => v.Vehicle.Id == defaultActiveVehicle.Id)
+                : null;
+
+            var isDefaultAvailable = defaultItem?.IsAvailable ?? false;
+            var isDefaultEligible = defaultItem?.IsEligible ?? false;
+
+            VehicleDto? initiallySelectedVehicle = null;
+            VehicleDto? selectedVehicle = null;
+
+            if (isSingleActiveVehicle)
+            {
+                // Single vehicle: automatically selected
+                selectedVehicle = defaultVehicleDto;
+                initiallySelectedVehicle = (isDefaultAvailable && isDefaultEligible) ? defaultVehicleDto : null;
+            }
+            else
+            {
+                // Multiple vehicles:
+                // Default status does not automatically mean that the vehicle is available at every date/time.
+                // The system must not assume permanent availability based only on IsDefault.
+                if (isDefaultAvailable && isDefaultEligible)
+                {
+                    initiallySelectedVehicle = defaultVehicleDto;
+                    if (!vehicleSelectionEnabled)
+                    {
+                        selectedVehicle = defaultVehicleDto;
+                    }
+                }
+                else if (!vehicleSelectionEnabled)
+                {
+                    // Selection disabled: fallback auto-assign to first eligible & available vehicle
+                    var fallback = sortedVehicles.FirstOrDefault(v => v.IsEligible && v.IsAvailable);
+                    selectedVehicle = fallback?.Vehicle;
+                }
+            }
+
+            return new VehicleAvailabilityResponseDto
+            {
+                AutoSelected = isSingleActiveVehicle,
+                VehicleSelectionEnabled = vehicleSelectionEnabled,
+                DefaultVehicle = defaultVehicleDto,
+                IsDefaultVehicleAvailable = isDefaultAvailable,
+                InitiallySelectedVehicle = initiallySelectedVehicle,
+                SelectedVehicle = selectedVehicle,
+                AvailableVehicles = sortedVehicles
+            };
+        }
+
+        private static DefaultVehicleDto MapToDefaultDto(Vehicle vehicle, bool? isAvailable = null, string? unavailabilityReason = null)
+        {
+            var baseDto = MapToDto(vehicle);
+            return new DefaultVehicleDto
+            {
+                Id = baseDto.Id,
+                Name = baseDto.Name,
+                Description = baseDto.Description,
+                Make = baseDto.Make,
+                Model = baseDto.Model,
+                Year = baseDto.Year,
+                LicensePlate = baseDto.LicensePlate,
+                Color = baseDto.Color,
+                PassengerCapacity = baseDto.PassengerCapacity,
+                LuggageCapacity = baseDto.LuggageCapacity,
+                PricePerHour = baseDto.PricePerHour,
+                PricePerKm = baseDto.PricePerKm,
+                Features = baseDto.Features,
+                IsActive = baseDto.IsActive,
+                IsDefault = baseDto.IsDefault,
+                CreatedAt = baseDto.CreatedAt,
+                UpdatedAt = baseDto.UpdatedAt,
+                Images = baseDto.Images,
+                IsAvailable = isAvailable,
+                UnavailabilityReason = unavailabilityReason
+            };
+        }
+
+        private static VehicleDto MapToDto(Vehicle vehicle)
+        {
+            return new VehicleDto
+            {
+                Id = vehicle.Id,
+                Name = vehicle.Name,
+                Description = vehicle.Description,
+                Make = vehicle.Make,
+                Model = vehicle.Model,
+                Year = vehicle.Year,
+                LicensePlate = vehicle.LicensePlate,
+                Color = vehicle.Color,
+                PassengerCapacity = vehicle.PassengerCapacity,
+                LuggageCapacity = vehicle.LuggageCapacity,
+                PricePerHour = vehicle.PricePerHour,
+                PricePerKm = vehicle.PricePerKm,
+                Features = vehicle.Features,
+                IsActive = vehicle.IsActive,
+                IsDefault = vehicle.IsDefault,
+                CreatedAt = vehicle.CreatedAt,
+                UpdatedAt = vehicle.UpdatedAt,
+                Images = vehicle.Images?
+                    .OrderBy(img => img.DisplayOrder)
+                    .ThenBy(img => img.Id)
+                    .Select(img => new VehicleImageDto
+                    {
+                        Id = img.Id,
+                        VehicleId = img.VehicleId,
+                        ImageUrl = img.ImageUrl,
+                        IsPrimary = img.IsPrimary,
+                        DisplayOrder = img.DisplayOrder,
+                        CreatedAt = img.CreatedAt
+                    }).ToList() ?? new List<VehicleImageDto>()
+            };
+        }
+    }
+}
+
+
+===== .\Frontend\Limousine\src\app\core\services\admin-services.service.ts =====
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { API_URL } from '../tokens/api-url.token';
+import {
+  ApiResponse,
+  ServiceItem,
+  CreateServiceRequest,
+  UpdateServiceRequest,
+  UpdateServiceStatusRequest,
+  UpdateServiceDisplayOrderRequest,
+  ServiceFilterQuery
+} from '../interfaces/api.models';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AdminServicesService {
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = inject(API_URL);
+
+  private readonly endpoint = `${this.apiUrl}/admin/services`;
+  private readonly publicEndpoint = `${this.apiUrl}/Services`;
+
+  /** Uploads one gallery image and returns its path (e.g. /uploads/services/xxx.jpg) */
+  uploadGalleryImage(file: File): Observable<ApiResponse<string>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<ApiResponse<string>>(`${this.endpoint}/gallery-image`, formData);
+  }
+
+  /**
+   * Retrieves all services with optional query filters (Admin or Employee)
+   */
+  getAllServices(query?: ServiceFilterQuery, isAdmin: boolean = true): Observable<ApiResponse<ServiceItem[]>> {
+    const url = isAdmin ? this.endpoint : this.publicEndpoint;
+    let params = new HttpParams();
+    if (query) {
+      if (query.categoryId !== undefined) params = params.set('categoryId', query.categoryId.toString());
+      if (query.category) params = params.set('category', query.category);
+      if (query.search) params = params.set('search', query.search);
+      if (query.minPrice !== undefined) params = params.set('minPrice', query.minPrice.toString());
+      if (query.maxPrice !== undefined) params = params.set('maxPrice', query.maxPrice.toString());
+      if (query.allowVehicleSelection !== undefined) params = params.set('allowVehicleSelection', query.allowVehicleSelection.toString());
+      if (query.sortBy) params = params.set('sortBy', query.sortBy);
+      if (query.activeOnly !== undefined && isAdmin) params = params.set('activeOnly', query.activeOnly.toString());
+    }
+    return this.http.get<ApiResponse<ServiceItem[]>>(url, { params });
+  }
+
+  /**
+   * Retrieves a single service by ID
+   */
+  getServiceById(id: number, isAdmin: boolean = true): Observable<ApiResponse<ServiceItem>> {
+    const url = isAdmin ? `${this.endpoint}/${id}` : `${this.publicEndpoint}/${id}`;
+    return this.http.get<ApiResponse<ServiceItem>>(url);
+  }
+
+  /**
+   * Retrieves available vehicles for a given service and date/passengers
+   */
+  getAvailableVehicles(serviceId: number, queryParams?: any): Observable<ApiResponse<any>> {
+    let params = new HttpParams();
+    if (queryParams) {
+      if (queryParams.pickupDateTime) params = params.set('pickupDateTime', queryParams.pickupDateTime);
+      if (queryParams.returnDateTime) params = params.set('returnDateTime', queryParams.returnDateTime);
+      if (queryParams.numberOfPassengers) params = params.set('numberOfPassengers', queryParams.numberOfPassengers.toString());
+      if (queryParams.numberOfLuggage) params = params.set('numberOfLuggage', queryParams.numberOfLuggage.toString());
+    }
+    return this.http.get<ApiResponse<any>>(`${this.publicEndpoint}/${serviceId}/available-vehicles`, { params });
+  }
+
+  /**
+   * Creates a new service (Admin only)
+   */
+  createService(payload: CreateServiceRequest): Observable<ApiResponse<ServiceItem>> {
+    return this.http.post<ApiResponse<ServiceItem>>(this.endpoint, payload);
+  }
+
+  /**
+   * Updates an existing service (Admin only)
+   */
+  updateService(id: number, payload: UpdateServiceRequest): Observable<ApiResponse<ServiceItem>> {
+    return this.http.put<ApiResponse<ServiceItem>>(`${this.endpoint}/${id}`, payload);
+  }
+
+  /**
+   * Sets active/inactive status (Admin only)
+   */
+  updateStatus(id: number, isActive: boolean): Observable<ApiResponse<ServiceItem>> {
+    const body: UpdateServiceStatusRequest = { isActive };
+    return this.http.put<ApiResponse<ServiceItem>>(`${this.endpoint}/${id}/status`, body);
+  }
+
+  /**
+   * Updates display order (Admin only)
+   */
+  updateDisplayOrder(id: number, displayOrder: number): Observable<ApiResponse<ServiceItem>> {
+    const body: UpdateServiceDisplayOrderRequest = { displayOrder };
+    return this.http.put<ApiResponse<ServiceItem>>(`${this.endpoint}/${id}/display-order`, body);
+  }
+
+  /**
+   * Uploads an image file for a service (Admin only)
+   */
+  uploadImage(id: number, file: File): Observable<ApiResponse<ServiceItem>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<ApiResponse<ServiceItem>>(`${this.endpoint}/${id}/image`, formData);
+  }
+
+  /**
+   * Archives or permanently deletes a service (Admin only)
+   */
+  deleteService(id: number, hardDelete: boolean = false): Observable<ApiResponse<void>> {
+    const params = new HttpParams().set('hardDelete', hardDelete.toString());
+    return this.http.delete<ApiResponse<void>>(`${this.endpoint}/${id}`, { params });
+  }
+}
+
+
+===== .\Frontend\Limousine\src\app\feature\services\services-list\services-list.component.html =====
+<div class="services-container">
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-badge" >
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+        <span>Executive Travel Packages</span>
+      </div>
+      <h1 class="page-title">{{ 'servicesPage.title' | transloco }}</h1>
+      <p class="page-subtitle">{{ 'servicesPage.subtitle' | transloco }}</p>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-refresh" (click)="loadData()" [disabled]="loading()">
+        <svg class="icon-sm" [class.spin]="loading()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <polyline points="23 4 23 10 17 10"/>
+          <polyline points="1 20 1 14 7 14"/>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+        </svg>
+        <span>{{ 'servicesPage.refresh' | transloco }}</span>
+      </button>
+
+      <!-- Add Service is strictly restricted to Admin -->
+      @if (isAdmin()) {
+        <button class="btn-primary" (click)="openCreateModal()">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>{{ 'servicesPage.addService' | transloco }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Messages Alert -->
+  @if (successMessage()) {
+    <div class="alert alert-success">
+      <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+        <polyline points="22 4 12 14.01 9 11.01"/>
+      </svg>
+      <span>{{ successMessage() }}</span>
+    </div>
+  }
+
+  @if ((errorMessage() || errorKey()) && !loadError()) {
+    <div class="alert alert-danger">
+      <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span>{{ errorMessage() || (errorKey()! | transloco) }}</span>
+    </div>
+  }
+
+  <!-- Stats Grid -->
+  <div class="stats-grid">
+    <div class="stat-card" [class.active-card]="statusFilter() === 'all'" (click)="statusFilter.set('all')">
+      <div class="stat-icon stat-icon-total">
+        <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+      </div>
+      <div class="stat-content">
+        <div class="stat-num">{{ stats().total }}</div>
+        <div class="stat-lbl">{{ 'servicesPage.total' | transloco }}</div>
+      </div>
+    </div>
+
+    <div class="stat-card" [class.active-card]="statusFilter() === 'active'" (click)="statusFilter.set('active')">
+      <div class="stat-icon stat-icon-active">
+        <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+      </div>
+      <div class="stat-content">
+        <div class="stat-num">{{ stats().active }}</div>
+        <div class="stat-lbl">{{ 'servicesPage.activeCount' | transloco }}</div>
+      </div>
+    </div>
+
+    <div class="stat-card" [class.active-card]="statusFilter() === 'inactive'" (click)="statusFilter.set('inactive')">
+      <div class="stat-icon stat-icon-inactive">
+        <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="15" y1="9" x2="9" y2="15"/>
+          <line x1="9" y1="9" x2="15" y2="15"/>
+        </svg>
+      </div>
+      <div class="stat-content">
+        <div class="stat-num">{{ stats().inactive }}</div>
+        <div class="stat-lbl">{{ 'servicesPage.archivedCount' | transloco }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toolbar & Filters -->
+  <div class="toolbar">
+    <div class="search-box">
+      <svg class="icon-sm search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input
+        type="text"
+        [placeholder]="'servicesPage.searchPlaceholder' | transloco"
+        [value]="searchQuery()"
+        (input)="searchQuery.set($any($event.target).value)"
+        class="search-input"
+      />
+      @if (searchQuery()) {
+        <button class="clear-search" (click)="searchQuery.set('')">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      }
+    </div>
+
+    <div class="filter-controls">
+      <!-- Category Filter Dropdown -->
+      <select
+        class="category-select"
+        [ngModel]="selectedCategoryId()"
+        (ngModelChange)="selectedCategoryId.set($event)"
+      >
+        <option value="all">{{ 'servicesPage.filterAllCategories' | transloco }}</option>
+        @for (cat of categories(); track cat.id) {
+          <option [value]="cat.id">{{ cat.name }}</option>
+        }
+      </select>
+
+      <div class="filter-tabs">
+        <button class="filter-tab" [class.active]="statusFilter() === 'all'" (click)="statusFilter.set('all')">
+          {{ 'common.all' | transloco }}
+        </button>
+        <button class="filter-tab" [class.active]="statusFilter() === 'active'" (click)="statusFilter.set('active')">
+          {{ 'servicesPage.active' | transloco }}
+        </button>
+        <button class="filter-tab" [class.active]="statusFilter() === 'inactive'" (click)="statusFilter.set('inactive')">
+          {{ 'servicesPage.inactive' | transloco }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <app-admin-loading-state variant="grid" messageKey="common.loading" />
+  } @else if (loadError()) {
+    <app-admin-error-state
+      messageKey="servicesPage.errorLoading"
+      [rawMessage]="errorMessage()"
+      (retry)="loadData()"
+    />
+  } @else if (filteredServices().length === 0) {
+    <app-admin-empty-state
+      titleKey="servicesPage.emptyTitle"
+      descriptionKey="servicesPage.emptyDescription"
+      [actionLabelKey]="isAdmin() ? 'servicesPage.addService' : ''"
+      (action)="openCreateModal()"
+    />
+  } @else {
+    @if (isAdmin()) {
+      <p class="reorder-hint">{{ 'servicesPage.dragToReorder' | transloco }}</p>
+    }
+    <!-- Services Grid -->
+    <div class="services-grid">
+      @for (service of filteredServices(); track service.id; let idx = $index; let last = $last) {
+        <div
+          class="service-card"
+          [class.card-inactive]="!service.isActive"
+          [class.card-dragging]="draggedServiceId() === service.id"
+          [class.card-drag-over]="dragOverServiceId() === service.id"
+          [attr.draggable]="isAdmin() ? 'true' : null"
+          (dragstart)="onDragStart(service.id)"
+          (dragover)="onDragOver($event, service.id)"
+          (drop)="onDrop($event, service.id)"
+          (dragend)="onDragEnd()"
+        >
+          <div class="card-visual">
+            @if (getServiceImage(service); as imgSrc) {
+              <img [src]="imgSrc" [alt]="service.name" class="srv-image" (error)="markImageFailed(service.id)" />
+            } @else {
+              <div class="srv-fallback-icon">
+                <svg class="icon-xl text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+              </div>
+            }
+            <div class="visual-badges">
+              <span class="badge-cat">{{ service.categoryName }}</span>
+              <span class="badge-status" [class.badge-active]="service.isActive" [class.badge-inactive]="!service.isActive">
+                {{ (service.isActive ? 'servicesPage.active' : 'servicesPage.inactive') | transloco }}
+              </span>
+            </div>
+          </div>
+
+          <div class="card-content">
+            <div class="card-title-row">
+              <h3 class="service-name">{{ service.name }}</h3>
+              <div class="service-price">
+                <span class="price-val">{{ service.price ? (service.price + ' ' + currencyService.currency()) : 'Custom Fare' }}</span>
+              </div>
+            </div>
+
+            <p class="service-description">
+              {{ service.description || 'Premium bespoke executive service tailored for VIP clients.' }}
+            </p>
+
+            <!-- Route Details -->
+            @if (service.fromLocation || service.toLocation) {
+              <div class="route-box">
+                <div class="route-item">
+                  <span class="route-k">From:</span>
+                  <span class="route-v">{{ service.fromLocation || 'Any Location' }}</span>
+                </div>
+                <div class="route-arrow">
+                  <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                    <polyline points="12 5 19 12 12 19"/>
+                  </svg>
+                </div>
+                <div class="route-item">
+                  <span class="route-k">To:</span>
+                  <span class="route-v">{{ service.toLocation || 'Desired Destination' }}</span>
+                </div>
+              </div>
+            }
+
+            <div class="service-meta-tags">
+              @if (service.allowVehicleSelection) {
+                <span class="tag-vehicle-selection">
+                  <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M5 17h14M4 11l2.5-6h11L20 11M3 11h18v6H3z"/>
+                    <circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>
+                  </svg>
+                  <span>{{ 'servicesPage.allowVehicleSelectionHint' | transloco }}</span>
+                </span>
+              }
+              @if (isAdmin()) {
+                <span class="drag-grip-pill" [title]="'servicesPage.dragToReorder' | transloco">â‹®â‹®</span>
+                <div class="order-steppers">
+                  <button
+                    type="button"
+                    class="btn-step"
+                    [disabled]="idx === 0 || reorderingId() === service.id"
+                    (click)="moveOrder(service, -1)"
+                    [title]="'servicesPage.moveUp' | transloco"
+                  >â†‘</button>
+                  <button
+                    type="button"
+                    class="btn-step"
+                    [disabled]="last || reorderingId() === service.id"
+                    (click)="moveOrder(service, 1)"
+                    [title]="'servicesPage.moveDown' | transloco"
+                  >â†“</button>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <button class="btn-check-vehicles" (click)="viewAvailableVehicles(service)">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M5 17h14M4 11l2.5-6h11L20 11M3 11h18v6H3z"/>
+                <circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>
+              </svg>
+              <span>{{ 'vehiclesPage.activeCount' | transloco }}</span>
+            </button>
+
+            <!-- Admin Actions: Status Toggle, Edit, Delete -->
+            @if (isAdmin()) {
+              <div class="admin-actions-group">
+                <!-- Status Toggle Switch -->
+                <button
+                  type="button"
+                  class="btn-toggle-status"
+                  [class.is-active]="service.isActive"
+                  (click)="toggleStatus(service)"
+                  [title]="(service.isActive ? 'servicesPage.deactivate' : 'servicesPage.activate') | transloco"
+                >
+                  <span class="toggle-track">
+                    <span class="toggle-thumb"></span>
+                  </span>
+                </button>
+
+                <button class="btn-action-icon" (click)="openEditModal(service)" [title]="'servicesPage.edit' | transloco">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                  </svg>
+                </button>
+
+                <button class="btn-action-icon btn-danger-icon" (click)="confirmDelete(service.id)" [title]="'servicesPage.delete' | transloco">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                  </svg>
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Dedicated Subfolder Form Modal Component -->
+  <app-service-form
+    [service]="editingService()"
+    [categories]="categories()"
+    [isOpen]="isFormOpen()"
+    (saved)="onServiceSaved($event)"
+    (closed)="closeFormModal()"
+  ></app-service-form>
+
+  <!-- Delete Confirmation Modal (Admin Only) -->
+  @if (isDeleteConfirmOpen()) {
+    <div class="modal-backdrop" (click)="closeDeleteConfirm()">
+      <div class="modal-card modal-confirm" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3 class="modal-title">{{ 'servicesPage.deleteService' | transloco }}</h3>
+          <button class="btn-close" (click)="closeDeleteConfirm()">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body-confirm">
+          <div class="warning-callout">
+            <svg class="icon-md text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <p>{{ 'servicesPage.confirmDelete' | transloco }}</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" (click)="closeDeleteConfirm()">
+            {{ 'servicesPage.cancel' | transloco }}
+          </button>
+          <button class="btn-danger" (click)="executeDelete()">
+            {{ 'servicesPage.delete' | transloco }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- View Available Vehicles Modal (Admin & Staff) -->
+  @if (selectedServiceForVehicles()) {
+    <div class="modal-backdrop" (click)="closeVehiclesModal()">
+      <div class="modal-card modal-vehicles" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="header-title-group">
+            <div class="crest-icon">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M5 17h14M4 11l2.5-6h11L20 11M3 11h18v6H3z"/>
+                <circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>
+              </svg>
+            </div>
+            <h3 class="modal-title">
+              {{ selectedServiceForVehicles()!.name }} - Available Fleet
+            </h3>
+          </div>
+          <button class="btn-close" (click)="closeVehiclesModal()">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal-body-vehicles">
+          @if (vehiclesLoading()) {
+            <div class="loading-state">
+              <svg class="icon-md spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="12" r="10" stroke-opacity="0.2"/>
+                <path d="M12 2a10 10 0 0 1 10 10"/>
+              </svg>
+              <span>{{ 'common.loading' | transloco }}</span>
+            </div>
+          } @else if (availableVehiclesList().length === 0) {
+            <div class="no-vehicles-box">
+              <p>All fleet vehicles are currently active or awaiting schedule confirmation.</p>
+            </div>
+          } @else {
+            <div class="vehicles-list">
+              @for (v of availableVehiclesList(); track v.id) {
+                <div class="vehicle-item">
+                  <div class="vehicle-info">
+                    <span class="vehicle-name">{{ v.name }}</span>
+                    <span class="vehicle-meta">{{ v.make }} {{ v.model }} ({{ v.year }}) - {{ v.passengerCapacity }} Pax</span>
+                  </div>
+                  <span class="vehicle-price">{{ v.pricePerHour }} {{ currencyService.currency() }} / hr</span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-secondary" (click)="closeVehiclesModal()">
+            {{ 'common.close' | transloco }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+

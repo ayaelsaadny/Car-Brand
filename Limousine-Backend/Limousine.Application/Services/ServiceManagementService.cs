@@ -214,6 +214,8 @@ namespace Limousine.Application.Services
                     IsActive = s.IsActive,
                     AllowVehicleSelection = s.AllowVehicleSelection,
                     DisplayOrder = s.DisplayOrder,
+
+                    DurationHours = s.DurationHours,
                     CreatedAt = s.CreatedAt,
                     UpdatedAt = s.UpdatedAt,
         Slug = s.Slug,
@@ -327,6 +329,8 @@ namespace Limousine.Application.Services
                 IsActive = service.IsActive,
                 AllowVehicleSelection = service.AllowVehicleSelection,
                 DisplayOrder = service.DisplayOrder,
+
+                DurationHours = service.DurationHours,
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
         Slug = service.Slug,
@@ -399,6 +403,7 @@ namespace Limousine.Application.Services
                 IsActive = dto.IsActive,
                 AllowVehicleSelection = dto.AllowVehicleSelection,
                 DisplayOrder = dto.DisplayOrder,
+                DurationHours = dto.DurationHours,
                 CreatedAt = DateTime.UtcNow,
                 UpdatedAt = null,
         Slug = string.IsNullOrWhiteSpace(dto.Slug) ? null : dto.Slug.Trim().ToLowerInvariant(),
@@ -453,6 +458,8 @@ namespace Limousine.Application.Services
                 IsActive = service.IsActive,
                 AllowVehicleSelection = service.AllowVehicleSelection,
                 DisplayOrder = service.DisplayOrder,
+
+                DurationHours = service.DurationHours,
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
         Slug = service.Slug,
@@ -510,6 +517,7 @@ namespace Limousine.Application.Services
             service.IsActive = dto.IsActive;
             service.AllowVehicleSelection = dto.AllowVehicleSelection;
             service.DisplayOrder = dto.DisplayOrder;
+            service.DurationHours = dto.DurationHours;
         service.Slug = string.IsNullOrWhiteSpace(dto.Slug) ? null : dto.Slug.Trim().ToLowerInvariant();
         service.GalleryJson = dto.GalleryJson;
             service.UpdatedAt = DateTime.UtcNow;
@@ -566,6 +574,8 @@ namespace Limousine.Application.Services
                 IsActive = service.IsActive,
                 AllowVehicleSelection = service.AllowVehicleSelection,
                 DisplayOrder = service.DisplayOrder,
+
+                DurationHours = service.DurationHours,
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
         Slug = service.Slug,
@@ -601,6 +611,8 @@ namespace Limousine.Application.Services
                 ToLocation = service.ToLocation,
                 IsActive = service.IsActive,
                 DisplayOrder = service.DisplayOrder,
+
+                DurationHours = service.DurationHours,
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
         Slug = service.Slug,
@@ -637,6 +649,8 @@ namespace Limousine.Application.Services
                 ToLocation = service.ToLocation,
                 IsActive = service.IsActive,
                 DisplayOrder = service.DisplayOrder,
+
+                DurationHours = service.DurationHours,
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
         Slug = service.Slug,
@@ -683,6 +697,8 @@ namespace Limousine.Application.Services
                 IsActive = service.IsActive,
                 AllowVehicleSelection = service.AllowVehicleSelection,
                 DisplayOrder = service.DisplayOrder,
+
+                DurationHours = service.DurationHours,
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
         Slug = service.Slug,

@@ -1607,3 +1607,21 @@
   color: #dc2626;
   font-weight: 500;
 }
+
+
+/* ===== Montreal tours by duration ===== */
+.tour-section{margin:0 0 56px}
+.tour-section-title{text-align:center;font-size:1.6rem;margin:0 0 24px}
+.tour-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.tour-grid.single{grid-template-columns:1fr}
+.tour-card{position:relative;display:block;min-height:340px;border-radius:20px;overflow:hidden;color:#fff;text-decoration:none;background:#111}
+.tour-grid.single .tour-card{min-height:400px}
+.tour-bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .6s}
+.tour-card:hover .tour-bg{transform:scale(1.05)}
+.tour-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.05) 62%)}
+.tour-badge{position:absolute;top:16px;right:16px;background:#fff;color:#111;font-weight:700;font-size:.8rem;padding:6px 12px;border-radius:10px}
+.tour-body{position:absolute;left:0;right:0;bottom:0;padding:24px;display:block}
+.tour-body h3{margin:0 0 6px;font-size:1.3rem;color:#fff}
+.tour-body p{margin:0 0 14px;opacity:.9;font-size:.95rem;color:#fff}
+.tour-more{font-weight:600;font-size:.9rem}
+@media (max-width:760px){.tour-grid{grid-template-columns:1fr}}

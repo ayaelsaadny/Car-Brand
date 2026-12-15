@@ -581,6 +581,9 @@ namespace Limousine.Infrastracture.Data.Migrations
                         .HasColumnType("int")
                         .HasDefaultValue(0);
 
+                    b.Property<int?>("DurationHours")
+                        .HasColumnType("int");
+
                     b.Property<string>("FromLocation")
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");

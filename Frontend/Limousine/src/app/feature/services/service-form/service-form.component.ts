@@ -87,6 +87,7 @@ export class ServiceFormComponent {
     fromLocation: ['', [Validators.maxLength(250)]],
     toLocation: ['', [Validators.maxLength(250)]],
     displayOrder: [0, [Validators.required, Validators.min(0)]],
+    durationHours: [null, [Validators.min(1), Validators.max(24)]],
     imageUrl: ['', [Validators.required]],
     isActive: [true],
     allowVehicleSelection: [true]
@@ -121,6 +122,7 @@ export class ServiceFormComponent {
           fromLocation: srv.fromLocation || '',
           toLocation: srv.toLocation || '',
           displayOrder: srv.displayOrder,
+          durationHours: srv.durationHours ?? null,
           imageUrl: srv.imageUrl || srv.image || '',
           isActive: srv.isActive,
           allowVehicleSelection: srv.allowVehicleSelection
@@ -148,6 +150,7 @@ export class ServiceFormComponent {
           fromLocation: '',
           toLocation: '',
           displayOrder: 0,
+          durationHours: null,
           imageUrl: '',
           isActive: true,
           allowVehicleSelection: true
@@ -287,6 +290,7 @@ export class ServiceFormComponent {
       fromLocation: val.fromLocation || undefined,
       toLocation: val.toLocation || undefined,
       displayOrder: Number(val.displayOrder) || 0,
+      durationHours: val.durationHours ? Number(val.durationHours) : null,
       imageUrl: val.imageUrl || undefined,
       isActive: Boolean(val.isActive),
       allowVehicleSelection: Boolean(val.allowVehicleSelection),

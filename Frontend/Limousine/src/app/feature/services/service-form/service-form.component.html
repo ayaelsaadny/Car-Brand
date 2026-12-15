@@ -255,6 +255,13 @@
               />
             </div>
 
+            <div class="form-group flex-1">
+              <label class="form-label" for="srvDuration"><span>Duration (hours)</span></label>
+              <input id="srvDuration" type="number" min="1" max="24" list="srvDurationOptions" class="form-control" formControlName="durationHours" placeholder="2 / 4 / 8" />
+              <datalist id="srvDurationOptions"><option value="2"></option><option value="4"></option><option value="8"></option></datalist>
+              <span class="upload-txt">Used on the Montreal page: 2 = Two-Hour, 4 = Half-Day, 8 = Full-Day. Leave empty for normal services.</span>
+            </div>
+
             <div class="form-group flex-1 check-group">
               <label class="checkbox-label">
                 <input type="checkbox" formControlName="allowVehicleSelection" class="custom-checkbox" />

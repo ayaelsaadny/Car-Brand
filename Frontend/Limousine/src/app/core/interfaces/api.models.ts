@@ -95,6 +95,7 @@ export interface ServiceItem {
   pageContent?: string;
   buttonText?: string;
   translations?: Record<string, EntityTranslation>;
+  durationHours?: number | null;
 }
 
 export interface CreateServiceRequest {
@@ -111,6 +112,7 @@ export interface CreateServiceRequest {
   translations?: Record<string, EntityTranslation>;
   slug?: string;
   galleryJson?: string;
+  durationHours?: number | null;
 }
 
 export interface UpdateServiceRequest {
@@ -127,6 +129,7 @@ export interface UpdateServiceRequest {
   translations?: Record<string, EntityTranslation>;
   slug?: string;
   galleryJson?: string;
+  durationHours?: number | null;
 }
 
 export interface UpdateServiceStatusRequest {

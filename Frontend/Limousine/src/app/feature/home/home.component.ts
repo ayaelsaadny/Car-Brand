@@ -305,6 +305,40 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.services().filter(s => !!s.slug && views.includes(HomeComponent.SLUG_VIEW[s.slug!]));
   });
 
+  // Montreal page: tours grouped by duration. Hours come from the admin field "Duration (hours)";
+  // if it is empty, the end of the slug (-2h, -4h, -8h) is used as a fallback.
+  private static tourHours(slug?: string | null): number | null {
+    const m = /-(\d{1,2})h$/i.exec(slug ?? '');
+    return m ? Number(m[1]) : null;
+  }
+
+  readonly montrealSections = computed(() => {
+    const all = this.services();
+    const base = all.find(s => s.slug === 'montreal-city-tour');   // keeps the tours inside the Montreal section
+    const byHours = new Map<number, ServiceItem[]>();
+    for (const s of all) {
+      if (!s.slug || HomeComponent.SLUG_VIEW[s.slug]) continue;
+      if (base && s.categoryId !== base.categoryId) continue;
+      const h = s.durationHours ?? HomeComponent.tourHours(s.slug);
+      if (!h) continue;
+      byHours.set(h, [...(byHours.get(h) ?? []), s]);
+    }
+    return [...byHours.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([hours, items]) => ({ hours, items: [...items].sort((a, b) => a.displayOrder - b.displayOrder) }));
+  });
+
+  tourSectionTitle(h: number): string {
+    const fr = this.langService.currentLang() === 'fr';
+    if (h === 2) return fr ? 'Exp\u00e9riences de 2 heures' : 'Two-Hour Experiences';
+    if (h === 4) return fr ? 'Exp\u00e9riences d\u2019une demi-journ\u00e9e' : 'Half-Day Experiences';
+    if (h === 8) return fr ? 'Exp\u00e9riences d\u2019une journ\u00e9e compl\u00e8te' : 'Full-Day Experiences';
+    return fr ? 'Exp\u00e9riences de ' + h + ' heures' : h + '-Hour Experiences';
+  }
+
+  tourImage(s: ServiceItem): string { return this.img(s.imageUrl || s.image); }
+  tourLink(s: ServiceItem): string[] { return this.link(serviceViewFor(s.slug as string)); }
+
   // flat list for the mobile menu
   readonly mobileServiceItems = computed<MenuItem[]>(() => this.groups().flatMap((g: MenuGroup) => g.items));
   mobileSection = signal<'services' | null>(null);

@@ -675,7 +675,24 @@
         </div>
 
         <!-- Montréal: real services from your API -->
-        <div class="svc-grid two" *ngIf="view() === 'montreal'">
+        <ng-container *ngIf="view() === 'montreal'">
+          <section class="tour-section" *ngFor="let sec of montrealSections()">
+            <h2 class="tour-section-title">{{ tourSectionTitle(sec.hours) }}</h2>
+            <div class="tour-grid" [class.single]="sec.items.length === 1">
+              <a *ngFor="let s of sec.items" class="tour-card" [routerLink]="tourLink(s)">
+                <span class="tour-bg" [style.background-image]="tourImage(s) ? 'url(' + tourImage(s) + ')' : null"></span>
+                <span class="tour-shade"></span>
+                <span class="tour-badge">{{ sec.hours }}H</span>
+                <span class="tour-body">
+                  <h3>{{ s.name }}</h3>
+                  <p>{{ s.description }}</p>
+                  <span class="tour-more">{{ s.buttonText || ('megaMenu.readMore' | transloco) }} &rarr;</span>
+                </span>
+              </a>
+            </div>
+          </section>
+        </ng-container>
+        <div class="svc-grid two" *ngIf="view() === 'montreal' && montrealSections().length === 0">
           <article *ngFor="let s of montrealServices(); let i = index" class="svc-card" reveal="zoom" revealTilt [revealDelay]="i * 120">
             <div class="svc-media" [style.background-image]="(s.imageUrl || s.image) ? 'url(' + (s.imageUrl || s.image) + ')' : null"></div>
             <div class="svc-shade"></div>
@@ -690,7 +707,7 @@
             </div>
           </article>
         </div>
-        <div *ngIf="view() === 'montreal' && montrealServices().length === 0" class="loading-state"><p>{{ 'servicesSection.noServices' | transloco }}</p></div>
+        <div *ngIf="view() === 'montreal' && montrealSections().length === 0 && montrealServices().length === 0" class="loading-state"><p>{{ 'servicesSection.noServices' | transloco }}</p></div>
       </div>
     </section>
 
