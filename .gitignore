@@ -9,3 +9,8 @@ node_modules/
 .vs/
 
 *.csproj.user
+
+# local backups
+_backup_*/
+*.bak
+faq-*.txt
