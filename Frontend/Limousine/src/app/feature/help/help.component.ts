@@ -5,7 +5,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../core/services/seo.service';
 
-export type HelpCategory = 'booking' | 'airport' | 'pricing' | 'services' | 'business';
+export type HelpCategory = 'booking' | 'airport' | 'pricing' | 'services';
 
 interface FaqDef { id: string; cat: HelpCategory; }
 
@@ -14,24 +14,31 @@ interface FaqDef { id: string; cat: HelpCategory; }
  * To add a question: add a line here + its q / a in both json files.
  */
 const FAQS: FaqDef[] = [
+  // booking
   { id: 'b1', cat: 'booking' },
+  { id: 'b2', cat: 'booking' },
+  { id: 'b7', cat: 'booking' },
   { id: 'b3', cat: 'booking' },
   { id: 'b4', cat: 'booking' },
-  { id: 'b5', cat: 'booking' },
-  { id: 'b6', cat: 'booking' },
+  // airport
   { id: 'a1', cat: 'airport' },
+  { id: 'a2', cat: 'airport' },
+  { id: 'a3', cat: 'airport' },
+  { id: 'a4', cat: 'airport' },
+  { id: 'a5', cat: 'airport' },
+  // pricing
+  { id: 'p2', cat: 'pricing' },
   { id: 'p1', cat: 'pricing' },
   { id: 'p3', cat: 'pricing' },
   { id: 'p4', cat: 'pricing' },
   { id: 'p5', cat: 'pricing' },
+  // services
   { id: 's1', cat: 'services' },
   { id: 's2', cat: 'services' },
-  { id: 's3', cat: 'services' },
-  { id: 'z1', cat: 'business' },
-  { id: 'z2', cat: 'business' }
+  { id: 's3', cat: 'services' }
 ];
 
-export const HELP_CATEGORIES: HelpCategory[] = ['booking', 'airport', 'pricing', 'services', 'business'];
+export const HELP_CATEGORIES: HelpCategory[] = ['booking', 'airport', 'pricing', 'services'];
 
 /**
  * WhatsApp buttons shown under an answer: question id -> keys of help.cta.<key>.label / .message

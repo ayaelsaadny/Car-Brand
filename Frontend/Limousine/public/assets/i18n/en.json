@@ -931,37 +931,56 @@
       "booking": "Booking",
       "airport": "Airport",
       "pricing": "Pricing",
-      "services": "Safety & conduct",
-      "business": "Terms"
+      "services": "Ride & services"
     },
     "faq": {
       "b1": {
         "q": "How do I book?",
         "a": "Bookings are made by contacting OUDY Limousine through the available contact methods. Please give correct and complete trip information, including pickup time, location, destination, number of passengers and luggage. A booking is confirmed only after the company approves it and confirms the service details and price. All bookings are subject to vehicle and chauffeur availability."
       },
+      "b2": {
+        "q": "How far in advance should I book?",
+        "a": "Please book at least 1 hour before the ride. Last-minute bookings are possible depending on availability at that time."
+      },
+      "b7": {
+        "q": "I didn't receive a confirmation. What should I do?",
+        "a": "A booking is confirmed only after the company approves it and confirms the service details and price. If you have not received a confirmation yet, please contact us on WhatsApp or by email and we will check your booking."
+      },
       "b3": {
-        "q": "How do I cancel my booking?",
-        "a": "A deposit may be requested to confirm the booking and assign the vehicle and chauffeur. To cancel, please notify the company as early as possible, and at least 1 hour before the ride. Each cancellation request is reviewed individually under the laws of Québec. If you cancel less than 1 hour before the ride, the company may deduct the amounts legally owed as a result of the cancellation and of assigning a vehicle and chauffeur to the ride, and any remaining balance of the deposit is returned to you, if any. This policy applies to all types of bookings and services."
+        "q": "Can I change or cancel my booking?",
+        "a": "To change or cancel your booking, please notify the company as early as possible, and at least 1 hour before the ride. Each cancellation request is reviewed individually under the laws of Québec. If you cancel less than 1 hour before the ride, the company may deduct the amounts legally owed as a result of the cancellation and of assigning a vehicle and chauffeur to the ride, and any remaining balance of the deposit is returned to you, if any."
       },
       "b4": {
         "q": "Can I add stops or change the route?",
         "a": "The ride is carried out on the route and destination agreed when the booking is confirmed. Any request to add stops, change the destination or change the route must be communicated to the chauffeur or the company. Changes are subject to the company's approval, and extra fees may apply, which are explained to you in advance when possible."
       },
-      "b5": {
-        "q": "How many passengers and bags are allowed?",
-        "a": "The maximum number of passengers allowed for the vehicle type must be respected. Please give accurate information about the number and size of bags when booking. The company reserves the right to refuse any luggage that exceeds the safe and permitted capacity of the vehicle."
-      },
-      "b6": {
-        "q": "What if my ride is delayed?",
-        "a": "OUDY Limousine does its best to respect the agreed pickup and arrival times. Delays may occur because of traffic, accidents, road closures, weather or other circumstances beyond the company's control. The company is not responsible for delays caused by these circumstances, to the extent permitted by applicable law."
-      },
       "a1": {
         "q": "How long do you wait for me at the airport?",
         "a": "We provide up to 45 minutes of free waiting for international and domestic flights, counted from the aircraft's landing time according to the flight information. After the free waiting time, additional waiting fees apply at the company's tariff of $1.36 CAD per minute."
       },
+      "a2": {
+        "q": "What if my flight is delayed?",
+        "a": "We follow your flight. The free waiting time is counted from the aircraft's landing time according to the flight information, so a late arrival does not shorten it."
+      },
+      "a3": {
+        "q": "Do you track my flight?",
+        "a": "Yes, we follow your flight information, and the 45 minutes of free waiting start from the aircraft's landing time."
+      },
+      "a4": {
+        "q": "What if I can't find my chauffeur at the airport?",
+        "a": "Please call your chauffeur directly. If you cannot reach them, contact us on WhatsApp or by email and we will help you."
+      },
+      "a5": {
+        "q": "Do you also offer rides to the airport?",
+        "a": "Yes. We provide transfers to and from airports."
+      },
+      "p2": {
+        "q": "Is the price fixed?",
+        "a": "The price is confirmed with you before the booking is confirmed. Extra stops or a change of route may add fees, which are explained to you in advance when possible. Waiting time beyond the free period is charged at $1.36 CAD per minute, and the applicable taxes are added."
+      },
       "p1": {
         "q": "How do I pay?",
-        "a": "The remaining amount of the ride is paid directly to the chauffeur at the end of the service, unless a different arrangement was agreed in advance. Payments are accepted through the payment methods available with the company."
+        "a": "The remaining amount of the ride is paid directly to the chauffeur at the end of the service, in cash or through a payment link, unless a different arrangement was agreed in advance. For some bookings, a deposit is requested first."
       },
       "p3": {
         "q": "Do I pay a deposit?",
@@ -976,24 +995,16 @@
         "a": "The applicable taxes are added in accordance with the laws in force in Québec. Gratuity is not included in the price of the ride and is optional for the client."
       },
       "s1": {
-        "q": "What are the safety and conduct rules in the vehicle?",
-        "a": "OUDY Limousine provides a safe and comfortable environment for all passengers. Passengers must follow the safety rules and the chauffeur's instructions. Any behaviour that may endanger the passengers, the chauffeur or the vehicle is prohibited. The client is responsible for any material damage resulting from misuse or unacceptable behaviour by them or their companions, in accordance with applicable law."
+        "q": "How many passengers and bags are allowed?",
+        "a": "The maximum number of passengers allowed for the vehicle type must be respected. Please give accurate information about the number and size of bags when booking. The company reserves the right to refuse any luggage that exceeds the safe and permitted capacity of the vehicle."
       },
       "s2": {
-        "q": "What is the company responsible for?",
-        "a": "The company provides transport services in line with professional safety and quality standards. It is not responsible for loss of or damage to personal belongings left by the client in the vehicle, except where the law holds the company responsible. No part of these terms exempts the company from a liability that the law does not allow to be excluded or limited."
+        "q": "What if my chauffeur is late?",
+        "a": "OUDY Limousine does its best to respect the agreed pickup times. If your chauffeur is late, please call them directly. If you cannot reach them, contact us on WhatsApp or by email. Delays may occur because of traffic, accidents, road closures, weather or other circumstances beyond the company's control."
       },
       "s3": {
-        "q": "How is my personal data handled?",
-        "a": "OUDY Limousine respects the privacy of all its clients. Personal information is collected and used only as needed to manage bookings, communicate with clients and provide services. Client data is not shared with other parties except when necessary to provide the service or under applicable legal obligations. The company handles personal data in accordance with the privacy protection laws in force in Québec."
-      },
-      "z1": {
-        "q": "What happens in case of force majeure?",
-        "a": "The company is not responsible for being unable to provide the service, or for a delay, caused by exceptional circumstances beyond its control, such as severe weather, natural disasters, road closures, government decisions or other force majeure. In these cases, the company tries to inform the client as soon as possible and to find suitable alternative solutions or arrangements, in accordance with the law."
-      },
-      "z2": {
-        "q": "Do I accept the terms when I book?",
-        "a": "Completing a booking counts as the client's acceptance of these terms and conditions. They apply to all OUDY Limousine services unless other terms are agreed in writing. The company may update the terms when needed, and the updated version is published on the website. These terms are governed by the laws and regulations in force in the province of Québec, Canada."
+        "q": "Do you provide child seats?",
+        "a": "Yes, child seats are available. The price is set when you book, so please tell us when booking that you need one."
       }
     },
     "trust": {
