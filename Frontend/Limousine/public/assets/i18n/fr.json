@@ -1060,7 +1060,8 @@
         "label": "Signaler le retard",
         "message": "Bonjour Oudy, mon vol est retardé.\nNom :\nNuméro de vol :\nNouvelle heure d'atterrissage :"
       }
-    }
+    },
+    "termsLink": "Lire nos conditions g?n?rales compl?tes"
   },
   "billingCard": {
     "title": "Facturation et paiements",

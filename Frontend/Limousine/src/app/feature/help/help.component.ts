@@ -4,6 +4,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../core/services/seo.service';
+import { LanguageService } from '../../core/services/language.service';
+import { ViewName, linkFor } from '../../core/routing/page-routes';
 
 export type HelpCategory = 'booking' | 'airport' | 'pricing' | 'services';
 
@@ -77,6 +79,11 @@ const norm = (s: string): string =>
 export class HelpComponent {
   private readonly transloco = inject(TranslocoService);
   private readonly seo = inject(SeoService);
+  private readonly langService = inject(LanguageService);
+
+  /** Router link (array) for a page in the current language, e.g. link('terms') */
+  link(v: ViewName): string[] { return linkFor(v, this.langService.currentLang()); }
+
   private readonly document = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
 

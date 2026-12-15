@@ -1060,7 +1060,8 @@
         "label": "Tell us about the delay",
         "message": "Hello Oudy, my flight is delayed.\nName:\nFlight number:\nNew landing time:"
       }
-    }
+    },
+    "termsLink": "Read our full Terms and Conditions"
   },
   "billingCard": {
     "title": "Billing & payments",
