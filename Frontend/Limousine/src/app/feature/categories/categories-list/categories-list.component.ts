@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, PLATFORM_ID, inject, signal, computed, OnInit } from '@angular/core';
+﻿import { Component, ChangeDetectionStrategy, PLATFORM_ID, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -199,7 +199,7 @@ export class CategoriesListComponent implements OnInit {
     const id = this.deletingCategoryId();
     if (!id || !this.isAdmin()) return;
 
-    this.categoriesService.deleteCategory(id, false).subscribe({
+    this.categoriesService.deleteCategory(id, true).subscribe({
       next: () => {
         this.closeDeleteConfirm();
         this.categories.update(list => list.filter(c => c.id !== id));

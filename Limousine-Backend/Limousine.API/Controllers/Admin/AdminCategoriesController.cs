@@ -1,4 +1,4 @@
-using Limousine.API.Errors;
+﻿using Limousine.API.Errors;
 using Limousine.Application.DTOs;
 using Limousine.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -146,7 +146,16 @@ namespace Limousine.API.Controllers.Admin
         [ProducesResponseType(typeof(ApiResponse), 404)]
         public async Task<ActionResult<ApiResponse>> Delete(int id, [FromQuery] bool hardDelete = false, CancellationToken cancellationToken = default)
         {
-            var success = await _categoryService.DeleteAsync(id, archiveOnly: !hardDelete, cancellationToken);
+            bool success;
+            try
+            {
+                success = await _categoryService.DeleteAsync(id, archiveOnly: !hardDelete, cancellationToken);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new ApiResponse(400, ex.Message));
+            }
+
             if (!success)
             {
                 return HandleNotFound($"Category with ID {id} not found.");
