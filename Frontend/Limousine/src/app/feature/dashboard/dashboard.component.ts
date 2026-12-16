@@ -1,4 +1,4 @@
-import { Component, PLATFORM_ID, inject, signal, computed, OnInit } from '@angular/core';
+﻿import { Component, PLATFORM_ID, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule, DatePipe, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -33,9 +33,16 @@ interface DonutSegment {
   template: `
     <div class="page-container" [attr.dir]="langService.dir()">
       <div class="page-header">
-        <div>
+        <div style="display:flex;align-items:center;gap:1.25rem;">
+          <div style="width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,rgba(179,18,42,0.15),rgba(179,18,42,0.05));border:1px solid rgba(179,18,42,0.35);display:flex;align-items:center;justify-content:center;color:#b3122a;flex-shrink:0;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:28px;height:28px;">
+              <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+            </svg>
+          </div>
+          <div>
           <h1 class="page-title">{{ 'dashboard.title' | transloco }}</h1>
           <p class="page-subtitle">{{ 'dashboard.subtitle' | transloco }}</p>
+        </div>
         </div>
         <div class="header-actions">
           <a [routerLink]="['/' + langService.currentLang() + '/bookings']" [queryParams]="{ create: 'true' }" class="btn btn-primary">

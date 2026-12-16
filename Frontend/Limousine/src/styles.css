@@ -10,3 +10,11 @@ select option {
   background-color: #ffffff !important;
   color: #0f172a !important;
 }
+
+/* Red title icons on all admin pages */
+.header-crest {
+  color: #b3122a !important;
+  background: linear-gradient(135deg, rgba(179, 18, 42, 0.15), rgba(179, 18, 42, 0.05)) !important;
+  border-color: rgba(179, 18, 42, 0.35) !important;
+}
+.header-crest .crest-svg { color: #b3122a !important; stroke: #b3122a !important; }

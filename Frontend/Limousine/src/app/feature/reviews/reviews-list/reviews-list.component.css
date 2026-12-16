@@ -847,3 +847,13 @@
   outline: 2px solid var(--c-blue, #0a5cb8);
   outline-offset: 3px;
 }
+
+.header-title-row { display: flex; align-items: center; gap: 1.25rem; }
+.header-crest {
+  width: 52px; height: 52px; border-radius: 12px;
+  background: linear-gradient(135deg, rgba(179, 18, 42, 0.15), rgba(179, 18, 42, 0.05));
+  border: 1px solid rgba(179, 18, 42, 0.35);
+  display: flex; align-items: center; justify-content: center;
+  color: #b3122a; flex-shrink: 0;
+}
+.crest-svg { width: 28px; height: 28px; }
