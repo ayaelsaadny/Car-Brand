@@ -391,6 +391,13 @@ namespace Limousine.Application.Services
                 throw new InvalidOperationException($"A service with the name '{serviceName}' already exists in this category.");
             }
 
+            var wantedSlug = dto.Slug?.Trim().ToLowerInvariant();
+            if (!string.IsNullOrEmpty(wantedSlug) && await _unitOfWork.Repository<Service>()
+                    .FirstOrDefaultAsync(s =>  s.Slug == wantedSlug, cancellationToken) != null)
+            {
+                throw new InvalidOperationException($"The page link '{wantedSlug}' is already used by another service. Change it and save again.");
+            }
+
             var service = new Service
             {
                 CategoryId = dto.CategoryId,
@@ -502,6 +509,13 @@ namespace Limousine.Application.Services
             if (duplicate != null)
             {
                 throw new InvalidOperationException($"Another service with the name '{serviceName}' already exists in this category.");
+            }
+
+            var wantedSlug = dto.Slug?.Trim().ToLowerInvariant();
+            if (!string.IsNullOrEmpty(wantedSlug) && await _unitOfWork.Repository<Service>()
+                    .FirstOrDefaultAsync(s => s.Id != id && s.Slug == wantedSlug, cancellationToken) != null)
+            {
+                throw new InvalidOperationException($"The page link '{wantedSlug}' is already used by another service. Change it and save again.");
             }
 
             service.CategoryId = dto.CategoryId;

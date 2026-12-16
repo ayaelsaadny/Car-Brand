@@ -1,13 +1,8 @@
-@if (isOpen()) {
+﻿@if (isOpen()) {
   <div class="modal-backdrop" (click)="onClose()">
     <div class="modal-card" (click)="$event.stopPropagation()">
       <div class="modal-header">
         <div class="header-title-group">
-          <div class="crest-icon">
-            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-            </svg>
-          </div>
           <h3 class="modal-title">
             {{ (service() ? 'servicesPage.editService' : 'servicesPage.addService') | transloco }}
           </h3>
@@ -32,137 +27,65 @@
       }
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()" class="modal-form">
-        <!-- Language Switch Tabs -->
-        <div class="lang-tabs">
-          <button
-            type="button"
-            class="lang-tab"
-            [class.active]="activeTab() === 'en'"
-            (click)="activeTab.set('en')"
-          >
-            <span class="lang-code">EN</span>
-            <span>English (Default)</span>
-          </button>
-          <button
-            type="button"
-            class="lang-tab"
-            [class.active]="activeTab() === 'fr'"
-            (click)="activeTab.set('fr')"
-          >
-            <span class="lang-code">FR</span>
-            <span>Français</span>
-          </button>
-          <button
-            type="button"
-            class="lang-tab"
-            [class.active]="activeTab() === 'ar'"
-            (click)="activeTab.set('ar')"
-          >
-            <span class="lang-code">AR</span>
-            <span>{{ 'servicesPage.arabicContent' | transloco }}</span>
-          </button>
-        </div>
-
         <div class="form-body">
-          @if (activeTab() === 'en') {
-            <!-- English fields -->
-            <div class="form-group">
-              <label class="form-label" for="srvName">
-                <span>{{ 'servicesPage.name' | transloco }} (EN)</span>
-                <span class="required-star">*</span>
-              </label>
-              <input
-                id="srvName"
-                type="text"
-                class="form-control"
-                formControlName="name"
-                [placeholder]="'servicesPage.namePlaceholder' | transloco"
-              />
-              @if (form.get('name')?.touched && form.get('name')?.invalid) {
-                <span class="form-error">Service name is required.</span>
-              }
+          <h4 class="section-title">1. Basics</h4>
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label class="form-label" for="srvCategory"><span>{{ 'servicesPage.category' | transloco }}</span><span class="required-star">*</span></label>
+              <select id="srvCategory" class="form-control" formControlName="categoryId">
+                @for (cat of categories(); track cat.id) {
+                  <option [value]="cat.id">{{ cat.name }}</option>
+                }
+              </select>
             </div>
+            <div class="form-group flex-1">
+              <label class="form-label" for="srvOrder"><span>{{ 'servicesPage.displayOrder' | transloco }}</span><span class="required-star">*</span></label>
+              <input id="srvOrder" type="number" min="0" class="form-control" formControlName="displayOrder" />
+            </div>
+            <div class="form-group flex-1">
+              <label class="form-label" for="srvDuration"><span>Duration (hours)</span></label>
+              <input id="srvDuration" type="number" min="1" max="24" class="form-control" formControlName="durationHours" placeholder="2 / 4 / 8" />
+              <span class="upload-txt">Montreal tours only. Leave empty otherwise.</span>
+            </div>
+          </div>
+          <div class="form-group check-group">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="allowVehicleSelection" class="custom-checkbox" />
+              <span class="checkbox-text">{{ 'servicesPage.vehicleSelection' | transloco }}</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="isActive" class="custom-checkbox" />
+              <span class="checkbox-text">{{ 'servicesPage.active' | transloco }}</span>
+            </label>
+          </div>
 
-            <div class="form-group">
-              <label class="form-label" for="srvDesc">
-                <span>{{ 'servicesPage.description' | transloco }} (EN)</span>
-              </label>
-              <textarea
-                id="srvDesc"
-                rows="3"
-                class="form-control"
-                formControlName="description"
-                [placeholder]="'servicesPage.descPlaceholder' | transloco"
-              ></textarea>
-            </div>
-          } @else if (activeTab() === 'fr') {
-            <!-- French fields -->
-            <div class="form-group">
-              <label class="form-label" for="srvNameFr">
-                <span>Nom du Service (FR)</span>
-              </label>
-              <input
-                id="srvNameFr"
-                type="text"
-                class="form-control"
-                formControlName="nameFr"
-                placeholder="Ex. Transfert VIP Aéroport"
-              />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="srvDescFr">
-                <span>Description (FR)</span>
-              </label>
-              <textarea
-                id="srvDescFr"
-                rows="3"
-                class="form-control"
-                formControlName="descriptionFr"
-                placeholder="Description du service en français..."
-              ></textarea>
-            </div>
-          } @else {
-            <!-- Arabic fields -->
-            <div class="form-group" dir="rtl">
-              <label class="form-label" for="srvNameAr">
-                <span>{{ 'servicesPage.nameAr' | transloco }}</span>
-              </label>
-              <input
-                id="srvNameAr"
-                type="text"
-                class="form-control"
-                formControlName="nameAr"
-                [placeholder]="'servicesPage.nameArPlaceholder' | transloco"
-              />
-            </div>
-
-            <div class="form-group" dir="rtl">
-              <label class="form-label" for="srvDescAr">
-                <span>{{ 'servicesPage.descriptionAr' | transloco }}</span>
-              </label>
-              <textarea
-                id="srvDescAr"
-                rows="3"
-                class="form-control"
-                formControlName="descriptionAr"
-                [placeholder]="'servicesPage.descriptionArPlaceholder' | transloco"
-              ></textarea>
-            </div>
-          }
-
-          <div class="form-group">
-            <label class="form-label" for="srvSlug"><span>Slug (URL)</span></label>
-            <input id="srvSlug" type="text" dir="ltr" class="form-control" formControlName="slug" placeholder="montreal-to-ottawa" />
-            <span class="upload-txt">Lowercase letters, numbers and dashes only. The page link will be /service/your-slug</span>
-            @if (form.get('slug')?.touched && form.get('slug')?.invalid) {
-              <span class="form-error">Use lowercase letters, numbers and single dashes only (max 150).</span>
-            }
+          <h4 class="section-title">2. Content</h4>
+          <div class="lang-tabs">
+            <button type="button" class="lang-tab" [class.active]="activeTab() === 'en'" (click)="activeTab.set('en')"><span class="lang-code">EN</span><span>English (Default)</span></button>
+            <button type="button" class="lang-tab" [class.active]="activeTab() === 'fr'" (click)="activeTab.set('fr')"><span class="lang-code">FR</span><span>Français</span></button>
           </div>
 
           @if (activeTab() === 'en') {
             <div class="form-group">
-              <label class="form-label" for="srvPage"><span>Page Content (EN)</span></label>
+              <label class="form-label" for="srvName"><span>Name (EN)</span><span class="required-star">*</span></label>
+              <input id="srvName" type="text" class="form-control" formControlName="name" />
+              @if (form.get('name')?.touched && form.get('name')?.invalid) {
+                <span class="form-error">Service name is required.</span>
+              }
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="srvSlug"><span>Page link: /service/...</span></label>
+              <input id="srvSlug" type="text" dir="ltr" class="form-control" formControlName="slug" placeholder="filled from the English name" />
+              @if (form.get('slug')?.invalid) {
+                <span class="form-error">Use lowercase letters, numbers and single dashes only.</span>
+              }
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="srvDesc"><span>Short Description (EN) - shown on the card</span></label>
+              <textarea id="srvDesc" rows="3" class="form-control" formControlName="description"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="srvPage"><span>Full Description (EN) - inside the service page</span></label>
               <textarea id="srvPage" rows="6" class="form-control" formControlName="pageContent"></textarea>
             </div>
             <div class="form-group">
@@ -171,7 +94,15 @@
             </div>
           } @else {
             <div class="form-group">
-              <label class="form-label" for="srvPageFr"><span>Contenu de la page (FR)</span></label>
+              <label class="form-label" for="srvNameFr"><span>Nom (FR)</span></label>
+              <input id="srvNameFr" type="text" class="form-control" formControlName="nameFr" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="srvDescFr"><span>Description courte (FR)</span></label>
+              <textarea id="srvDescFr" rows="3" class="form-control" formControlName="descriptionFr"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="srvPageFr"><span>Description complète (FR)</span></label>
               <textarea id="srvPageFr" rows="6" class="form-control" formControlName="pageContentFr"></textarea>
             </div>
             <div class="form-group">
@@ -180,111 +111,11 @@
             </div>
           }
 
-          <!-- Category & Price -->
-          <div class="form-row">
-            <div class="form-group flex-1">
-              <label class="form-label" for="srvCategory">
-                <span>{{ 'servicesPage.category' | transloco }}</span>
-                <span class="required-star">*</span>
-              </label>
-              <select id="srvCategory" class="form-control" formControlName="categoryId">
-                @for (cat of categories(); track cat.id) {
-                  <option [value]="cat.id">{{ cat.name }}</option>
-                }
-              </select>
-            </div>
-
-            <div class="form-group flex-1">
-              <label class="form-label" for="srvPrice">
-                <span>{{ 'servicesPage.price' | transloco }} ({{ currencyService.currency() }})</span>
-              </label>
-              <input
-                id="srvPrice"
-                type="number"
-                min="0"
-                class="form-control"
-                formControlName="price"
-                [placeholder]="'servicesPage.pricePlaceholder' | transloco"
-              />
-            </div>
-          </div>
-
-          <!-- Route: From & To Location -->
-          <div class="form-row">
-            <div class="form-group flex-1">
-              <label class="form-label" for="fromLoc">
-                <span>Pickup Origin</span>
-              </label>
-              <input
-                id="fromLoc"
-                type="text"
-                class="form-control"
-                formControlName="fromLocation"
-                [placeholder]="'servicesPage.fromPlaceholder' | transloco"
-              />
-            </div>
-
-            <div class="form-group flex-1">
-              <label class="form-label" for="toLoc">
-                <span>Destination</span>
-              </label>
-              <input
-                id="toLoc"
-                type="text"
-                class="form-control"
-                formControlName="toLocation"
-                [placeholder]="'servicesPage.toPlaceholder' | transloco"
-              />
-            </div>
-          </div>
-
-          <!-- Display Order & Checkboxes -->
-          <div class="form-row align-center">
-            <div class="form-group flex-1">
-              <label class="form-label" for="srvOrder">
-                <span>{{ 'servicesPage.displayOrder' | transloco }}</span>
-                <span class="required-star">*</span>
-              </label>
-              <input
-                id="srvOrder"
-                type="number"
-                min="0"
-                class="form-control"
-                formControlName="displayOrder"
-                [placeholder]="'servicesPage.orderPlaceholder' | transloco"
-              />
-            </div>
-
-            <div class="form-group flex-1">
-              <label class="form-label" for="srvDuration"><span>Duration (hours)</span></label>
-              <input id="srvDuration" type="number" min="1" max="24" list="srvDurationOptions" class="form-control" formControlName="durationHours" placeholder="2 / 4 / 8" />
-              <datalist id="srvDurationOptions"><option value="2"></option><option value="4"></option><option value="8"></option></datalist>
-              <span class="upload-txt">Used on the Montreal page: 2 = Two-Hour, 4 = Half-Day, 8 = Full-Day. Leave empty for normal services.</span>
-            </div>
-
-            <div class="form-group flex-1 check-group">
-              <label class="checkbox-label">
-                <input type="checkbox" formControlName="allowVehicleSelection" class="custom-checkbox" />
-                <span class="checkbox-text">{{ 'servicesPage.vehicleSelection' | transloco }}</span>
-              </label>
-              <label class="checkbox-label">
-                <input type="checkbox" formControlName="isActive" class="custom-checkbox" />
-                <span class="checkbox-text">{{ 'servicesPage.active' | transloco }}</span>
-              </label>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="srvGallery"><span>Gallery images (one path per line)</span></label>
-            <textarea id="srvGallery" rows="4" dir="ltr" class="form-control" formControlName="gallery" placeholder="assets/menu/Ottawa-1.jpg"></textarea>
-            <input type="file" multiple accept="image/*" (change)="onGallerySelected($event)" [disabled]="galleryBusy()" />
-            <span class="upload-txt">{{ galleryBusy() ? 'Uploading...' : 'Choose several photos to add them. Put the main photo first. The slider shows from 2 photos.' }}</span>
-          </div>
-
-          <!-- Image Upload / Preview -->
+          <h4 class="section-title">3. Images</h4>
+<!-- Image Upload / Preview -->
           <div class="form-group">
             <label class="form-label">
-              <span>Service Banner / Image</span>
+              <span>Main Image</span>
               <span class="required-star">*</span>
             </label>
             <div class="image-upload-box">
@@ -312,6 +143,13 @@
             </div>
           </div>
 
+          <div class="form-group">
+            <label class="form-label" for="srvGallery"><span>Gallery (inside the service page)</span></label>
+            <textarea id="srvGallery" rows="4" dir="ltr" class="form-control" formControlName="gallery"></textarea>
+            <input type="file" multiple accept="image/*" (change)="onGallerySelected($event)" [disabled]="galleryBusy()" />
+            <span class="upload-txt">{{ galleryBusy() ? 'Uploading...' : 'Choose photos to add them. The slider shows from 2 photos.' }}</span>
+          </div>
+
           <!-- Quick Live Card Preview Toggle & Box -->
           <div class="live-preview-section">
             <button type="button" class="btn-preview-toggle" (click)="showPreview.set(!showPreview())">
@@ -322,7 +160,7 @@
             </button>
 
             @if (showPreview()) {
-              <div class="preview-card-mock" [attr.dir]="activeTab() === 'ar' ? 'rtl' : 'ltr'">
+              <div class="preview-card-mock">
                 <div class="pcm-image-wrap">
                   @if (previewUrl()) {
                     <img [src]="previewUrl()" [alt]="previewTitle" class="pcm-img" />
@@ -334,21 +172,11 @@
                 <div class="pcm-body">
                   <div class="pcm-row">
                     <strong>{{ previewTitle }}</strong>
-                    @if (form.value.price) {
-                      <span class="pcm-price">{{ form.value.price }} {{ currencyService.currency() }}</span>
-                    }
-                  </div>
+                    </div>
                   @if (previewDescription) {
                     <p class="pcm-desc">{{ previewDescription }}</p>
                   }
-                  @if (form.value.fromLocation || form.value.toLocation) {
-                    <div class="pcm-route">
-                      <span>{{ form.value.fromLocation || '—' }}</span>
-                      <span>→</span>
-                      <span>{{ form.value.toLocation || '—' }}</span>
-                    </div>
-                  }
-                </div>
+                  </div>
               </div>
             }
           </div>

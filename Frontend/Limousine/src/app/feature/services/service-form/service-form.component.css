@@ -1,4 +1,4 @@
-.modal-backdrop {
+﻿.modal-backdrop {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.78);
@@ -435,3 +435,5 @@
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
+
+.section-title { margin: 8px 0 0; font-size: 14px; font-weight: 700; opacity: .8; }

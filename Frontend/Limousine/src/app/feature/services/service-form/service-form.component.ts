@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject, signal, input, output, effect } from '@angular/core';
+﻿import { Component, ChangeDetectionStrategy, inject, signal, input, output, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -40,7 +40,7 @@ export class ServiceFormComponent {
 
   readonly saving = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
-  readonly activeTab = signal<'en' | 'fr' | 'ar'>('en');
+  readonly activeTab = signal<'en' | 'fr'>('en');
   readonly showPreview = signal<boolean>(false);
   readonly selectedFile = signal<File | null>(null);
   readonly previewUrl = signal<string | null>(null);
@@ -53,14 +53,12 @@ export class ServiceFormComponent {
   get previewTitle(): string {
     const v = this.form.value;
     if (this.activeTab() === 'fr') return v.nameFr || v.name || 'Service Preview';
-    if (this.activeTab() === 'ar') return v.nameAr || v.name || 'معاينة الخدمة';
     return v.name || 'Service Preview';
   }
 
   get previewDescription(): string {
     const v = this.form.value;
     if (this.activeTab() === 'fr') return v.descriptionFr || v.description || '';
-    if (this.activeTab() === 'ar') return v.descriptionAr || v.description || '';
     return v.description || '';
   }
 
@@ -80,12 +78,7 @@ export class ServiceFormComponent {
     buttonTextFr: [''],
     slug: ['', [Validators.maxLength(150), Validators.pattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)]],
     gallery: [''],
-    nameAr: ['', [Validators.maxLength(100)]],
-    descriptionAr: ['', [Validators.maxLength(500)]],
     categoryId: [null, [Validators.required]],
-    price: [null, [Validators.min(0)]],
-    fromLocation: ['', [Validators.maxLength(250)]],
-    toLocation: ['', [Validators.maxLength(250)]],
     displayOrder: [0, [Validators.required, Validators.min(0)]],
     durationHours: [null, [Validators.min(1), Validators.max(24)]],
     imageUrl: ['', [Validators.required]],
@@ -93,7 +86,17 @@ export class ServiceFormComponent {
     allowVehicleSelection: [true]
   });
 
+  private slugify(text: string): string {
+    return (text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 150).replace(/^-+|-+$/g, '');
+  }
+
   constructor() {
+    this.form.get('name')!.valueChanges.subscribe((name: string) => {
+      const slug = this.form.get('slug')!;
+      if (!this.service() && !slug.dirty) slug.setValue(this.slugify(name));
+    });
+
     effect(() => {
       const open = this.isOpen();
       if (!open) return;
@@ -103,7 +106,6 @@ export class ServiceFormComponent {
       if (srv) {
         const transEn = srv.translations?.['en'];
         const transFr = srv.translations?.['fr'];
-        const transAr = srv.translations?.['ar'];
         this.form.patchValue({
           name: srv.name,
           description: srv.description || '',
@@ -113,14 +115,9 @@ export class ServiceFormComponent {
           descriptionFr: '',
           pageContentFr: '',
           buttonTextFr: '',
-          nameAr: transAr?.name || '',
-          descriptionAr: transAr?.description || '',
           slug: srv.slug || '',
           gallery: this.parseGallery(srv.galleryJson).join('\n'),
           categoryId: srv.categoryId,
-          price: srv.price ?? null,
-          fromLocation: srv.fromLocation || '',
-          toLocation: srv.toLocation || '',
           displayOrder: srv.displayOrder,
           durationHours: srv.durationHours ?? null,
           imageUrl: srv.imageUrl || srv.image || '',
@@ -143,12 +140,7 @@ export class ServiceFormComponent {
           buttonTextFr: '',
           slug: '',
           gallery: '',
-          nameAr: '',
-          descriptionAr: '',
           categoryId: defaultCatId,
-          price: null,
-          fromLocation: '',
-          toLocation: '',
           displayOrder: 0,
           durationHours: null,
           imageUrl: '',
@@ -243,22 +235,38 @@ export class ServiceFormComponent {
       this.form.markAllAsTouched();
       return;
     }
-
     this.saving.set(true);
     this.errorMessage.set(null);
 
+    const file = this.selectedFile();
+    if (!file) {
+      this.save(this.form.value.imageUrl);
+      return;
+    }
+    // Upload the image first, so a failed upload never saves a broken service
+    this.servicesService.uploadGalleryImage(file).subscribe({
+      next: (r) => this.save(r.data as unknown as string),
+      error: (err: any) => this.showError(err)
+    });
+  }
+
+  private showError(err: any): void {
+    this.saving.set(false);
+    this.errorMessage.set(err?.error?.message || this.transloco.translate('servicesPage.errorSaving'));
+  }
+
+  private save(imageUrl: string): void {
     const val = this.form.value;
     const srv = this.service();
 
-    const translations: Record<string, EntityTranslation> = {};
-    if (val.name) {
-      translations['en'] = {
+    const translations: Record<string, EntityTranslation> = {
+      en: {
         name: val.name,
         description: val.description || undefined,
         pageContent: val.pageContent || '',
         buttonText: val.buttonText || ''
-      };
-    }
+      }
+    };
     if (val.nameFr || val.descriptionFr || val.pageContentFr || val.buttonTextFr) {
       translations['fr'] = {
         name: val.nameFr || val.name,
@@ -267,94 +275,37 @@ export class ServiceFormComponent {
         buttonText: val.buttonTextFr || ''
       };
     }
-    if (val.nameAr || val.descriptionAr) {
-      translations['ar'] = {
-        name: val.nameAr || val.name,
-        description: val.descriptionAr || undefined
-      };
-    }
 
-    const galleryLines: string[] = String(val.gallery || '')
-      .split(/\r?\n/)
-      .map((s: string) => s.trim())
-      .filter((s: string) => s.length > 0);
-    const galleryJson = galleryLines.length > 0
-      ? JSON.stringify(galleryLines)
-      : (srv?.galleryJson ? '[]' : undefined);
+    const lines: string[] = String(val.gallery || '').split(/\r?\n/).map((s: string) => s.trim()).filter((s: string) => s.length > 0);
 
-    const common = {
+    const payload = {
       name: val.name,
       description: val.description || undefined,
       categoryId: Number(val.categoryId),
-      price: val.price !== null && val.price !== '' ? Number(val.price) : undefined,
-      fromLocation: val.fromLocation || undefined,
-      toLocation: val.toLocation || undefined,
+      // Not edited in the form: keep whatever an existing service already has
+      price: srv?.price ?? undefined,
+      fromLocation: srv?.fromLocation || undefined,
+      toLocation: srv?.toLocation || undefined,
       displayOrder: Number(val.displayOrder) || 0,
       durationHours: val.durationHours ? Number(val.durationHours) : null,
-      imageUrl: val.imageUrl || undefined,
+      imageUrl: imageUrl || undefined,
       isActive: Boolean(val.isActive),
       allowVehicleSelection: Boolean(val.allowVehicleSelection),
-      slug: val.slug || undefined,
-      galleryJson,
-      translations: Object.keys(translations).length > 0 ? translations : undefined
+      slug: val.slug || (srv ? undefined : this.slugify(val.name) || undefined),
+      galleryJson: lines.length > 0 ? JSON.stringify(lines) : (srv?.galleryJson ? '[]' : undefined),
+      translations
     };
 
-    if (srv) {
-      const payload: UpdateServiceRequest = { ...common };
+    const request$ = srv
+      ? this.servicesService.updateService(srv.id, payload as UpdateServiceRequest)
+      : this.servicesService.createService(payload as CreateServiceRequest);
 
-      this.servicesService.updateService(srv.id, payload).subscribe({
-        next: (res) => {
-          if (this.selectedFile()) {
-            this.uploadServiceFile(srv.id, res.data);
-          } else {
-            this.saving.set(false);
-            this.saved.emit(res.data);
-          }
-        },
-        error: (err: any) => {
-          this.saving.set(false);
-          const msg = err?.error?.message || this.transloco.translate('servicesPage.errorSaving');
-          this.errorMessage.set(msg);
-        }
-      });
-    } else {
-      const payload: CreateServiceRequest = { ...common };
-
-      this.servicesService.createService(payload).subscribe({
-        next: (res) => {
-          if (this.selectedFile() && res.data?.id) {
-            this.uploadServiceFile(res.data.id, res.data);
-          } else {
-            this.saving.set(false);
-            this.saved.emit(res.data);
-          }
-        },
-        error: (err: any) => {
-          this.saving.set(false);
-          const msg = err?.error?.message || this.transloco.translate('servicesPage.errorSaving');
-          this.errorMessage.set(msg);
-        }
-      });
-    }
-  }
-
-  private uploadServiceFile(id: number, fallbackData: ServiceItem): void {
-    const file = this.selectedFile();
-    if (!file) {
-      this.saving.set(false);
-      this.saved.emit(fallbackData);
-      return;
-    }
-
-    this.servicesService.uploadImage(id, file).subscribe({
-      next: (uploadRes) => {
+    request$.subscribe({
+      next: (res) => {
         this.saving.set(false);
-        this.saved.emit(uploadRes.data || fallbackData);
+        this.saved.emit(res.data);
       },
-      error: () => {
-        this.saving.set(false);
-        this.saved.emit(fallbackData);
-      }
+      error: (err: any) => this.showError(err)
     });
   }
 
