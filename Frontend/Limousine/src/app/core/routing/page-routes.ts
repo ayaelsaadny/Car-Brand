@@ -1,4 +1,4 @@
-import { UrlMatchResult, UrlSegment } from '@angular/router';
+﻿import { UrlMatchResult, UrlSegment } from '@angular/router';
 import type { SupportedLanguage } from '../services/language.service';
 
 export type StaticViewName =
@@ -10,11 +10,16 @@ export type StaticViewName =
 
 /** A service that exists only in the database (added from the admin). Its page is /{lang}/service/{slug} */
 export type ServiceView = `svc:${string}`;
-export type ViewName = StaticViewName | ServiceView;
+/** A section (category) that exists only in the database (added from the admin). Its page is /{lang}/category/{id} */
+export type CategoryView = `cat:${number}`;
+export type ViewName = StaticViewName | ServiceView | CategoryView;
 export type PageView = Exclude<StaticViewName, 'home'>;
 
 export const SERVICE_PATH = 'service';
 export const isServiceView = (v: string): v is ServiceView => v.startsWith('svc:');
+export const CATEGORY_PATH = 'category';
+export const isCategoryView = (v: string): v is CategoryView => v.startsWith('cat:');
+export const categoryViewFor = (id: number): CategoryView => `cat:${id}`;
 export const serviceViewFor = (slug: string): ServiceView => `svc:${slug.trim().toLowerCase()}`;
 
 /** The page name in the URL, for each language */
@@ -54,6 +59,7 @@ const LEGACY_SLUGS: Record<string, PageView> = {
 export function slugFor(view: ViewName, lang: SupportedLanguage): string {
   if (view === 'home') return '';
   if (isServiceView(view)) return `${SERVICE_PATH}/${view.slice(4)}`;
+  if (isCategoryView(view)) return CATEGORY_PATH + '/' + view.slice(4);
   const entry = PAGE_SLUGS[view];
   return lang === 'fr' ? entry.fr : entry.en;
 }
@@ -72,6 +78,8 @@ export function viewForPath(path: string): ViewName | null {
   }
   const m = new RegExp(`^${SERVICE_PATH}/([a-z0-9][a-z0-9-]*)$`, 'i').exec(path);
   if (m) return serviceViewFor(m[1]);
+  const c = new RegExp('^' + CATEGORY_PATH + '/([0-9]+)$', 'i').exec(path);
+  if (c) return categoryViewFor(Number(c[1]));
   return LEGACY_SLUGS[path] ?? null;
 }
 
