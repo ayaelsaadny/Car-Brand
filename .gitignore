@@ -18,3 +18,8 @@ Frontend/Limousine/_backup_*
 Frontend/Limousine/src/app/feature/home/*.bak2
 _code_dump7.txt
 api-log.txt
+
+*.bak
+*.bak2
+_code_dump*.txt
+api-log.txt

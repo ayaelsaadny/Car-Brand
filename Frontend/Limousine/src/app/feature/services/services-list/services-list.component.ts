@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, PLATFORM_ID, inject, signal, computed, OnInit } from '@angular/core';
+﻿import { Component, ChangeDetectionStrategy, PLATFORM_ID, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -219,7 +219,7 @@ export class ServicesListComponent implements OnInit {
     const id = this.deletingServiceId();
     if (!id || !this.isAdmin()) return;
 
-    this.servicesService.deleteService(id, false).subscribe({
+    this.servicesService.deleteService(id, true).subscribe({
       next: () => {
         this.closeDeleteConfirm();
         this.services.update(list => list.map(s => s.id === id ? { ...s, isActive: false } : s));

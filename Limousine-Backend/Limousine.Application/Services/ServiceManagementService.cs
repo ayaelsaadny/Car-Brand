@@ -1,4 +1,4 @@
-using Limousine.Application.DTOs;
+﻿using Limousine.Application.DTOs;
 using Limousine.Application.Interfaces;
 using Limousine.Core.Entities;
 using Limousine.Core.Interfaces.Repositories;
@@ -714,7 +714,6 @@ namespace Limousine.Application.Services
 
             if (archiveOnly)
             {
-                // Soft delete / archive: Preserves existing historical bookings automatically
                 service.IsActive = false;
                 service.UpdatedAt = DateTime.UtcNow;
                 _unitOfWork.Repository<Service>().Update(service);
@@ -722,15 +721,29 @@ namespace Limousine.Application.Services
                 return true;
             }
 
-            // Hard delete request: Enforce business rule to protect historical bookings
+            // Permanent delete is blocked only when real bookings reference the service
             var hasBookings = await _unitOfWork.BookingRequests.AnyAsync(b => b.ServiceId == id, cancellationToken);
             if (hasBookings)
             {
-                throw new InvalidOperationException("Cannot permanently delete service with associated historical bookings. Archive/deactivate the service instead.");
+                throw new InvalidOperationException("This service has bookings, so it cannot be permanently deleted. Deactivate it instead.");
             }
 
+            var translations = await _unitOfWork.Repository<ServiceTranslation>()
+                .FindAsync(t => t.ServiceId == id, cancellationToken);
+            foreach (var t in translations)
+            {
+                _unitOfWork.Repository<ServiceTranslation>().Delete(t);
+            }
+
+            var imageUrl = service.ImageUrl;
             _unitOfWork.Repository<Service>().Delete(service);
             await _unitOfWork.CompleteAsync(cancellationToken);
+
+            if (!string.IsNullOrWhiteSpace(imageUrl) && imageUrl.StartsWith("/uploads/services/"))
+            {
+                _fileService.DeleteFile(imageUrl);
+            }
+
             return true;
         }
     }
