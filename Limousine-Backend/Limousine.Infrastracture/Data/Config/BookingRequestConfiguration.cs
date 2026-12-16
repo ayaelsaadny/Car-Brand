@@ -87,6 +87,15 @@ namespace Limousine.Infrastracture.Data.Config
                 .HasForeignKey(b => b.ServiceId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            builder.Property(b => b.PackageNameSnapshot)
+                .HasMaxLength(150);
+
+            builder.HasOne(b => b.ServicePackage)
+                .WithMany()
+                .HasForeignKey(b => b.ServicePackageId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
+
             builder.HasOne(b => b.Vehicle)
                 .WithMany(v => v.BookingRequests)
                 .HasForeignKey(b => b.VehicleId)

@@ -444,11 +444,34 @@ namespace Limousine.Application.Services
                 throw new InvalidOperationException("Number of luggage cannot be negative.");
             }
 
+            // Services that have active packages require the customer to choose one
+            ServicePackage? package = null;
+            string? packageName = null;
+            if (dto.PackageId.HasValue)
+            {
+                package = await _unitOfWork.Repository<ServicePackage>().FirstOrDefaultAsync(
+                    p => p.Id == dto.PackageId.Value && p.ServiceId == service.Id && p.IsActive, cancellationToken);
+                if (package == null)
+                {
+                    throw new InvalidOperationException("The selected package is not available for this service.");
+                }
+
+                var translation = await _unitOfWork.Repository<ServicePackageTranslation>().FirstOrDefaultAsync(
+                    t => t.ServicePackageId == package.Id && t.LanguageCode == "en", cancellationToken);
+                packageName = translation?.Name;
+            }
+            else if (await _unitOfWork.Repository<ServicePackage>().FirstOrDefaultAsync(
+                p => p.ServiceId == service.Id && p.IsActive, cancellationToken) != null)
+            {
+                throw new InvalidOperationException("Please choose a package for this service.");
+            }
+
             // 7. Generate Unique Booking Reference
             var bookingReference = $"BK-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}";
 
             // Calculate Estimated Price
-            decimal? estimatedPrice = service.Price ?? vehicle.PricePerHour;
+            // Package prices are set by the admin when the booking is accepted
+            decimal? estimatedPrice = package != null ? null : service.Price ?? vehicle.PricePerHour;
 
             // 8. Create Booking Request with Preserved Historical Customer and Service/Vehicle Snapshots
             var booking = new BookingRequest
@@ -460,6 +483,8 @@ namespace Limousine.Application.Services
                 CustomerPhoneNumber = snapshotPhoneNumber,
                 ServiceId = service.Id,
                 ServiceNameSnapshot = service.Name,
+                ServicePackageId = package?.Id,
+                PackageNameSnapshot = packageName,
                 VehicleId = vehicle.Id,
                 VehicleNameSnapshot = !string.IsNullOrWhiteSpace(vehicle.Name) ? vehicle.Name : $"{vehicle.Make} {vehicle.Model}".Trim(),
                 PickupLocation = dto.PickupLocation,
@@ -546,6 +571,7 @@ namespace Limousine.Application.Services
             {
                 ServiceId = dto.ServiceId,
                 VehicleId = dto.VehicleId,
+                PackageId = dto.PackageId,
                 PickupLocation = dto.PickupLocation,
                 DropoffLocation = dto.DropoffLocation,
                 PickupDateTime = dto.PickupDateTime,
@@ -880,6 +906,16 @@ namespace Limousine.Application.Services
                 throw new InvalidOperationException($"Vehicle '{vehicle.Name}' is not available for the requested time slot due to a scheduling conflict or required turnaround window.");
             }
 
+            if (booking.ServicePackageId.HasValue && dto?.Price is not > 0)
+            {
+                throw new InvalidOperationException("Please enter the price before accepting this booking.");
+            }
+
+            if (dto?.Price is > 0)
+            {
+                booking.EstimatedPrice = dto.Price;
+            }
+
             // 4. Booking status becomes Accepted
             var oldStatus = booking.Status;
             booking.Status = BookingStatus.Accepted;
@@ -1158,6 +1194,8 @@ namespace Limousine.Application.Services
                 ServiceName = !string.IsNullOrWhiteSpace(booking.ServiceNameSnapshot) ? booking.ServiceNameSnapshot : (booking.Service?.Name ?? string.Empty),
                 ServiceNameSnapshot = !string.IsNullOrWhiteSpace(booking.ServiceNameSnapshot) ? booking.ServiceNameSnapshot : (booking.Service?.Name ?? string.Empty),
                 CategoryName = booking.Service?.Category?.Name ?? string.Empty,
+                PackageId = booking.ServicePackageId,
+                PackageName = booking.PackageNameSnapshot,
                 VehicleId = booking.VehicleId,
                 VehicleName = !string.IsNullOrWhiteSpace(booking.VehicleNameSnapshot) ? booking.VehicleNameSnapshot : (booking.Vehicle != null ? (!string.IsNullOrWhiteSpace(booking.Vehicle.Name) ? booking.Vehicle.Name : $"{booking.Vehicle.Make} {booking.Vehicle.Model}".Trim()) : string.Empty),
                 VehicleNameSnapshot = !string.IsNullOrWhiteSpace(booking.VehicleNameSnapshot) ? booking.VehicleNameSnapshot : (booking.Vehicle != null ? (!string.IsNullOrWhiteSpace(booking.Vehicle.Name) ? booking.Vehicle.Name : $"{booking.Vehicle.Make} {booking.Vehicle.Model}".Trim()) : string.Empty),
