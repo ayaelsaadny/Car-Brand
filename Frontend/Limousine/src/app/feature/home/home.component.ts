@@ -10,7 +10,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { LanguageService } from '../../core/services/language.service';
 import { CurrencyService } from '../../core/services/currency.service';
 import { SeoService } from '../../core/services/seo.service';
-import { ViewName, linkFor, viewForPath, serviceViewFor, isServiceView } from '../../core/routing/page-routes';
+import { ViewName, linkFor, viewForPath, serviceViewFor, isServiceView, CategoryView, categoryViewFor, isCategoryView } from '../../core/routing/page-routes';
 import { RevealDirective } from './reveal.directive';
 import { ImageSliderComponent } from '../../shared/components/image-slider/image-slider.component';
 import { Vehicle, ServiceItem, Category, Review, BookingRequestItem } from '../../core/interfaces/api.models';
@@ -31,7 +31,7 @@ import { TermsComponent } from '../terms/terms.component';
 interface MenuItem { view: ViewName; titleKey: string; descKey: string; pageDescKey?: string; image: string; images?: string[]; btnKey?: string;
   // filled from the API (when the API is down these stay empty and the translation keys above are used)
   title?: string; desc?: string; page?: string; buttonText?: string; serviceId?: number; fromApi?: boolean; }
-type GroupKey = 'airport' | 'experiences' | 'cityToCity' | 'vip';
+type GroupKey = 'airport' | 'experiences' | 'cityToCity' | 'vip' | CategoryView;
 interface MenuGroup { key: GroupKey; titleKey: string; items: MenuItem[]; title?: string; desc?: string; image?: string; order?: number; }   // CHANGED: order added
 interface ChooseCard { view: ViewName; titleKey: string; descKey: string; btnKey: string; image: string; images?: string[]; title?: string; desc?: string; }
 
@@ -228,7 +228,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       if (v) bySlug.set(v, s);
     }
     const cats = this.categories();
-    return this.staticGroups.map((g): MenuGroup => {
+    const sections = this.staticGroups.map((g): MenuGroup => {
       // When the API answered, a service that is not in its list is hidden (deactivated / deleted). The static list is used only if the API is down.
       const apiUp = this.services().length > 0;
       const items = g.items.filter(it => !apiUp || bySlug.has(it.view)).map((it): MenuItem => {
@@ -280,7 +280,48 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
         order: cat?.displayOrder   // CHANGED
       };
     });
+    // sections added from the admin come after the four fixed ones
+    return [...sections, ...this.categoryGroups(cats)];
   });
+
+  /** A section for every category that has services and is not one of the four fixed sections */
+  private categoryGroups(cats: Category[]): MenuGroup[] {
+    const all = this.services();
+    const used = new Set(all.filter(s => !!s.slug && !!HomeComponent.SLUG_VIEW[s.slug]).map(s => s.categoryId));
+    if (!used.size) return [];   // fixed sections unknown (API down or still loading)
+
+    return cats.filter(c => !used.has(c.id)).flatMap((c): MenuGroup[] => {
+      const items = all
+        .filter(s => !!s.slug && s.categoryId === c.id)
+        .sort((a, b) => a.displayOrder - b.displayOrder)
+        .map((s): MenuItem => {
+          const gallery = this.parseGallery(s.galleryJson);
+          return {
+            view: serviceViewFor(s.slug!),
+            titleKey: '',
+            descKey: '',
+            serviceId: s.id,
+            title: s.name || undefined,
+            desc: s.description || undefined,
+            page: s.pageContent || undefined,
+            buttonText: s.buttonText || undefined,
+            image: this.img(s.imageUrl || s.image),
+            images: gallery.length > 1 ? gallery : undefined,
+            fromApi: true
+          };
+        });
+      if (!items.length) return [];
+      return [{
+        key: categoryViewFor(c.id),
+        titleKey: '',
+        title: c.name,
+        desc: c.description || undefined,
+        image: this.img(c.imageUrl || c.image) || items[0].image,
+        order: c.displayOrder,
+        items
+      }];
+    });
+  }
    // The 4 cards under the hero follow the 4 sections, in the display order set in the admin (static order if the API is down).
   // Each card is matched to its section by view (not by position), so the title / image / link always belong together.
   readonly chooseCards = computed<ChooseCard[]>(() => {
@@ -297,7 +338,19 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
         order: g?.order ?? 1000 + i   // sections without an API category stay after the ones that have one, in static order
       };
     });
-    return cards.sort((a, b) => a.order - b.order).map(x => x.card);
+    const added = gs.filter(g => isCategoryView(g.key)).map(g => ({
+      card: {
+        view: g.key,
+        titleKey: '',
+        descKey: '',
+        btnKey: 'megaMenu.readMore',
+        image: g.image || '',
+        title: g.title,
+        desc: g.desc
+      } as ChooseCard,
+      order: g.order ?? 2000
+    }));
+    return [...cards, ...added].sort((a, b) => a.order - b.order).map(x => x.card);
   });
   // The Montréal page lists only the services of its own section
   readonly montrealServices = computed<ServiceItem[]>(() => {
@@ -360,7 +413,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly parentGroup = computed<MenuGroup | null>(() => this.groups().find(g => g.items.some(i => i.view === this.view())) ?? null);
 
   /** Title of the page (section title, or the service title on a service page) */
-  readonly pageTitleKey = computed(() => this.currentItem()?.titleKey ?? this.groups().find(g => g.key === this.view())?.titleKey ?? 'megaMenu.airport');
+  readonly pageTitleKey = computed(() => this.currentItem()?.titleKey ?? this.groups().find(g => g.key === this.view())?.titleKey ?? (isCategoryView(this.view()) ? '' : 'megaMenu.airport'));
   /** Title from the API (section or service). Empty => the translation key above is used. */
   readonly pageTitle = computed(() => this.currentItem()?.title ?? this.groups().find(g => g.key === this.view())?.title ?? '');
 
@@ -949,6 +1002,20 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   constructor() {
+    // Category pages: browser tab title, and go home if the category does not exist
+    effect(() => {
+      const v = this.view();
+      if (!isCategoryView(v)) return;
+      const g = this.groups().find(x => x.key === v);
+      if (g?.title) {
+        setTimeout(() => this.titleService.setTitle(g.title + ' | OUDY Limousine'));
+        return;
+      }
+      if (this.loadingServices() || this.loadingCategories()) return;
+      if (!this.services().length || !this.categories().length) return;
+      this.router.navigate(this.link('home'), { replaceUrl: true });
+    });
+
     // Re-position the car when the page (view) changes
     effect(() => {
       this.view();
