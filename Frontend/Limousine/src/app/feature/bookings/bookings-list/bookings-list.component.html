@@ -1,4 +1,4 @@
-<div class="bookings-page">
+﻿<div class="bookings-page">
   <!-- Page Header -->
   <header class="page-header">
     <div class="header-content">
@@ -12,7 +12,9 @@
           </svg>
         </div>
         <div>
-          <span class="header-badge">{{ isCustomer() ? ('customer.title' | transloco) : 'Dispatch & Fleet Reservations' }}</span>
+          @if (isCustomer()) {
+            <span class="header-badge">{{ 'customer.title' | transloco }}</span>
+          }
           <h1 class="header-title">{{ 'bookingsPage.title' | transloco }}</h1>
           <p class="header-subtitle">{{ 'bookingsPage.subtitle' | transloco }}</p>
         </div>
@@ -36,10 +38,6 @@
 
         @if (isStaff()) {
           <button type="button" class="btn-luxury-primary" (click)="openCreateModal()">
-            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="12" y1="5" x2="12" y2="19"/>
-              <line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
             <span>{{ 'bookingsPage.addBooking' | transloco }}</span>
           </button>
         }
