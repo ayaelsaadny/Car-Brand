@@ -70,14 +70,6 @@
 </section>
 
 </div>
-  <aside class="pp-aside">
-    <div class="pp-side-card">
-      <p class="pp-side-kicker">{{ fr ? 'Expérience privée' : 'Private experience' }}</p>
-      <h2>{{ title }}</h2>
-      <p class="pp-side-duration" *ngIf="duration">{{ duration }}</p>
-      <a href="#booking" class="pp-book" (click)="book.emit($event)">{{ fr ? 'Réserver cette expérience' : 'Book this experience' }}</a>
-    </div>
-  </aside>
 </div>
 
 <section class="pp-band" *ngIf="before.length" reveal="fade">
@@ -90,10 +82,6 @@
   </dl>
 </section>
 
-<section class="pp-cta" reveal="fade">
-  <h2>{{ fr ? 'Découvrez Montréal à votre façon' : 'Discover Montréal your way' }}</h2>
-  <a href="#booking" class="pp-book" (click)="book.emit($event)">{{ fr ? 'Demander votre trajet' : 'Request your ride' }}</a>
-</section>
 
 <div class="pp-bar" [class.show]="barVisible" aria-hidden="false">
   <span class="pp-bar-duration" *ngIf="duration">{{ duration }}</span>
