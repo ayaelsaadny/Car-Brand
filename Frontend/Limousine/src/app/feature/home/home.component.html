@@ -398,15 +398,17 @@
 
   <!-- Sub pages : dark title band + photo cards (not used by the Help page) -->
   <ng-container *ngIf="view() !== 'home' && view() !== 'help' && view() !== 'billing' && view() !== 'terms'">
-    <section class="page-hero" reveal="fade">
+    <section class="page-hero" reveal="fade" *ngIf="!currentItem()?.packageId">
       <h1>{{ pageTitle() || (pageTitleKey() | transloco) }}</h1>
     </section>
 
-    <section class="section page-section">
+    <section class="section page-section" [style.padding-top.px]="currentItem()?.packageId ? 107 : null">
       <div class="container">
         <!-- Service page (Airport / City-to-City / VIP): intro (text + photo) and an elegant booking form -->
         <ng-container *ngIf="isBookable() && currentItem() as it">
-          <section class="svc-intro" reveal>
+          <app-package-page *ngIf="it.packageId" [title]="it.title || ''" [serviceTitle]="it.serviceTitle || ''" [duration]="it.meta || ''" [intro]="pageText(it)" [photos]="it.photos || []" [blocks]="it.details || []" [buttonText]="it.buttonText || ('common.bookNow' | transloco)" [backLabel]="packageBack()?.label || ''" [backLink]="packageBack() ? link(packageBack()!.view) : null" [lang]="langService.currentLang()" (book)="scrollToBooking($event)"></app-package-page>
+
+          <section class="svc-intro" reveal *ngIf="!it.packageId">
             <div class="svc-intro-text">
               <h2>{{ it.title || (it.titleKey | transloco) }}</h2>
               <p class="pkg-duration" *ngIf="it.meta">{{ it.meta }}</p>

@@ -12,6 +12,7 @@ import { CurrencyService } from '../../core/services/currency.service';
 import { SeoService } from '../../core/services/seo.service';
 import { ViewName, linkFor, viewForPath, serviceViewFor, isServiceView, CategoryView, categoryViewFor, isCategoryView, isPackageView, packageViewFor } from '../../core/routing/page-routes';
 import { RevealDirective } from './reveal.directive';
+import { PackagePageComponent } from './package-page/package-page.component';
 import { ImageSliderComponent } from '../../shared/components/image-slider/image-slider.component';
 import { Vehicle, ServiceItem, Category, Review, BookingRequestItem, ServicePackage } from '../../core/interfaces/api.models';
 
@@ -32,7 +33,7 @@ interface MenuItem { view: ViewName; titleKey: string; descKey: string; pageDesc
   // filled from the API (when the API is down these stay empty and the translation keys above are used)
   title?: string; desc?: string; page?: string; buttonText?: string; serviceId?: number; fromApi?: boolean;
   // package pages / package cards
-  packageId?: number; serviceTitle?: string; meta?: string; details?: PackageBlock[]; }
+  packageId?: number; serviceTitle?: string; meta?: string; details?: PackageBlock[]; photos?: string[]; }
 /** A group of lines of a package: an optional title (line starting with ##) and its items */
 interface PackageBlock { title?: string; items: string[]; }
 type GroupKey = 'airport' | 'experiences' | 'cityToCity' | 'vip' | CategoryView;
@@ -50,6 +51,7 @@ interface ChooseCard { view: ViewName; titleKey: string; descKey: string; btnKey
     TranslocoPipe,
     RevealDirective,
     ImageSliderComponent,
+    PackagePageComponent,
     HelpComponent,
     BillingComponent,
     TermsComponent
@@ -472,6 +474,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       packageId: pk.id,
       meta: pk.durationHours + (this.langService.currentLang() === 'fr' ? ' heure' : ' hour') + (pk.durationHours > 1 ? 's' : ''),
       details: this.packageBlocks(pk.content),
+      photos: Array.from(new Set([this.img(pk.imageUrl), ...pics].filter(x => !!x))),
       image: pk.imageUrl ? this.img(pk.imageUrl) : (pics.length ? pics[index % pics.length] : ''),
       images: !pk.imageUrl && gallery.length > 1 ? gallery : undefined,
       fromApi: true
