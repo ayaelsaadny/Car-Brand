@@ -1,4 +1,4 @@
-<header class="pp-hero">
+<header class="pp-hero" reveal="fade">
   <div class="pp-head">
     <a *ngIf="backLink" [routerLink]="backLink" class="pp-back">← {{ backLabel }}</a>
     <h1>{{ title }}</h1>
@@ -8,18 +8,31 @@
       <span class="pp-duration" *ngIf="duration">{{ duration }}</span>
     </div>
   </div>
-  <div class="pp-photo" *ngIf="photos.length" (mouseenter)="pause(true)" (mouseleave)="pause(false)" (touchstart)="touchStart($event)" (touchend)="touchEnd($event)">
-    <div class="pp-photo-clip">
-      <img *ngFor="let p of photos; let i = index" [src]="p" [alt]="title + ' ' + (i + 1)" [class.active]="i === slide" [attr.loading]="i === 0 ? null : 'lazy'">
+  <div class="pp-media" *ngIf="photos.length" (mouseenter)="pause(true)" (mouseleave)="pause(false)" (touchstart)="touchStart($event)" (touchend)="touchEnd($event)">
+    <div class="pp-photo">
+      <div class="pp-photo-clip">
+        <img *ngFor="let p of photos; let i = index" [src]="p" [alt]="title + ' ' + (i + 1)" [class.active]="i === slide" [attr.loading]="i === 0 ? null : 'lazy'">
+      </div>
+      <ng-container *ngIf="photos.length > 1">
+        <button type="button" class="pp-photo-arrow prev" (click)="move(-1)" [attr.aria-label]="fr ? 'Photo précédente' : 'Previous photo'">‹</button>
+        <button type="button" class="pp-photo-arrow next" (click)="move(1)" [attr.aria-label]="fr ? 'Photo suivante' : 'Next photo'">›</button>
+      </ng-container>
+      <div class="pp-photo-dots" *ngIf="photos.length > 1">
+        <button type="button" *ngFor="let p of photos; let i = index" [class.active]="i === slide" (click)="goTo(i)" [attr.aria-label]="'Photo ' + (i + 1)"></button>
+      </div>
     </div>
-    <div class="pp-photo-dots" *ngIf="photos.length > 1">
-      <button type="button" *ngFor="let p of photos; let i = index" [class.active]="i === slide" (click)="goTo(i)" [attr.aria-label]="'Photo ' + (i + 1)"></button>
+    <div class="pp-thumbs" *ngIf="photos.length > 1" role="tablist">
+      <button type="button" *ngFor="let p of photos; let i = index" [class.active]="i === slide" (click)="goTo(i)" [attr.aria-label]="'Photo ' + (i + 1)" [attr.aria-selected]="i === slide">
+        <img [src]="p" alt="" loading="lazy">
+      </button>
     </div>
   </div>
 </header>
 
-<section class="pp-section" *ngIf="stops.length">
-  <h2>{{ fr ? 'Votre parcours, étape par étape' : 'Your route, pin by pin' }}</h2>
+<div class="pp-layout">
+<div class="pp-main">
+<section class="pp-section" *ngIf="stops.length || routeNote" reveal="fade">
+  <h2 *ngIf="stops.length">{{ fr ? 'Votre parcours, étape par étape' : 'Your route, pin by pin' }}</h2>
   <p class="pp-note" *ngIf="routeNote">{{ routeNote }}</p>
   <ol class="pp-route">
     <li *ngFor="let s of stops; let i = index">
@@ -30,7 +43,7 @@
   </ol>
 </section>
 
-<section class="pp-section pp-two" *ngIf="included.length || notIncluded.length">
+<section class="pp-section pp-two" *ngIf="included.length || notIncluded.length" reveal="fade">
   <div class="pp-card" *ngIf="included.length">
     <h2>{{ fr ? 'Inclus' : 'Included' }}</h2>
     <ul class="pp-yes"><li *ngFor="let x of included">{{ x }}</li></ul>
@@ -41,7 +54,33 @@
   </div>
 </section>
 
-<section class="pp-band" *ngIf="before.length">
+<section class="pp-section pp-how" reveal="fade">
+  <h2>{{ fr ? 'Comment réserver' : 'How to book' }}</h2>
+  <ol class="pp-steps">
+    <li *ngFor="let s of howSteps; let i = index">
+      <b>{{ i + 1 }}</b>
+      <h3>{{ fr ? s.fr[0] : s.en[0] }}</h3>
+      <p>{{ fr ? s.fr[1] : s.en[1] }}</p>
+    </li>
+  </ol>
+</section>
+<section class="pp-section" *ngFor="let b of others" reveal="fade">
+  <h2 *ngIf="b.title">{{ b.title }}</h2>
+  <ul class="pp-yes"><li *ngFor="let x of b.items">{{ x }}</li></ul>
+</section>
+
+</div>
+  <aside class="pp-aside">
+    <div class="pp-side-card">
+      <p class="pp-side-kicker">{{ fr ? 'Expérience privée' : 'Private experience' }}</p>
+      <h2>{{ title }}</h2>
+      <p class="pp-side-duration" *ngIf="duration">{{ duration }}</p>
+      <a href="#booking" class="pp-book" (click)="book.emit($event)">{{ fr ? 'Réserver cette expérience' : 'Book this experience' }}</a>
+    </div>
+  </aside>
+</div>
+
+<section class="pp-band" *ngIf="before.length" reveal="fade">
   <h2>{{ fr ? 'Avant de réserver' : 'Before you book' }}</h2>
   <dl class="pp-before">
     <div *ngFor="let x of before">
@@ -51,12 +90,12 @@
   </dl>
 </section>
 
-<section class="pp-section" *ngFor="let b of others">
-  <h2 *ngIf="b.title">{{ b.title }}</h2>
-  <ul class="pp-yes"><li *ngFor="let x of b.items">{{ x }}</li></ul>
-</section>
-
-<section class="pp-cta">
+<section class="pp-cta" reveal="fade">
   <h2>{{ fr ? 'Découvrez Montréal à votre façon' : 'Discover Montréal your way' }}</h2>
   <a href="#booking" class="pp-book" (click)="book.emit($event)">{{ fr ? 'Demander votre trajet' : 'Request your ride' }}</a>
 </section>
+
+<div class="pp-bar" [class.show]="barVisible" aria-hidden="false">
+  <span class="pp-bar-duration" *ngIf="duration">{{ duration }}</span>
+  <a href="#booking" class="pp-book" (click)="book.emit($event)">{{ fr ? 'Réserver' : 'Book now' }}</a>
+</div>

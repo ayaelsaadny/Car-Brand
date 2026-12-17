@@ -1,6 +1,7 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, PLATFORM_ID, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, NgZone, OnChanges, OnDestroy, Output, PLATFORM_ID, inject } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { RevealDirective } from '../reveal.directive';
 
 export interface PackageTextBlock { title?: string; items: string[]; }
 interface Pair { name: string; text: string; }
@@ -9,11 +10,11 @@ interface Pair { name: string; text: string; }
 @Component({
   selector: 'app-package-page',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, RevealDirective],
   templateUrl: './package-page.component.html',
   styleUrls: ['./package-page.component.css']
 })
-export class PackagePageComponent implements OnChanges, OnDestroy {
+export class PackagePageComponent implements OnChanges, AfterViewInit, OnDestroy {
   @Input() title = '';
   @Input() serviceTitle = '';
   @Input() duration = '';
@@ -33,6 +34,18 @@ export class PackagePageComponent implements OnChanges, OnDestroy {
   before: Pair[] = [];
   others: PackageTextBlock[] = [];
   slide = 0;
+  /** the fixed booking bar (small screens): visible after the hero, hidden once the booking form is on screen */
+  barVisible = false;
+  readonly howSteps = [
+    { en: ['Send your request', 'Choose the date, time and number of passengers in the form below.'], fr: ['Envoyez votre demande', 'Choisissez la date, l’heure et le nombre de passagers dans le formulaire ci-dessous.'] },
+    { en: ['Get your confirmation', 'We check availability and confirm your booking with you.'], fr: ['Recevez la confirmation', 'Nous vérifions la disponibilité et confirmons votre réservation avec vous.'] },
+    { en: ['Enjoy your tour', 'Your private chauffeur meets you at the agreed pick-up point.'], fr: ['Profitez de votre visite', 'Votre chauffeur privé vous retrouve au point de prise en charge convenu.'] }
+  ];
+  private readonly host = inject(ElementRef) as ElementRef<HTMLElement>;
+  private readonly zone = inject(NgZone);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private onScroll: (() => void) | null = null;
+  private raf = 0;
   private touchX: number | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
   private paused = false;
@@ -41,6 +54,29 @@ export class PackagePageComponent implements OnChanges, OnDestroy {
   @Input() autoplaySeconds = 4;
 
   get fr(): boolean { return this.lang === 'fr'; }
+
+  ngAfterViewInit(): void {
+    if (!this.browser) return;
+    this.zone.runOutsideAngular(() => {
+      this.onScroll = () => {
+        if (this.raf) return;
+        this.raf = requestAnimationFrame(() => { this.raf = 0; this.updateBar(); });
+      };
+      window.addEventListener('scroll', this.onScroll, { passive: true });
+      window.addEventListener('resize', this.onScroll, { passive: true });
+      this.updateBar();
+    });
+  }
+
+  private updateBar(): void {
+    const hero = (this.host.nativeElement as HTMLElement).querySelector('.pp-hero');
+    const form = document.getElementById('booking');
+    const pastHero = !!hero && hero.getBoundingClientRect().bottom < 0;
+    let formOnScreen = false;
+    if (form) { const r = form.getBoundingClientRect(); formOnScreen = r.top < window.innerHeight * 0.8 && r.bottom > 0; }
+    const show = pastHero && !formOnScreen;
+    if (show !== this.barVisible) { this.barVisible = show; this.zone.run(() => this.cdr.markForCheck()); }
+  }
 
   ngOnChanges(changes: import('@angular/core').SimpleChanges): void {
     if (changes['photos']) { this.slide = 0; this.startTimer(); }
@@ -72,11 +108,22 @@ export class PackagePageComponent implements OnChanges, OnDestroy {
 
   move(step: number): void {
     const n = this.photos.length;
-    if (n) this.slide = (this.slide + step + n) % n;
+    if (n) this.setSlide((this.slide + step + n) % n);
     this.startTimer();
   }
 
-  goTo(i: number): void { this.slide = i; this.startTimer(); }
+  goTo(i: number): void { this.setSlide(i); this.startTimer(); }
+
+  private setSlide(i: number): void {
+    this.slide = i;
+    if (!this.browser) return;
+    // after the view updates, scroll only the thumbnail strip (not the page) so the active thumbnail is visible
+    setTimeout(() => {
+      const strip = (this.host.nativeElement as HTMLElement).querySelector('.pp-thumbs') as HTMLElement | null;
+      const btn = strip?.children[i] as HTMLElement | undefined;
+      if (strip && btn) strip.scrollTo({ left: btn.offsetLeft - (strip.clientWidth - btn.clientWidth) / 2, behavior: 'smooth' });
+    });
+  }
 
   pause(on: boolean): void { this.paused = on; }
 
@@ -86,7 +133,7 @@ export class PackagePageComponent implements OnChanges, OnDestroy {
     if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     this.timer = setInterval(() => {
       if (this.paused || document.hidden) return;
-      this.slide = (this.slide + 1) % this.photos.length;
+      this.setSlide((this.slide + 1) % this.photos.length);
     }, this.autoplaySeconds * 1000);
   }
 
@@ -94,7 +141,11 @@ export class PackagePageComponent implements OnChanges, OnDestroy {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
   }
 
-  ngOnDestroy(): void { this.stopTimer(); }
+  ngOnDestroy(): void {
+    this.stopTimer();
+    if (this.onScroll) { window.removeEventListener('scroll', this.onScroll); window.removeEventListener('resize', this.onScroll); }
+    if (this.raf) cancelAnimationFrame(this.raf);
+  }
 
   touchStart(e: TouchEvent): void { this.touchX = e.touches[0].clientX; this.paused = true; }
 
