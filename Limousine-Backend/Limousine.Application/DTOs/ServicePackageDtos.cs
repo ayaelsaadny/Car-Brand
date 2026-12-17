@@ -20,6 +20,7 @@ namespace Limousine.Application.DTOs
         public int DisplayOrder { get; set; }
         public bool IsActive { get; set; }
         public string Name { get; set; } = string.Empty;
+        public string? ImageUrl { get; set; }
         public string? Description { get; set; }
         public string? Content { get; set; }
         public Dictionary<string, PackageTranslationDto> Translations { get; set; } = new();

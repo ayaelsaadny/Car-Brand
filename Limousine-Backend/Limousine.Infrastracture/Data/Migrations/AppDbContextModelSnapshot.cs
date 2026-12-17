@@ -655,6 +655,9 @@ namespace Limousine.Infrastracture.Data.Migrations
                     b.Property<int>("DurationHours")
                         .HasColumnType("int");
 
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 

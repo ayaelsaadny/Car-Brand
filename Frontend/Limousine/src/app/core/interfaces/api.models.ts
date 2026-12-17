@@ -450,6 +450,7 @@ export interface PackageTranslation {
 }
 
 export interface ServicePackage {
+  imageUrl?: string | null;
   id: number;
   serviceId: number;
   durationHours: number;

@@ -112,6 +112,13 @@ export class ServiceFormComponent {
     contentFr: ['']
   });
 
+  readonly pkgFile = signal<File | null>(null);
+  readonly pkgImage = signal<string | null>(null);
+
+  onPackageImageSelected(event: Event): void {
+    this.pkgFile.set((event.target as HTMLInputElement).files?.[0] ?? null);
+  }
+
   private loadPackages(serviceId: number): void {
     this.packagesLoading.set(true);
     this.packageError.set(null);
@@ -130,6 +137,8 @@ export class ServiceFormComponent {
   openPackageEditor(pkg?: ServicePackage): void {
     this.packageError.set(null);
     this.pkgTab.set('en');
+    this.pkgFile.set(null);
+    this.pkgImage.set(pkg?.imageUrl ? resolveMediaUrl(pkg.imageUrl) : null);
     if (pkg) {
       const en = pkg.translations?.['en'];
       const fr = pkg.translations?.['fr'];
@@ -202,11 +211,25 @@ export class ServiceFormComponent {
 
     this.pkgSaving.set(true);
     this.packageError.set(null);
+    const file = this.pkgFile();
+    const done = () => {
+      this.pkgSaving.set(false);
+      this.closePackageEditor();
+      this.loadPackages(srv.id);
+    };
     request$.subscribe({
-      next: () => {
-        this.pkgSaving.set(false);
-        this.closePackageEditor();
-        this.loadPackages(srv.id);
+      next: (res) => {
+        if (!file) { done(); return; }
+        // the package is saved first, then its photo
+        this.pkgEditingId.set(res.data.id);
+        this.packagesService.uploadImage(srv.id, res.data.id, file).subscribe({
+          next: done,
+          error: (err: any) => {
+            this.pkgSaving.set(false);
+            this.loadPackages(srv.id);
+            this.packageError.set(err?.error?.message || 'The package was saved, but the photo was not uploaded.');
+          }
+        });
       },
       error: (err: any) => {
         this.pkgSaving.set(false);

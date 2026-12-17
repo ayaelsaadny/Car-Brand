@@ -9,6 +9,7 @@ namespace Limousine.Core.Entities
         public int DurationHours { get; set; }
         public int DisplayOrder { get; set; }
         public bool IsActive { get; set; } = true;
+        public string? ImageUrl { get; set; }
         public ICollection<ServicePackageTranslation> Translations { get; set; } = new List<ServicePackageTranslation>();
     }
 }

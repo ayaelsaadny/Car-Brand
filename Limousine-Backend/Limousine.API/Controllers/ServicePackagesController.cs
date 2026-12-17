@@ -27,6 +27,7 @@ namespace Limousine.API.Controllers
                 DurationHours = p.DurationHours,
                 DisplayOrder = p.DisplayOrder,
                 IsActive = p.IsActive,
+                ImageUrl = p.ImageUrl,
                 Name = t?.Name ?? string.Empty,
                 Description = t?.Description,
                 Content = t?.Content,
@@ -80,9 +81,37 @@ namespace Limousine.API.Controllers
     {
         private readonly AppDbContext _db;
 
-        public AdminServicePackagesController(AppDbContext db)
+        private readonly IFileService _fileService;
+
+        public AdminServicePackagesController(AppDbContext db, IFileService fileService)
         {
             _db = db;
+            _fileService = fileService;
+        }
+
+        // Main photo of a package
+        [HttpPost("{id:int}/image")]
+        [Consumes("multipart/form-data")]
+        public async Task<ActionResult<ApiResponse<ServicePackageDto>>> UploadImage(int serviceId, int id, Microsoft.AspNetCore.Http.IFormFile file, CancellationToken ct)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest(new ApiResponse(400, "No image file was uploaded."));
+            if (file.Length > 5 * 1024 * 1024)
+                return BadRequest(new ApiResponse(400, "Image file size exceeds the maximum limit of 5MB."));
+            var extension = System.IO.Path.GetExtension(file.FileName).ToLowerInvariant();
+            if (extension is not (".jpg" or ".jpeg" or ".png" or ".webp"))
+                return BadRequest(new ApiResponse(400, "Allowed formats: .jpg, .jpeg, .png, .webp."));
+
+            var package = await _db.ServicePackages.Include(p => p.Translations)
+                .FirstOrDefaultAsync(p => p.Id == id && p.ServiceId == serviceId, ct);
+            if (package == null) return NotFound(new ApiResponse(404, "Package not found."));
+
+            var oldImage = package.ImageUrl;
+            using var stream = file.OpenReadStream();
+            package.ImageUrl = await _fileService.SaveFileAsync(stream, file.FileName, "packages", ct);
+            await _db.SaveChangesAsync(ct);
+            if (!string.IsNullOrWhiteSpace(oldImage)) _fileService.DeleteFile(oldImage);
+            return HandleResult(PackageMapper.ToDto(package, "en"), "Package image uploaded successfully");
         }
 
         [HttpGet]

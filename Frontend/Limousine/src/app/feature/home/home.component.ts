@@ -472,8 +472,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       packageId: pk.id,
       meta: pk.durationHours + (this.langService.currentLang() === 'fr' ? ' heure' : ' hour') + (pk.durationHours > 1 ? 's' : ''),
       details: this.packageBlocks(pk.content),
-      image: pics.length ? pics[index % pics.length] : '',
-      images: gallery.length > 1 ? gallery : undefined,
+      image: pk.imageUrl ? this.img(pk.imageUrl) : (pics.length ? pics[index % pics.length] : ''),
+      images: !pk.imageUrl && gallery.length > 1 ? gallery : undefined,
       fromApi: true
     };
   }

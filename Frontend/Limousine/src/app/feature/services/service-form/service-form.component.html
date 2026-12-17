@@ -192,6 +192,14 @@
                     <span class="checkbox-text">Active (shown to customers)</span>
                   </label>
                 </div>
+                <div class="form-group">
+                  <label class="form-label" for="pkgImage"><span>Main photo</span></label>
+                  @if (pkgImage()) {
+                    <img [src]="pkgImage()" alt="" style="display:block;max-width:220px;border-radius:8px;margin-bottom:8px" />
+                  }
+                  <input id="pkgImage" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" (change)="onPackageImageSelected($event)" />
+                  <span class="upload-txt">JPG, PNG or WEBP, up to 5MB. Uploaded when you save the package.</span>
+                </div>
                 <div class="lang-tabs">
                   <button type="button" class="lang-tab" [class.active]="pkgTab() === 'en'" (click)="pkgTab.set('en')"><span class="lang-code">EN</span><span>English</span></button>
                   <button type="button" class="lang-tab" [class.active]="pkgTab() === 'fr'" (click)="pkgTab.set('fr')"><span class="lang-code">FR</span><span>Français</span></button>

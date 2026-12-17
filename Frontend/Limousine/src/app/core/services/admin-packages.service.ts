@@ -24,6 +24,12 @@ export class AdminPackagesService {
     return this.http.post<ApiResponse<ServicePackage>>(this.endpoint(serviceId), dto);
   }
 
+  uploadImage(serviceId: number, id: number, file: File): Observable<ApiResponse<ServicePackage>> {
+    const data = new FormData();
+    data.append('file', file);
+    return this.http.post<ApiResponse<ServicePackage>>(this.endpoint(serviceId) + '/' + id + '/image', data);
+  }
+
   updatePackage(serviceId: number, id: number, dto: SaveServicePackageRequest): Observable<ApiResponse<ServicePackage>> {
     return this.http.put<ApiResponse<ServicePackage>>(this.endpoint(serviceId) + '/' + id, dto);
   }
