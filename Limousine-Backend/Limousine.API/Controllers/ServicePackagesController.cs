@@ -60,6 +60,17 @@ namespace Limousine.API.Controllers
             IReadOnlyList<ServicePackageDto> result = packages.Select(p => PackageMapper.ToDto(p, _language.CurrentLanguage)).ToList();
             return HandleResult(result, "Packages retrieved successfully");
         }
+
+        // One active package by id (used by the package page of the website)
+        [HttpGet("~/api/packages/{id:int}")]
+        public async Task<ActionResult<ApiResponse<ServicePackageDto>>> GetById(int id, CancellationToken ct)
+        {
+            var package = await _db.ServicePackages.AsNoTracking()
+                .Include(p => p.Translations)
+                .FirstOrDefaultAsync(p => p.Id == id && p.IsActive, ct);
+            if (package == null) return NotFound(new ApiResponse(404, "Package not found."));
+            return HandleResult(PackageMapper.ToDto(package, _language.CurrentLanguage), "Package retrieved successfully");
+        }
     }
 
     [Authorize(Roles = "Admin")]

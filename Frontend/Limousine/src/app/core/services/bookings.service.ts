@@ -16,6 +16,7 @@ import {
 
 export interface CreateBookingRequest {
   serviceId: number;
+  packageId?: number;
   vehicleId?: number;
   pickupLocation: string;
   dropoffLocation: string;

@@ -10,10 +10,10 @@ import { AuthService } from '../../core/services/auth.service';
 import { LanguageService } from '../../core/services/language.service';
 import { CurrencyService } from '../../core/services/currency.service';
 import { SeoService } from '../../core/services/seo.service';
-import { ViewName, linkFor, viewForPath, serviceViewFor, isServiceView, CategoryView, categoryViewFor, isCategoryView } from '../../core/routing/page-routes';
+import { ViewName, linkFor, viewForPath, serviceViewFor, isServiceView, CategoryView, categoryViewFor, isCategoryView, isPackageView, packageViewFor } from '../../core/routing/page-routes';
 import { RevealDirective } from './reveal.directive';
 import { ImageSliderComponent } from '../../shared/components/image-slider/image-slider.component';
-import { Vehicle, ServiceItem, Category, Review, BookingRequestItem } from '../../core/interfaces/api.models';
+import { Vehicle, ServiceItem, Category, Review, BookingRequestItem, ServicePackage } from '../../core/interfaces/api.models';
 
 import { BookingsService, GuestBookingRequest } from '../../core/services/bookings.service';
 import { AdminBadgeService } from '../../core/services/admin-badge.service';
@@ -30,7 +30,11 @@ import { TermsComponent } from '../terms/terms.component';
 // `image` = the main photo (always). `images` (optional) = more photos: when it has 2 or more, a slider appears.
 interface MenuItem { view: ViewName; titleKey: string; descKey: string; pageDescKey?: string; image: string; images?: string[]; btnKey?: string;
   // filled from the API (when the API is down these stay empty and the translation keys above are used)
-  title?: string; desc?: string; page?: string; buttonText?: string; serviceId?: number; fromApi?: boolean; }
+  title?: string; desc?: string; page?: string; buttonText?: string; serviceId?: number; fromApi?: boolean;
+  // package pages / package cards
+  packageId?: number; serviceTitle?: string; meta?: string; details?: PackageBlock[]; }
+/** A group of lines of a package: an optional title (line starting with ##) and its items */
+interface PackageBlock { title?: string; items: string[]; }
 type GroupKey = 'airport' | 'experiences' | 'cityToCity' | 'vip' | CategoryView;
 interface MenuGroup { key: GroupKey; titleKey: string; items: MenuItem[]; title?: string; desc?: string; image?: string; order?: number; }   // CHANGED: order added
 interface ChooseCard { view: ViewName; titleKey: string; descKey: string; btnKey: string; image: string; images?: string[]; title?: string; desc?: string; }
@@ -399,7 +403,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.mobileSection.update(cur => (cur === k ? null : k));
   }
 
-  currentItem = computed(() => [...this.groups().flatMap((g: MenuGroup) => g.items)].find(i => i.view === this.view()) ?? null);
+  currentItem = computed(() => {
+    const v = this.view();
+    if (isPackageView(v)) return this.packagePageItem();
+    return [...this.groups().flatMap((g: MenuGroup) => g.items)].find(i => i.view === v) ?? null;
+  });
 
   /** Long text of a section page (sections.<name>Page). If it does not exist, the short text is used. */
   pageText(it: MenuItem): string {
@@ -413,14 +421,98 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly parentGroup = computed<MenuGroup | null>(() => this.groups().find(g => g.items.some(i => i.view === this.view())) ?? null);
 
   /** Title of the page (section title, or the service title on a service page) */
-  readonly pageTitleKey = computed(() => this.currentItem()?.titleKey ?? this.groups().find(g => g.key === this.view())?.titleKey ?? (isCategoryView(this.view()) ? '' : 'megaMenu.airport'));
+  readonly pageTitleKey = computed(() => this.currentItem()?.titleKey ?? this.groups().find(g => g.key === this.view())?.titleKey ?? (isCategoryView(this.view()) || isPackageView(this.view()) ? '' : 'megaMenu.airport'));
   /** Title from the API (section or service). Empty => the translation key above is used. */
   readonly pageTitle = computed(() => this.currentItem()?.title ?? this.groups().find(g => g.key === this.view())?.title ?? '');
+
+  // ===== Packages (trips) of a service =====
+  /** Active packages of the service of the current page (service pages and the Montreal page) */
+  readonly servicePackages = signal<ServicePackage[]>([]);
+  /** The package of a package page (/{lang}/package/{id}) and its loading state */
+  readonly pagePackage = signal<ServicePackage | null>(null);
+  readonly pagePackageState = signal<'loading' | 'ready' | 'missing'>('loading');
+
+  private readonly pageServiceId = computed<number | null>(() => {
+    if (isPackageView(this.view())) return null;
+    return this.currentItem()?.serviceId ?? null;
+  });
+
+  /** Package text: a line starting with ## is a group title, every other line is one item of the list */
+  private packageBlocks(content?: string | null): PackageBlock[] {
+    const blocks: PackageBlock[] = [];
+    let cur: PackageBlock | null = null;
+    for (const raw of String(content ?? '').split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (line.startsWith('##')) {
+        cur = { title: line.replace(/^#+\s*/, ''), items: [] };
+        blocks.push(cur);
+      } else {
+        if (!cur) { cur = { items: [] }; blocks.push(cur); }
+        cur.items.push(line);
+      }
+    }
+    return blocks;
+  }
+
+  /** A package as a page item: its own text, on top of the photos of its service */
+  private packageItem(pk: ServicePackage, s: ServiceItem, index: number): MenuItem {
+    const gallery = this.parseGallery(s.galleryJson);
+    const main = this.img(s.imageUrl || s.image);
+    const pics = [main, ...gallery.filter(g => g !== main)].filter(x => !!x);
+    return {
+      view: packageViewFor(pk.id),
+      titleKey: '',
+      descKey: '',
+      title: pk.name,
+      desc: pk.description || undefined,
+      page: pk.description || undefined,
+      serviceId: s.id,
+      serviceTitle: s.name || undefined,
+      packageId: pk.id,
+      meta: pk.durationHours + (this.langService.currentLang() === 'fr' ? ' heure' : ' hour') + (pk.durationHours > 1 ? 's' : ''),
+      details: this.packageBlocks(pk.content),
+      image: pics.length ? pics[index % pics.length] : '',
+      images: gallery.length > 1 ? gallery : undefined,
+      fromApi: true
+    };
+  }
+
+  /** The page item of a package page (null until the package and the services are loaded) */
+  private readonly packagePageItem = computed<MenuItem | null>(() => {
+    const pk = this.pagePackage();
+    if (!pk) return null;
+    const s = this.services().find(x => x.id === pk.serviceId);
+    return s ? this.packageItem(pk, s, 0) : null;
+  });
+
+  /** Private City Experiences pages (no booking form): the packages of the service, one card per stop of the road */
+  readonly packageJourney = computed<MenuItem[]>(() => {
+    const it = this.currentItem();
+    const list = this.servicePackages();
+    if (!it || !it.serviceId || isPackageView(this.view()) || this.isBookable() || list.length === 0) return [];
+    const s = this.services().find(x => x.id === it.serviceId);
+    if (!s) return [];
+    return list.map((p, i) => this.packageItem(p, s, i));
+  });
+
+  /** Back link of a package page: the page of its service */
+  readonly packageBack = computed<{ view: ViewName; label: string } | null>(() => {
+    const it = this.currentItem();
+    if (!it?.packageId || !it.serviceId) return null;
+    const s = this.services().find(x => x.id === it.serviceId);
+    if (!s?.slug) return null;
+    return { view: HomeComponent.SLUG_VIEW[s.slug] ?? serviceViewFor(s.slug), label: s.name };
+  });
 
   // ===== Booking request form (Airport / City-to-City / VIP pages) =====
   // The request opens WhatsApp with the details already written (no server needed).
   // Sections of Airport / City-to-City / Private Chauffeur show the booking form. Private City Experiences does not.
-  readonly isBookable = computed(() => { const g = this.parentGroup(); return !!g && g.key !== 'experiences'; });
+  readonly isBookable = computed(() => {
+    if (isPackageView(this.view())) return !!this.currentItem();   // a package page always has the booking form
+    const g = this.parentGroup();
+    return !!g && g.key !== 'experiences';
+  });
   readonly minDate = new Date().toISOString().slice(0, 10);   // earliest date the calendar allows (today)
 
   private getDefaultBooking() {
@@ -429,7 +521,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       stops: [] as { value: string }[],          // optional stops between pickup and drop-off
       adults: 1, children: 0, infants: 0, bigBags: 0, smallBags: 0,        // passengers by type
       carSeat: 'no' as 'yes' | 'no',
-      carSeatType: 'infant' as 'infant' | 'child' | 'booster'
+      carSeatType: 'infant' as 'infant' | 'child' | 'booster',
+      packageId: null as number | null           // package chosen on services that have packages
     };
   }
 
@@ -505,7 +598,18 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     b.phone = formatNorthAmericanPhone(b.phone);
 
     const item = this.currentItem();
-    const service = item ? (item.title ?? this.transloco.translate(item.titleKey)) : '';
+
+    // The package of this booking: fixed on a package page, chosen in the form on a service that has packages
+    const chosenPackage: ServicePackage | null = item?.packageId
+      ? this.pagePackage()
+      : (this.servicePackages().find(p => p.id === b.packageId) ?? null);
+    if (!chosenPackage && !item?.packageId && this.servicePackages().length > 0) {
+      const msg = this.langService.currentLang() === 'fr' ? 'Veuillez choisir un forfait.' : 'Please choose a package.';
+      this.bookingError.set(msg);
+      alert(msg);
+      return;
+    }
+    const service = item ? (item.serviceTitle ?? item.title ?? this.transloco.translate(item.titleKey)) : '';
     const stops = b.stops.map(s => s.value.trim()).filter(Boolean);
     const seatNames = { infant: 'Infant seat (rear-facing)', child: 'Child seat', booster: 'Booster seat' };
     const pax = [
@@ -516,6 +620,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     const text = [
       `New booking request: ${service}`,
+      chosenPackage && ('Package: ' + chosenPackage.name + ' (' + chosenPackage.durationHours + 'h)'),
       `Name: ${b.name}`,
       `Phone: ${b.phone}`,
       b.email && `Email: ${b.email}`,
@@ -535,6 +640,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     // Booking data for the backend (Admin Dashboard)
     const notesParts: string[] = [];
     if (service) notesParts.push(`Service: ${service}`);
+    if (chosenPackage) notesParts.push('Package: ' + chosenPackage.name + ' (' + chosenPackage.durationHours + 'h)');
     if (stops.length > 0) notesParts.push(`Stops: ${stops.join(' -> ')}`);
     notesParts.push(`Passengers: ${this.totalPassengers()} (${pax})`);
     notesParts.push(`Luggage: ${b.bigBags} large, ${b.smallBags} small`);
@@ -568,6 +674,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       pickupDateTime: pickupDateTime,
       numberOfPassengers: Math.max(1, this.totalPassengers()),
       numberOfLuggage: b.bigBags + b.smallBags,
+      packageId: chosenPackage?.id,
       customerNotes: notesParts.join('\n')
     };
 
@@ -622,6 +729,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** The cards of the current page (empty on pages that are not a journey) */
   readonly journeyItems = computed<MenuItem[]>(() => {
+    const pj = this.packageJourney();   // packages of the service, when it has some
+    if (pj.length) return pj;
     const v = this.view();
     return this.groups().find(g => g.key === v)?.items ?? [];
   });
@@ -1019,6 +1128,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     // Re-position the car when the page (view) changes
     effect(() => {
       this.view();
+      this.journeyItems();
       if (isPlatformBrowser(this.platformId)) setTimeout(() => this.updateJourney(), 80);
     });
 
@@ -1028,7 +1138,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       const lang = this.langService.currentLang();
       const view = this.view();
       const item = this.currentItem();   // re-runs when the services load or the language changes
-      this.seoService.updateSeo(lang, view);
+      this.seoService.updateSeo(lang, isPackageView(view) ? (this.packageBack()?.view ?? 'home') : view);
       if (view === 'terms') this.titleService.setTitle((lang === 'fr' ? 'Conditions générales' : 'Terms & Conditions') + ' | OUDY Limousine');
 
       if (item?.fromApi && item.title) {
@@ -1043,6 +1153,37 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
           this.metaService.updateTag({ property: 'og:description', content: desc });
         }
       }
+    });
+
+    // Packages of the service of this page (service pages and the Montreal page); texts come back in the page language
+    effect(() => {
+      this.langService.currentLang();
+      const id = this.pageServiceId();
+      this.servicePackages.set([]);
+      this.booking.packageId = null;
+      if (!id) return;
+      this.publicService.getServicePackages(id).subscribe(list => this.servicePackages.set(list));
+    });
+
+    // Package page: loads the package from the URL
+    effect(() => {
+      this.langService.currentLang();
+      const v = this.view();
+      if (!isPackageView(v)) { this.pagePackage.set(null); return; }
+      this.pagePackageState.set('loading');
+      this.publicService.getPackage(Number(v.slice(4))).subscribe(p => {
+        this.pagePackage.set(p);
+        this.pagePackageState.set(p ? 'ready' : 'missing');
+      });
+    });
+
+    // A package that does not exist (or whose service is hidden) goes back to the home page
+    effect(() => {
+      if (!isPackageView(this.view())) return;
+      const state = this.pagePackageState();
+      const missing = state === 'missing' ||
+        (state === 'ready' && !this.loadingServices() && this.services().length > 0 && !this.packagePageItem());
+      if (missing) this.router.navigate(this.link('home'), { replaceUrl: true });
     });
 
     // Public data is reloaded only when the language changes (not on every page change)
