@@ -281,7 +281,7 @@ export class BookingsListComponent implements OnInit {
     this.selectedBooking.set(null);
   }
 
-  onActionConfirmed(event: { type: BookingActionType; reason?: string; notes?: string }): void {
+  onActionConfirmed(event: { type: BookingActionType; reason?: string; notes?: string; price?: number }): void {
     const booking = this.selectedBooking();
     if (!booking) return;
 
@@ -290,7 +290,7 @@ export class BookingsListComponent implements OnInit {
     this.successMessage.set(null);
 
     if (event.type === 'accept') {
-      this.bookingsService.acceptBooking(booking.id, { notes: event.notes }).subscribe({
+      this.bookingsService.acceptBooking(booking.id, { notes: event.notes, price: event.price }).subscribe({
         next: (res) => this.handleActionSuccess(res.data || { ...booking, status: 2, statusName: 'Confirmed' }, 'bookingsPage.acceptedSuccess'),
         error: (err) => this.handleActionError(err)
       });

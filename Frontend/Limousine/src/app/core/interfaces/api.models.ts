@@ -323,6 +323,8 @@ export interface BookingRequestItem {
   specialNotes?: string;
   customerNotes?: string;
   estimatedPrice?: number;
+  packageId?: number | null;
+  packageName?: string | null;
   status: number | string;
   statusName: string;
   rejectionReason?: string;
@@ -365,6 +367,7 @@ export interface UpdateBookingStatusRequest {
 
 export interface AcceptBookingRequest {
   notes?: string;
+  price?: number;
 }
 
 export interface RejectBookingRequest {
@@ -438,4 +441,29 @@ export interface ValidateReviewTokenResult {
   customerEmail?: string;
   bookingReference?: string | null;
   bookingRequestId?: number | null;
+}
+
+export interface PackageTranslation {
+  name: string;
+  description?: string;
+  content?: string;
+}
+
+export interface ServicePackage {
+  id: number;
+  serviceId: number;
+  durationHours: number;
+  displayOrder: number;
+  isActive: boolean;
+  name: string;
+  description?: string;
+  content?: string;
+  translations?: Record<string, PackageTranslation>;
+}
+
+export interface SaveServicePackageRequest {
+  durationHours: number;
+  displayOrder: number;
+  isActive: boolean;
+  translations: Record<string, PackageTranslation>;
 }

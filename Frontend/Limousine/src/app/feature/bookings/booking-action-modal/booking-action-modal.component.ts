@@ -26,18 +26,24 @@ export class BookingActionModalComponent {
   isOpen = input<boolean>(false);
   isLoading = input<boolean>(false);
 
-  confirmed = output<{ type: BookingActionType; reason?: string; notes?: string }>();
+  confirmed = output<{ type: BookingActionType; reason?: string; notes?: string; price?: number }>();
   closed = output<void>();
 
   readonly form: FormGroup = this.fb.group({
     reason: ['', [Validators.maxLength(500)]],
-    notes: ['', [Validators.maxLength(1000)]]
+    notes: ['', [Validators.maxLength(1000)]],
+    price: [null, [Validators.min(1), Validators.max(100000)]]
   });
+
+  // A package booking cannot be accepted without a price
+  get priceRequired(): boolean {
+    return this.actionType() === 'accept' && !!this.booking()?.packageId;
+  }
 
   constructor() {
     effect(() => {
       if (this.isOpen()) {
-        this.form.reset({ reason: '', notes: '' });
+        this.form.reset({ reason: '', notes: '', price: null });
       }
     });
   }
@@ -47,10 +53,21 @@ export class BookingActionModalComponent {
     if (!type) return;
 
     const val = this.form.value;
+    const rawPrice = val.price === null || val.price === '' || val.price === undefined ? null : Number(val.price);
+    const priceControl = this.form.get('price');
+    if (this.priceRequired && !(rawPrice && rawPrice > 0)) {
+      priceControl?.markAsTouched();
+      return;
+    }
+    if (priceControl?.invalid) {
+      priceControl.markAsTouched();
+      return;
+    }
     this.confirmed.emit({
       type,
       reason: val.reason?.trim() || undefined,
-      notes: val.notes?.trim() || undefined
+      notes: val.notes?.trim() || undefined,
+      price: type === 'accept' && rawPrice && rawPrice > 0 ? rawPrice : undefined
     });
   }
 

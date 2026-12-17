@@ -437,3 +437,24 @@
 }
 
 .section-title { margin: 8px 0 0; font-size: 14px; font-weight: 700; opacity: .8; }
+
+.pkg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: 8px;
+}
+.pkg-row.pkg-hidden { opacity: 0.55; }
+.pkg-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pkg-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.pkg-editor {
+  margin: 10px 0;
+  padding: 12px;
+  border: 1px dashed rgba(128, 128, 128, 0.5);
+  border-radius: 8px;
+}
+.pkg-editor-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }

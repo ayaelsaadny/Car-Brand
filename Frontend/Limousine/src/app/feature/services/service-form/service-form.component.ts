@@ -3,13 +3,17 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminServicesService } from '../../../core/services/admin-services.service';
+import { AdminPackagesService } from '../../../core/services/admin-packages.service';
 import { CurrencyService } from '../../../core/services/currency.service';
 import {
   ServiceItem,
   Category,
   CreateServiceRequest,
   UpdateServiceRequest,
-  EntityTranslation
+  EntityTranslation,
+  ServicePackage,
+  PackageTranslation,
+  SaveServicePackageRequest
 } from '../../../core/interfaces/api.models';
 import { resolveMediaUrl } from '../../../core/utils/media.utils';
 
@@ -28,6 +32,7 @@ import { resolveMediaUrl } from '../../../core/utils/media.utils';
 export class ServiceFormComponent {
   private readonly fb = inject(FormBuilder);
   private readonly servicesService = inject(AdminServicesService);
+  private readonly packagesService = inject(AdminPackagesService);
   private readonly transloco = inject(TranslocoService);
   readonly currencyService = inject(CurrencyService);
 
@@ -86,6 +91,147 @@ export class ServiceFormComponent {
     allowVehicleSelection: [true]
   });
 
+  // ---------- Packages (trips) of this service ----------
+  readonly packages = signal<ServicePackage[]>([]);
+  readonly packagesLoading = signal<boolean>(false);
+  readonly packageError = signal<string | null>(null);
+  readonly pkgEditorOpen = signal<boolean>(false);
+  readonly pkgEditingId = signal<number | null>(null);
+  readonly pkgSaving = signal<boolean>(false);
+  readonly pkgTab = signal<'en' | 'fr'>('en');
+
+  readonly pkgForm: FormGroup = this.fb.group({
+    durationHours: [2, [Validators.required, Validators.min(1), Validators.max(24)]],
+    displayOrder: [0, [Validators.required, Validators.min(0)]],
+    isActive: [true],
+    name: ['', [Validators.required, Validators.maxLength(150)]],
+    description: ['', [Validators.maxLength(1000)]],
+    content: [''],
+    nameFr: ['', [Validators.maxLength(150)]],
+    descriptionFr: ['', [Validators.maxLength(1000)]],
+    contentFr: ['']
+  });
+
+  private loadPackages(serviceId: number): void {
+    this.packagesLoading.set(true);
+    this.packageError.set(null);
+    this.packagesService.getPackages(serviceId).subscribe({
+      next: (res) => {
+        this.packages.set(res.data || []);
+        this.packagesLoading.set(false);
+      },
+      error: () => {
+        this.packagesLoading.set(false);
+        this.packageError.set('Could not load the packages.');
+      }
+    });
+  }
+
+  openPackageEditor(pkg?: ServicePackage): void {
+    this.packageError.set(null);
+    this.pkgTab.set('en');
+    if (pkg) {
+      const en = pkg.translations?.['en'];
+      const fr = pkg.translations?.['fr'];
+      this.pkgEditingId.set(pkg.id);
+      this.pkgForm.reset({
+        durationHours: pkg.durationHours,
+        displayOrder: pkg.displayOrder,
+        isActive: pkg.isActive,
+        name: en?.name ?? pkg.name,
+        description: en?.description ?? '',
+        content: en?.content ?? '',
+        nameFr: fr?.name ?? '',
+        descriptionFr: fr?.description ?? '',
+        contentFr: fr?.content ?? ''
+      });
+    } else {
+      this.pkgEditingId.set(null);
+      this.pkgForm.reset({
+        durationHours: 2,
+        displayOrder: this.packages().length,
+        isActive: true,
+        name: '',
+        description: '',
+        content: '',
+        nameFr: '',
+        descriptionFr: '',
+        contentFr: ''
+      });
+    }
+    this.pkgEditorOpen.set(true);
+  }
+
+  closePackageEditor(): void {
+    this.pkgEditorOpen.set(false);
+    this.pkgEditingId.set(null);
+  }
+
+  savePackage(): void {
+    const srv = this.service();
+    if (!srv) return;
+    if (this.pkgForm.invalid) {
+      this.pkgForm.markAllAsTouched();
+      return;
+    }
+    const v = this.pkgForm.value;
+    const translations: Record<string, PackageTranslation> = {
+      en: {
+        name: String(v.name).trim(),
+        description: v.description?.trim() || undefined,
+        content: v.content || ''
+      }
+    };
+    if (v.nameFr || v.descriptionFr || v.contentFr) {
+      translations['fr'] = {
+        name: String(v.nameFr || v.name).trim(),
+        description: v.descriptionFr?.trim() || undefined,
+        content: v.contentFr || ''
+      };
+    }
+    const payload: SaveServicePackageRequest = {
+      durationHours: Number(v.durationHours),
+      displayOrder: Number(v.displayOrder) || 0,
+      isActive: Boolean(v.isActive),
+      translations
+    };
+    const id = this.pkgEditingId();
+    const request$ = id
+      ? this.packagesService.updatePackage(srv.id, id, payload)
+      : this.packagesService.createPackage(srv.id, payload);
+
+    this.pkgSaving.set(true);
+    this.packageError.set(null);
+    request$.subscribe({
+      next: () => {
+        this.pkgSaving.set(false);
+        this.closePackageEditor();
+        this.loadPackages(srv.id);
+      },
+      error: (err: any) => {
+        this.pkgSaving.set(false);
+        this.packageError.set(err?.error?.message || 'Could not save the package.');
+      }
+    });
+  }
+
+  // Packages are hidden instead of deleted, so old bookings keep their package
+  togglePackageActive(pkg: ServicePackage): void {
+    const srv = this.service();
+    if (!srv || !pkg.translations?.['en']) return;
+    this.packageError.set(null);
+    const payload: SaveServicePackageRequest = {
+      durationHours: pkg.durationHours,
+      displayOrder: pkg.displayOrder,
+      isActive: !pkg.isActive,
+      translations: pkg.translations as Record<string, PackageTranslation>
+    };
+    this.packagesService.updatePackage(srv.id, pkg.id, payload).subscribe({
+      next: () => this.loadPackages(srv.id),
+      error: (err: any) => this.packageError.set(err?.error?.message || 'Could not update the package.')
+    });
+  }
+
   private slugify(text: string): string {
     return (text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 150).replace(/^-+|-+$/g, '');
@@ -127,6 +273,7 @@ export class ServiceFormComponent {
         this.previewUrl.set(resolveMediaUrl(srv.imageUrl || srv.image));
         this.detailsReady.set(false);
         this.loadDetails(srv.id);
+        this.loadPackages(srv.id);
       } else {
         const defaultCatId = cats.length > 0 ? cats[0].id : null;
         this.form.reset({
@@ -149,10 +296,12 @@ export class ServiceFormComponent {
         });
         this.previewUrl.set(null);
         this.detailsReady.set(true);
+        this.packages.set([]);
       }
       this.selectedFile.set(null);
       this.errorMessage.set(null);
       this.activeTab.set('en');
+      this.closePackageEditor();
     });
   }
 

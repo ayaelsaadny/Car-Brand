@@ -150,6 +150,94 @@
             <span class="upload-txt">{{ galleryBusy() ? 'Uploading...' : 'Choose photos to add them. The slider shows from 2 photos.' }}</span>
           </div>
 
+          <h4 class="section-title">4. Packages (trips)</h4>
+          @if (!service()) {
+            <p class="upload-txt">Save the service first, then edit it to add packages (for example 2h, 4h and 8h trips).</p>
+          } @else {
+            @if (packageError()) {
+              <div class="alert alert-danger"><span>{{ packageError() }}</span></div>
+            }
+            @if (packagesLoading()) {
+              <p class="upload-txt">Loading packages...</p>
+            } @else if (packages().length === 0 && !pkgEditorOpen()) {
+              <p class="upload-txt">No packages yet. When a service has active packages, the customer must choose one while booking.</p>
+            }
+            @for (p of packages(); track p.id) {
+              <div class="pkg-row" [class.pkg-hidden]="!p.isActive">
+                <div class="pkg-info">
+                  <strong>{{ p.name }}</strong>
+                  <span class="upload-txt">{{ p.durationHours }} h | order {{ p.displayOrder }}{{ p.isActive ? '' : ' | hidden' }}</span>
+                </div>
+                <div class="pkg-actions">
+                  <button type="button" class="btn-cancel" (click)="openPackageEditor(p)">Edit</button>
+                  <button type="button" class="btn-cancel" (click)="togglePackageActive(p)">{{ p.isActive ? 'Hide' : 'Show' }}</button>
+                </div>
+              </div>
+            }
+            @if (pkgEditorOpen()) {
+              <div class="pkg-editor" [formGroup]="pkgForm">
+                <div class="form-row">
+                  <div class="form-group flex-1">
+                    <label class="form-label" for="pkgDuration"><span>Duration (hours)</span><span class="required-star">*</span></label>
+                    <input id="pkgDuration" type="number" min="1" max="24" class="form-control" formControlName="durationHours" (keydown.enter)="$event.preventDefault()" />
+                  </div>
+                  <div class="form-group flex-1">
+                    <label class="form-label" for="pkgOrder"><span>Display order</span></label>
+                    <input id="pkgOrder" type="number" min="0" class="form-control" formControlName="displayOrder" (keydown.enter)="$event.preventDefault()" />
+                  </div>
+                </div>
+                <div class="form-group check-group">
+                  <label class="checkbox-label">
+                    <input type="checkbox" formControlName="isActive" class="custom-checkbox" />
+                    <span class="checkbox-text">Active (shown to customers)</span>
+                  </label>
+                </div>
+                <div class="lang-tabs">
+                  <button type="button" class="lang-tab" [class.active]="pkgTab() === 'en'" (click)="pkgTab.set('en')"><span class="lang-code">EN</span><span>English</span></button>
+                  <button type="button" class="lang-tab" [class.active]="pkgTab() === 'fr'" (click)="pkgTab.set('fr')"><span class="lang-code">FR</span><span>Français</span></button>
+                </div>
+                @if (pkgTab() === 'en') {
+                  <div class="form-group">
+                    <label class="form-label" for="pkgName"><span>Name (EN)</span><span class="required-star">*</span></label>
+                    <input id="pkgName" type="text" class="form-control" formControlName="name" placeholder="e.g. City Highlights" (keydown.enter)="$event.preventDefault()" />
+                    @if (pkgForm.get('name')?.touched && pkgForm.get('name')?.invalid) {
+                      <span class="form-error">Package name is required.</span>
+                    }
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pkgDesc"><span>Short description (EN)</span></label>
+                    <textarea id="pkgDesc" rows="2" class="form-control" formControlName="description"></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pkgContent"><span>Stops and what is included (EN)</span></label>
+                    <textarea id="pkgContent" rows="8" class="form-control" formControlName="content"></textarea>
+                    <span class="upload-txt">One item per line. Start a line with ## to make it a group title (for example ## Included).</span>
+                  </div>
+                } @else {
+                  <div class="form-group">
+                    <label class="form-label" for="pkgNameFr"><span>Nom (FR)</span></label>
+                    <input id="pkgNameFr" type="text" class="form-control" formControlName="nameFr" (keydown.enter)="$event.preventDefault()" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pkgDescFr"><span>Description courte (FR)</span></label>
+                    <textarea id="pkgDescFr" rows="2" class="form-control" formControlName="descriptionFr"></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pkgContentFr"><span>Arrêts et inclus (FR)</span></label>
+                    <textarea id="pkgContentFr" rows="8" class="form-control" formControlName="contentFr"></textarea>
+                    <span class="upload-txt">Un élément par ligne. Commencez une ligne par ## pour un titre de groupe.</span>
+                  </div>
+                }
+                <div class="pkg-editor-actions">
+                  <button type="button" class="btn-cancel" (click)="closePackageEditor()" [disabled]="pkgSaving()">Cancel</button>
+                  <button type="button" class="btn-submit" (click)="savePackage()" [disabled]="pkgSaving()">Save package</button>
+                </div>
+              </div>
+            } @else {
+              <button type="button" class="btn-cancel" (click)="openPackageEditor()">+ Add package</button>
+            }
+          }
+
           <!-- Quick Live Card Preview Toggle & Box -->
           <div class="live-preview-section">
             <button type="button" class="btn-preview-toggle" (click)="showPreview.set(!showPreview())">
