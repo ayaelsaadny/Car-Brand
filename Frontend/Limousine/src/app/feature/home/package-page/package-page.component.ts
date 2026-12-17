@@ -36,11 +36,6 @@ export class PackagePageComponent implements OnChanges, AfterViewInit, OnDestroy
   slide = 0;
   /** the fixed booking bar (small screens): visible after the hero, hidden once the booking form is on screen */
   barVisible = false;
-  readonly howSteps = [
-    { en: ['Send your request', 'Choose the date, time and number of passengers in the form below.'], fr: ['Envoyez votre demande', 'Choisissez la date, l’heure et le nombre de passagers dans le formulaire ci-dessous.'] },
-    { en: ['Get your confirmation', 'We check availability and confirm your booking with you.'], fr: ['Recevez la confirmation', 'Nous vérifions la disponibilité et confirmons votre réservation avec vous.'] },
-    { en: ['Enjoy your tour', 'Your private chauffeur meets you at the agreed pick-up point.'], fr: ['Profitez de votre visite', 'Votre chauffeur privé vous retrouve au point de prise en charge convenu.'] }
-  ];
   private readonly host = inject(ElementRef) as ElementRef<HTMLElement>;
   private readonly zone = inject(NgZone);
   private readonly cdr = inject(ChangeDetectorRef);

@@ -54,16 +54,6 @@
   </div>
 </section>
 
-<section class="pp-section pp-how" reveal="fade">
-  <h2>{{ fr ? 'Comment réserver' : 'How to book' }}</h2>
-  <ol class="pp-steps">
-    <li *ngFor="let s of howSteps; let i = index">
-      <b>{{ i + 1 }}</b>
-      <h3>{{ fr ? s.fr[0] : s.en[0] }}</h3>
-      <p>{{ fr ? s.fr[1] : s.en[1] }}</p>
-    </li>
-  </ol>
-</section>
 <section class="pp-section" *ngFor="let b of others" reveal="fade">
   <h2 *ngIf="b.title">{{ b.title }}</h2>
   <ul class="pp-yes"><li *ngFor="let x of b.items">{{ x }}</li></ul>

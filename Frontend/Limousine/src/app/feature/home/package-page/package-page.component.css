@@ -77,13 +77,6 @@ dd { margin: 0; font-size: 0.92rem; line-height: 1.65; }
 .pp-layout { display: block; }
 .pp-main { min-width: 0; }
 
-/* ---- how to book ---- */
-.pp-steps { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; counter-reset: none; }
-.pp-steps li { padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
-.pp-steps b { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 14px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 0.9rem; }
-.pp-steps h3 { margin: 0 0 8px; font-size: 0.95rem; }
-.pp-steps p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
-
 /* ---- fixed booking bar (screens without the side card) ---- */
 .pp-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(255, 255, 255, 0.96); border-top: 1px solid var(--line); box-shadow: 0 -10px 30px rgba(10, 31, 68, 0.12); backdrop-filter: blur(6px); transform: translateY(110%); transition: transform 0.35s ease; }
 .pp-bar.show { transform: none; }
