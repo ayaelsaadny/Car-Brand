@@ -451,6 +451,7 @@ export interface PackageTranslation {
 
 export interface ServicePackage {
   imageUrl?: string | null;
+  galleryJson?: string | null;
   id: number;
   serviceId: number;
   durationHours: number;
@@ -463,6 +464,8 @@ export interface ServicePackage {
 }
 
 export interface SaveServicePackageRequest {
+  /** gallery urls: left out = keep the current photos, empty list = remove them all */
+  gallery?: string[];
   durationHours: number;
   displayOrder: number;
   isActive: boolean;

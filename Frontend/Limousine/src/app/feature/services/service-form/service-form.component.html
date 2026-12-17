@@ -144,10 +144,38 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="srvGallery"><span>Gallery (inside the service page)</span></label>
-            <textarea id="srvGallery" rows="4" dir="ltr" class="form-control" formControlName="gallery"></textarea>
-            <input type="file" multiple accept="image/*" (change)="onGallerySelected($event)" [disabled]="galleryBusy()" />
-            <span class="upload-txt">{{ galleryBusy() ? 'Uploading...' : 'Choose photos to add them. The slider shows from 2 photos.' }}</span>
+            <label class="form-label">
+              <span>Gallery (inside the service page)</span>
+              @if (galleryUrls().length) { <span class="gal-count">{{ galleryUrls().length }} {{ galleryUrls().length === 1 ? 'photo' : 'photos' }}</span> }
+            </label>
+            <label class="upload-dropzone" [class.busy]="galleryBusy()">
+              <svg class="icon-md text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+              <span class="upload-txt">{{ galleryBusy() ? ('Uploading ' + galleryProgress() + '...') : 'Click to choose one or many photos at once (you can add more later)' }}</span>
+              <input type="file" multiple accept="image/*" class="file-input" (change)="onGallerySelected($event)" [disabled]="galleryBusy()" />
+            </label>
+            @if (galleryUrls().length) {
+              <div class="gal-grid">
+                @for (u of galleryUrls(); track u + $index) {
+                  <div class="gal-item">
+                    <img [src]="mediaUrl(u)" [alt]="'Photo ' + ($index + 1)" />
+                    <span class="gal-num">{{ $index + 1 }}</span>
+                    <div class="gal-actions">
+                      <button type="button" (click)="moveGalleryPhoto($index, -1)" [disabled]="$index === 0" aria-label="Move earlier">‹</button>
+                      <button type="button" (click)="moveGalleryPhoto($index, 1)" [disabled]="$index === galleryUrls().length - 1" aria-label="Move later">›</button>
+                      <button type="button" class="gal-del" (click)="removeGalleryPhoto($index)" aria-label="Remove photo">✕</button>
+                    </div>
+                  </div>
+                }
+              </div>
+              <div class="gal-foot">
+                <span class="upload-txt">The slider shows from 2 photos. The order here is the order on the site.</span>
+                <button type="button" class="gal-clear" (click)="clearGallery()">Remove all</button>
+              </div>
+            }
           </div>
 
           <h4 class="section-title">4. Packages (trips)</h4>
@@ -199,6 +227,42 @@
                   }
                   <input id="pkgImage" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" (change)="onPackageImageSelected($event)" />
                   <span class="upload-txt">JPG, PNG or WEBP, up to 5MB. Uploaded when you save the package.</span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">
+                    <span>Package gallery (slider of the package page)</span>
+                    @if (pkgGallery().length) { <span class="gal-count">{{ pkgGallery().length }} {{ pkgGallery().length === 1 ? 'photo' : 'photos' }}</span> }
+                  </label>
+                  <label class="upload-dropzone" [class.busy]="pkgGalleryBusy()">
+                    <svg class="icon-md text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                      <circle cx="8.5" cy="8.5" r="1.5"/>
+                      <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    <span class="upload-txt">{{ pkgGalleryBusy() ? ('Uploading ' + pkgGalleryProgress() + '...') : 'Click to choose one or many photos at once (you can add more later)' }}</span>
+                    <input type="file" multiple accept=".jpg,.jpeg,.png,.webp" class="file-input" (change)="onPackageGallerySelected($event)" [disabled]="pkgGalleryBusy()" />
+                  </label>
+                  @if (pkgGallery().length) {
+                    <div class="gal-grid">
+                      @for (u of pkgGallery(); track u + $index) {
+                        <div class="gal-item">
+                          <img [src]="mediaUrl(u)" [alt]="'Photo ' + ($index + 1)" />
+                          <span class="gal-num">{{ $index + 1 }}</span>
+                          <div class="gal-actions">
+                            <button type="button" (click)="movePkgPhoto($index, -1)" [disabled]="$index === 0" aria-label="Move earlier">‹</button>
+                            <button type="button" (click)="movePkgPhoto($index, 1)" [disabled]="$index === pkgGallery().length - 1" aria-label="Move later">›</button>
+                            <button type="button" class="gal-del" (click)="removePkgPhoto($index)" aria-label="Remove photo">✕</button>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                    <div class="gal-foot">
+                      <span class="upload-txt">Photos are saved when you save the package. Empty = the photos of the service are used.</span>
+                      <button type="button" class="gal-clear" (click)="clearPkgGallery()">Remove all</button>
+                    </div>
+                  } @else {
+                    <span class="upload-txt">No photos here: the package page uses the gallery of the service.</span>
+                  }
                 </div>
                 <div class="lang-tabs">
                   <button type="button" class="lang-tab" [class.active]="pkgTab() === 'en'" (click)="pkgTab.set('en')"><span class="lang-code">EN</span><span>English</span></button>

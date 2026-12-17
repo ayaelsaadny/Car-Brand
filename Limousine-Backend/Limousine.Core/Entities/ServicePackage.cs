@@ -10,6 +10,8 @@ namespace Limousine.Core.Entities
         public int DisplayOrder { get; set; }
         public bool IsActive { get; set; } = true;
         public string? ImageUrl { get; set; }
+        /// <summary>More photos of the package: a JSON array of image urls</summary>
+        public string? GalleryJson { get; set; }
         public ICollection<ServicePackageTranslation> Translations { get; set; } = new List<ServicePackageTranslation>();
     }
 }

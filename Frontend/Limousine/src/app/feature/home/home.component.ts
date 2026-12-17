@@ -459,9 +459,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** A package as a page item: its own text, on top of the photos of its service */
   private packageItem(pk: ServicePackage, s: ServiceItem, index: number): MenuItem {
-    const gallery = this.parseGallery(s.galleryJson);
+    // the photos of the package itself; when it has none, the photos of its service are used
+    const own = this.parseGallery(pk.galleryJson);
+    const gallery = own.length ? own : this.parseGallery(s.galleryJson);
     const main = this.img(s.imageUrl || s.image);
-    const pics = [main, ...gallery.filter(g => g !== main)].filter(x => !!x);
+    const pics = own.length ? [...own] : [main, ...gallery.filter(g => g !== main)].filter(x => !!x);
     return {
       view: packageViewFor(pk.id),
       titleKey: '',

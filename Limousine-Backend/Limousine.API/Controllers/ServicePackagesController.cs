@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -28,6 +29,7 @@ namespace Limousine.API.Controllers
                 DisplayOrder = p.DisplayOrder,
                 IsActive = p.IsActive,
                 ImageUrl = p.ImageUrl,
+                GalleryJson = p.GalleryJson,
                 Name = t?.Name ?? string.Empty,
                 Description = t?.Description,
                 Content = t?.Content,
@@ -114,6 +116,26 @@ namespace Limousine.API.Controllers
             return HandleResult(PackageMapper.ToDto(package, "en"), "Package image uploaded successfully");
         }
 
+        // One photo of the gallery of a package: it is uploaded and its url is returned (the urls are saved with the package)
+        [HttpPost("gallery-image")]
+        [Consumes("multipart/form-data")]
+        public async Task<ActionResult<ApiResponse<string>>> UploadGalleryImage(int serviceId, Microsoft.AspNetCore.Http.IFormFile file, CancellationToken ct)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest(new ApiResponse(400, "No image file was uploaded."));
+            if (file.Length > 5 * 1024 * 1024)
+                return BadRequest(new ApiResponse(400, "Image file size exceeds the maximum limit of 5MB."));
+            var extension = System.IO.Path.GetExtension(file.FileName).ToLowerInvariant();
+            if (extension is not (".jpg" or ".jpeg" or ".png" or ".webp"))
+                return BadRequest(new ApiResponse(400, "Allowed formats: .jpg, .jpeg, .png, .webp."));
+            if (!await _db.Services.AnyAsync(s => s.Id == serviceId, ct))
+                return NotFound(new ApiResponse(404, "Service not found."));
+
+            using var stream = file.OpenReadStream();
+            var url = await _fileService.SaveFileAsync(stream, file.FileName, "packages", ct);
+            return HandleResult(url, "Package gallery image uploaded successfully");
+        }
+
         [HttpGet]
         public async Task<ActionResult<ApiResponse<IReadOnlyList<ServicePackageDto>>>> Get(int serviceId, CancellationToken ct)
         {
@@ -161,6 +183,11 @@ namespace Limousine.API.Controllers
             package.DurationHours = dto.DurationHours;
             package.DisplayOrder = dto.DisplayOrder;
             package.IsActive = dto.IsActive;
+            if (dto.Gallery != null)
+            {
+                var urls = dto.Gallery.Where(u => !string.IsNullOrWhiteSpace(u)).Select(u => u.Trim()).ToList();
+                package.GalleryJson = urls.Count > 0 ? JsonSerializer.Serialize(urls) : null;
+            }
 
             foreach (var (language, value) in dto.Translations)
             {

@@ -50,6 +50,9 @@ export class ServiceFormComponent {
   readonly selectedFile = signal<File | null>(null);
   readonly previewUrl = signal<string | null>(null);
   readonly galleryBusy = signal<boolean>(false);
+  /** Photos of the gallery (the form keeps them as one URL per line; this list is what the thumbnails show) */
+  readonly galleryUrls = signal<string[]>([]);
+  readonly galleryProgress = signal<string>('');
 
   // When editing, saving stays disabled until the raw EN/FR translations are loaded,
   // otherwise a quick save would overwrite the stored translations with empty values.
@@ -114,6 +117,47 @@ export class ServiceFormComponent {
 
   readonly pkgFile = signal<File | null>(null);
   readonly pkgImage = signal<string | null>(null);
+  /** Photos of the package gallery (urls) while the package editor is open */
+  readonly pkgGallery = signal<string[]>([]);
+  readonly pkgGalleryBusy = signal<boolean>(false);
+  readonly pkgGalleryProgress = signal<string>('');
+
+  onPackageGallerySelected(event: Event): void {
+    const el = event.target as HTMLInputElement;
+    const srv = this.service();
+    const files = Array.from(el.files ?? []);
+    if (!files.length || !srv) return;
+    this.pkgGalleryBusy.set(true);
+    this.packageError.set(null);
+    const added: string[] = [];
+    const next = (i: number): void => {
+      if (i >= files.length) {
+        this.pkgGallery.update(cur => [...cur, ...added]);
+        this.pkgGalleryBusy.set(false);
+        this.pkgGalleryProgress.set('');
+        el.value = '';
+        return;
+      }
+      this.pkgGalleryProgress.set((i + 1) + ' / ' + files.length);
+      this.packagesService.uploadGalleryImage(srv.id, files[i]).subscribe({
+        next: (r) => { if (r.data) added.push(r.data as unknown as string); next(i + 1); },
+        error: (err: any) => { this.packageError.set(err?.error?.message || ('Could not upload ' + files[i].name)); next(i + 1); }
+      });
+    };
+    next(0);
+  }
+
+  removePkgPhoto(i: number): void { this.pkgGallery.update(l => l.filter((_, k) => k !== i)); }
+
+  movePkgPhoto(i: number, step: number): void {
+    const list = [...this.pkgGallery()];
+    const j = i + step;
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    this.pkgGallery.set(list);
+  }
+
+  clearPkgGallery(): void { this.pkgGallery.set([]); }
 
   onPackageImageSelected(event: Event): void {
     this.pkgFile.set((event.target as HTMLInputElement).files?.[0] ?? null);
@@ -139,6 +183,8 @@ export class ServiceFormComponent {
     this.pkgTab.set('en');
     this.pkgFile.set(null);
     this.pkgImage.set(pkg?.imageUrl ? resolveMediaUrl(pkg.imageUrl) : null);
+    this.pkgGallery.set(this.parseGallery(pkg?.galleryJson));
+    this.pkgGalleryBusy.set(false);
     if (pkg) {
       const en = pkg.translations?.['en'];
       const fr = pkg.translations?.['fr'];
@@ -202,6 +248,7 @@ export class ServiceFormComponent {
       durationHours: Number(v.durationHours),
       displayOrder: Number(v.displayOrder) || 0,
       isActive: Boolean(v.isActive),
+      gallery: this.pkgGallery(),
       translations
     };
     const id = this.pkgEditingId();
@@ -261,6 +308,8 @@ export class ServiceFormComponent {
   }
 
   constructor() {
+    this.form.controls['gallery'].valueChanges.subscribe((v: string) =>
+      this.galleryUrls.set(String(v || '').split(/\r?\n/).map((s: string) => s.trim()).filter((s: string) => s.length > 0)));
     this.form.get('name')!.valueChanges.subscribe((name: string) => {
       const slug = this.form.get('slug')!;
       if (!this.service() && !slug.dirty) slug.setValue(this.slugify(name));
@@ -338,11 +387,33 @@ export class ServiceFormComponent {
     }
   }
 
+  mediaUrl(u: string): string { return resolveMediaUrl(u) ?? u; }
+
+  private setGallery(list: string[]): void {
+    this.form.patchValue({ gallery: list.join('\n') });
+    this.form.markAsDirty();
+  }
+
+  removeGalleryPhoto(i: number): void {
+    this.setGallery(this.galleryUrls().filter((_, k) => k !== i));
+  }
+
+  moveGalleryPhoto(i: number, step: number): void {
+    const list = [...this.galleryUrls()];
+    const j = i + step;
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    this.setGallery(list);
+  }
+
+  clearGallery(): void { this.setGallery([]); }
+
   onGallerySelected(event: Event): void {
     const el = event.target as HTMLInputElement;
     const files = Array.from(el.files ?? []);
     if (!files.length) return;
     this.galleryBusy.set(true);
+    this.galleryProgress.set('1 / ' + files.length);
     const added: string[] = [];
     const next = (i: number): void => {
       if (i >= files.length) {
@@ -350,9 +421,11 @@ export class ServiceFormComponent {
         this.form.patchValue({ gallery: [...cur, ...added].join('\n') });
         this.form.markAsDirty();
         this.galleryBusy.set(false);
+        this.galleryProgress.set('');
         el.value = '';
         return;
       }
+      this.galleryProgress.set((i + 1) + ' / ' + files.length);
       this.servicesService.uploadGalleryImage(files[i]).subscribe({
         next: (r) => { if (r.data) added.push(r.data as unknown as string); next(i + 1); },
         error: () => { this.errorMessage.set('Could not upload ' + files[i].name); next(i + 1); }

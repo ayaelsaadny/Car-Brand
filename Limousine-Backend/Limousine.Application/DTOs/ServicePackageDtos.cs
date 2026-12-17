@@ -21,6 +21,7 @@ namespace Limousine.Application.DTOs
         public bool IsActive { get; set; }
         public string Name { get; set; } = string.Empty;
         public string? ImageUrl { get; set; }
+        public string? GalleryJson { get; set; }
         public string? Description { get; set; }
         public string? Content { get; set; }
         public Dictionary<string, PackageTranslationDto> Translations { get; set; } = new();
@@ -32,6 +33,8 @@ namespace Limousine.Application.DTOs
         public int DurationHours { get; set; }
         public int DisplayOrder { get; set; }
         public bool IsActive { get; set; } = true;
+        /// <summary>Gallery urls. null = keep the current gallery, empty list = remove all photos</summary>
+        public List<string>? Gallery { get; set; }
         [Required]
         public Dictionary<string, PackageTranslationDto> Translations { get; set; } = new();
     }
