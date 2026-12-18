@@ -1611,7 +1611,11 @@
 
 /* ===== Montreal tours by duration ===== */
 .tour-section{margin:0 0 56px}
-.tour-section-title{text-align:center;font-size:1.6rem;margin:0 0 24px}
+.tour-section-title{text-align:center;font-size:1.6rem;margin:0 0 16px}
+.tour-intro{max-width:780px;margin:0 auto 40px;padding:0 16px;text-align:center;color:var(--lp-muted,#5b6679);line-height:1.8}
+.tour-intro p{margin:0 0 14px}
+.tour-intro p:last-child{margin-bottom:0}
+.tour-intro .tour-intro-lead{color:var(--c-red,#b3122a);font-weight:600;font-size:1.1rem}
 .tour-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
 .tour-grid.single{grid-template-columns:1fr}
 .tour-card{position:relative;display:block;min-height:340px;border-radius:20px;overflow:hidden;color:#fff;text-decoration:none;background:#111}

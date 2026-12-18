@@ -648,6 +648,12 @@
 
         <!-- Packages (trips) of this service: intro, then the road with one card per package -->
         <h2 class="tour-section-title" *ngIf="packageJourney().length > 0">{{ langService.currentLang() === 'fr' ? 'Découvrez Montréal avec OUDY' : 'Discover Montréal with OUDY' }}</h2>
+        <div class="tour-intro" *ngIf="packageJourney().length > 0">
+          <p class="tour-intro-lead">{{ langService.currentLang() === 'fr' ? 'Votre ville, votre voyage, votre expérience.' : 'Your city, your journey, your experience.' }}</p>
+          <p>{{ langService.currentLang() === 'fr' ? 'Découvrez le charme, l’histoire, la culture et la beauté de Montréal avec les visites touristiques privées OUDY.' : 'Discover the charm, history, culture and beauty of Montréal with OUDY’s private sightseeing tours.' }}</p>
+          <p>{{ langService.currentLang() === 'fr' ? 'Des rues du Vieux-Montréal, au charme européen si particulier, aux vues panoramiques à couper le souffle depuis le mont Royal, nous vous proposons une expérience touristique qui allie confort, intimité et luxe.' : 'From Montréal’s charming old streets with their distinctive European character to the breathtaking panoramic views from Mount Royal, we offer a sightseeing experience that combines comfort, privacy and luxury.' }}</p>
+          <p>{{ langService.currentLang() === 'fr' ? 'Que vous disposiez de deux heures ou d’une journée entière, profitez de la découverte de la ville avec un chauffeur privé, lors d’un voyage conçu pour vous offrir une expérience unique et des souvenirs inoubliables.' : 'Whether you have two hours or a full day, enjoy discovering the city with a private chauffeur, on a journey designed to give you a special experience and memories you won’t forget.' }}</p>
+        </div>
 
         <!-- Journey: road + pins + car (service pages).
              The cards come from groups[x].items in the .ts file: add an item there and a new stop appears. -->
