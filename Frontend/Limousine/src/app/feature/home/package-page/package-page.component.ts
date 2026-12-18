@@ -6,6 +6,20 @@ import { RevealDirective } from '../reveal.directive';
 export interface PackageTextBlock { title?: string; items: string[]; }
 interface Pair { name: string; text: string; }
 
+/** Standard "important information" shown on every package (used when the package content has no "Before you book" section) */
+const BEFORE_EN: Pair[] = [
+  { name: 'Tour duration', text: 'Includes driving, stops and photos. Extra time beyond the agreed duration may cost more.' },
+  { name: 'Admission tickets', text: 'Prices cover the private car and chauffeur only, not tickets to attractions, museums, gardens or paid activities, unless agreed in advance.' },
+  { name: 'Seasonal availability', text: 'Some places depend on the season, weather and opening hours, so the route may change on the day.' },
+  { name: 'Flexible itinerary', text: 'Stops can be reordered or swapped to suit you, the time and traffic, keeping the agreed duration where possible.' }
+];
+const BEFORE_FR: Pair[] = [
+  { name: 'Durée de la visite', text: 'Comprend les trajets, les arrêts et les photos. Tout temps supplémentaire peut entraîner des frais.' },
+  { name: 'Billets d’entrée', text: 'Les tarifs couvrent uniquement la voiture privée et le chauffeur, pas les billets d’entrée ni les activités payantes, sauf accord préalable.' },
+  { name: 'Disponibilité saisonnière', text: 'Certains lieux dépendent de la saison, de la météo et des horaires, l’itinéraire peut donc changer le jour même.' },
+  { name: 'Itinéraire flexible', text: 'Les arrêts peuvent être réorganisés ou remplacés selon vos envies, le temps et la circulation, en gardant la durée convenue autant que possible.' }
+];
+
 /** The top part and the text of a package page (/{lang}/package/{id}). The booking form stays in HomeComponent. */
 @Component({
   selector: 'app-package-page',
@@ -49,6 +63,9 @@ export class PackagePageComponent implements OnChanges, AfterViewInit, OnDestroy
   @Input() autoplaySeconds = 4;
 
   get fr(): boolean { return this.lang === 'fr'; }
+
+  /** the "Before you book" items: the package's own section if it has one, otherwise the standard text */
+  get beforeItems(): Pair[] { return this.before.length ? this.before : (this.fr ? BEFORE_FR : BEFORE_EN); }
 
   ngAfterViewInit(): void {
     if (!this.browser) return;

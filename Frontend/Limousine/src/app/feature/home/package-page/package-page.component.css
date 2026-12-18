@@ -82,6 +82,7 @@ ul li::before { position: absolute; left: 0; top: 1px; display: grid; place-item
 .pp-yes li::before { content: '✓'; background: rgba(179, 18, 42, 0.12); color: var(--red); }
 .pp-no li::before { content: '✕'; background: #e7eaf1; color: var(--muted); }
 .pp-band { margin: 40px 0 56px; padding: 44px 36px; background: var(--soft); }
+.pp-band-note { margin: 0; max-width: 70ch; color: var(--muted); line-height: 1.65; }
 .pp-before { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 22px 0 0; }
 dt { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 0.95rem; font-weight: 700; color: var(--red); }
 /* location pin icon before each title (red, drawn with a mask so it follows --red) */
