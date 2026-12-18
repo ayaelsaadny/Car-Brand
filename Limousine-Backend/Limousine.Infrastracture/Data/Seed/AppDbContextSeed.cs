@@ -290,7 +290,7 @@ await context.SaveChangesAsync();
                             s.UpdatedAt = DateTime.UtcNow;
                             legacyUpdates = true;
                         }
-                        else if (s.Key == "ContactEmail" && s.Value == "support@limousine.com")
+                        else if (s.Key == "ContactEmail" && (s.Value == "support@limousine.com" || string.Equals(s.Value, "Mo.waheed80@gmail.com", StringComparison.OrdinalIgnoreCase)))
                         {
                             s.Value = "info@oudylimousine.com";
                             s.UpdatedAt = DateTime.UtcNow;
@@ -310,11 +310,10 @@ await context.SaveChangesAsync();
 
                     if (!existingSettings.Any(s => s.Key == "BookingNotificationEmail"))
                     {
-                        var contactEmail = existingSettings.FirstOrDefault(s => s.Key == "ContactEmail")?.Value ?? "info@oudylimousine.com";
                         await context.WebsiteSettings.AddAsync(new WebsiteSetting
                         {
                             Key = "BookingNotificationEmail",
-                            Value = contactEmail,
+                            Value = "info@oudylimousine.com",
                             Description = "Site owner email(s) notified on every new booking (comma-separated)",
                             Group = "Contact"
                         });

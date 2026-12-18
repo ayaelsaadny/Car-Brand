@@ -46,6 +46,28 @@ using (var scope = app.Services.CreateScope())
     {
         logger.LogError(ex, "An error occurred during database seeding.");
     }
+
+    // Validate SMTP email configuration on startup (never logs secret values)
+    var smtpHost = app.Configuration["EmailSettings:SmtpHost"];
+    var smtpUser = app.Configuration["EmailSettings:Username"];
+    var smtpPass = app.Configuration["EmailSettings:Password"];
+    var adminNotifEmail = app.Configuration["EmailSettings:AdminNotificationEmail"];
+    if (string.IsNullOrWhiteSpace(smtpHost) || string.IsNullOrWhiteSpace(smtpUser) || string.IsNullOrWhiteSpace(smtpPass))
+    {
+        logger.LogWarning(
+            "EmailSettings is incomplete on startup (SmtpHost={HasHost}, Username={HasUser}, Password={HasPass}). Booking emails will be skipped until configured.",
+            !string.IsNullOrWhiteSpace(smtpHost),
+            !string.IsNullOrWhiteSpace(smtpUser),
+            !string.IsNullOrWhiteSpace(smtpPass));
+    }
+    else
+    {
+        logger.LogInformation(
+            "EmailSettings configured on startup (Host={Host}, User={User}, DefaultRecipient={Recipient}).",
+            smtpHost,
+            smtpUser,
+            string.IsNullOrWhiteSpace(adminNotifEmail) ? "(from DB BookingNotificationEmail)" : adminNotifEmail);
+    }
 }
 
 // Global exception handling middleware
