@@ -5,6 +5,7 @@ using Limousine.Application.Common;
 using Limousine.Core.Entities;
 using Limousine.Core.Enums;
 using Limousine.Core.Interfaces.Repositories;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -21,17 +22,20 @@ namespace Limousine.Application.Services
         private readonly IVehicleService _vehicleService;
         private readonly IEmailService? _emailService;
         private readonly ITelegramNotifier? _telegramNotifier;
+        private readonly ILogger<BookingService>? _logger;
 
         public BookingService(
             IUnitOfWork unitOfWork,
             IVehicleService vehicleService,
             IEmailService? emailService = null,
-            ITelegramNotifier? telegramNotifier = null)
+            ITelegramNotifier? telegramNotifier = null,
+            ILogger<BookingService>? logger = null)
         {
             _unitOfWork = unitOfWork;
             _vehicleService = vehicleService;
             _emailService = emailService;
             _telegramNotifier = telegramNotifier;
+            _logger = logger;
         }
 
         private static bool IsVehicleEligible(Vehicle vehicle, CreateBookingRequestDto dto)
@@ -544,9 +548,10 @@ namespace Limousine.Application.Services
                 {
                     await _emailService.SendNewBookingNotificationAsync(bookingDto, cancellationToken);
                 }
-                catch
+                catch (Exception ex)
                 {
                     // Booking creation must succeed even if email delivery fails temporarily
+                    _logger?.LogError(ex, "Unexpected error sending booking notification email for {BookingReference}", bookingDto.BookingReference);
                 }
             }
 
@@ -556,9 +561,10 @@ namespace Limousine.Application.Services
                 {
                     await _telegramNotifier.SendNewBookingAsync(bookingDto, cancellationToken);
                 }
-                catch
+                catch (Exception ex)
                 {
                     // Booking creation must succeed even if Telegram delivery fails
+                    _logger?.LogWarning(ex, "Unexpected error sending Telegram notification for {BookingReference}", bookingDto.BookingReference);
                 }
             }
 

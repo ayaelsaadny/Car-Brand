@@ -3,14 +3,19 @@ using Limousine.Application.Interfaces;
 using Limousine.Core.Entities;
 using Limousine.Core.Enums;
 using Limousine.Core.Interfaces.Repositories;
+using MailKit;
+using MailKit.Net.Smtp;
+using MailKit.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using MimeKit;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net;
-using System.Net.Mail;
+using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -19,6 +24,9 @@ namespace Limousine.API.Services
 {
     public class EmailService : IEmailService
     {
+        private const string DefaultNotificationEmail = "info@oudylimousine.com";
+        private static readonly int[] RetryDelaysMs = { 1000, 3000 };
+
         private readonly IConfiguration _configuration;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IHttpContextAccessor _httpContextAccessor;
@@ -38,10 +46,12 @@ namespace Limousine.API.Services
 
         public async Task SendNewBookingNotificationAsync(BookingRequestDto booking, CancellationToken cancellationToken = default)
         {
-            var result = await SendBookingEmailInternalAsync(booking, overrideRecipient: null, isTest: false, cancellationToken);
+            // Decouple email delivery from the HTTP request's cancellation token so
+            // refreshing or closing the page right after submitting does not abort the email.
+            var result = await SendBookingEmailInternalAsync(booking, overrideRecipient: null, isTest: false);
             if (!result.Sent)
             {
-                _logger.LogWarning("Booking notification email skipped for {BookingReference}: {Reason}", booking.BookingReference, result.Message);
+                _logger.LogWarning("Booking notification email failed/skipped for {BookingReference}: {Reason}", booking.BookingReference, result.Message);
             }
         }
 
@@ -67,16 +77,15 @@ namespace Limousine.API.Services
                 SpecialNotes = "Sample test booking email triggered from Admin Settings."
             };
 
-            return await SendBookingEmailInternalAsync(sampleBooking, overrideRecipient, isTest: true, cancellationToken);
+            return await SendBookingEmailInternalAsync(sampleBooking, overrideRecipient, isTest: true);
         }
 
         private async Task<(bool Sent, string Message)> SendBookingEmailInternalAsync(
             BookingRequestDto booking,
             string? overrideRecipient,
-            bool isTest,
-            CancellationToken cancellationToken)
+            bool isTest)
         {
-            var settings = await _unitOfWork.Repository<WebsiteSetting>().GetAllAsync(cancellationToken);
+            var settings = await _unitOfWork.Repository<WebsiteSetting>().GetAllAsync(CancellationToken.None);
 
             var recipientRaw = !string.IsNullOrWhiteSpace(overrideRecipient)
                 ? overrideRecipient
@@ -88,37 +97,44 @@ namespace Limousine.API.Services
             }
             if (string.IsNullOrWhiteSpace(recipientRaw))
             {
-                recipientRaw = settings.FirstOrDefault(s => s.Key == "ContactEmail")?.Value;
+                recipientRaw = DefaultNotificationEmail;
             }
 
             var recipients = ParseRecipients(recipientRaw);
             if (recipients.Count == 0)
             {
-                return (false, "No owner notification email address is configured.");
+                return (false, "No valid owner notification email address is configured.");
             }
 
-            var smtpHost = _configuration["EmailSettings:SmtpHost"] ?? "smtp.gmail.com";
+            var smtpHost = _configuration["EmailSettings:SmtpHost"]?.Trim();
             var smtpPort = int.TryParse(_configuration["EmailSettings:SmtpPort"], out var port) ? port : 587;
             var enableSsl = !bool.TryParse(_configuration["EmailSettings:EnableSsl"], out var ssl) || ssl;
-            var username = _configuration["EmailSettings:Username"];
+            var username = _configuration["EmailSettings:Username"]?.Trim();
             var password = _configuration["EmailSettings:Password"];
             var senderEmail = !string.IsNullOrWhiteSpace(_configuration["EmailSettings:SenderEmail"])
-                ? _configuration["EmailSettings:SenderEmail"]!
+                ? _configuration["EmailSettings:SenderEmail"]!.Trim()
                 : username;
-            var senderName = _configuration["EmailSettings:SenderName"] ?? "OUDY Executive Fleet";
+            var senderName = _configuration["EmailSettings:SenderName"]?.Trim() ?? "OUDY Executive Fleet";
 
             var adminBookingsUrl = BuildAdminBookingsUrl(booking.BookingReference, settings);
 
             if (string.IsNullOrWhiteSpace(smtpHost) || string.IsNullOrWhiteSpace(senderEmail) || string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
             {
-                _logger.LogInformation(
-                    "SMTP not configured yet. New booking email preview -> To: {Recipients} | Ref: {Ref} | AdminLink: {Url}",
+                _logger.LogWarning(
+                    "SMTP is not fully configured. Skipping booking email -> To: {Recipients} | Ref: {Ref} | Host: {Host} | UserConfigured: {HasUser} | PassConfigured: {HasPass}",
                     string.Join(", ", recipients),
                     booking.BookingReference,
-                    adminBookingsUrl
-                );
-                return (false, "SMTP sender credentials are not configured yet in appsettings.json (EmailSettings:Username / Password).");
+                    smtpHost ?? "(missing)",
+                    !string.IsNullOrWhiteSpace(username),
+                    !string.IsNullOrWhiteSpace(password));
+                return (false, "SMTP sender credentials are missing. Configure EmailSettings (SmtpHost, Username, Password) in appsettings.json or environment variables.");
             }
+
+            if (!MailboxAddress.TryParse(senderEmail, out var fromAddress))
+            {
+                return (false, $"Configured sender email '{senderEmail}' is invalid.");
+            }
+            fromAddress.Name = senderName;
 
             var subjectPrefix = isTest ? "[TEST] " : "";
             var subject = $"{subjectPrefix}New Booking Request #{booking.BookingReference} — {booking.CustomerName}";
@@ -126,37 +142,97 @@ namespace Limousine.API.Services
             currency = string.IsNullOrWhiteSpace(currency) ? "SAR" : currency.Trim().ToUpperInvariant();
             var htmlBody = BuildBookingEmailHtml(booking, adminBookingsUrl, isTest, currency);
 
-            try
+            var message = new MimeMessage();
+            message.From.Add(fromAddress);
+            foreach (var r in recipients)
             {
-                using var message = new MailMessage
+                if (MailboxAddress.TryParse(r, out var toAddr))
                 {
-                    From = new MailAddress(senderEmail, senderName),
-                    Subject = subject,
-                    Body = htmlBody,
-                    IsBodyHtml = true
-                };
-
-                foreach (var r in recipients)
-                {
-                    message.To.Add(r);
+                    message.To.Add(toAddr);
                 }
-
-                using var client = new SmtpClient(smtpHost, smtpPort)
-                {
-                    EnableSsl = enableSsl,
-                    Credentials = new NetworkCredential(username, password),
-                    DeliveryMethod = SmtpDeliveryMethod.Network
-                };
-
-                await client.SendMailAsync(message, cancellationToken);
-                _logger.LogInformation("Booking email sent to {Recipients} for {Ref}", string.Join(", ", recipients), booking.BookingReference);
-                return (true, $"Email sent successfully to {string.Join(", ", recipients)}.");
             }
-            catch (Exception ex)
+
+            if (message.To.Count == 0)
             {
-                _logger.LogError(ex, "Failed sending booking notification email for {Ref}", booking.BookingReference);
-                return (false, $"SMTP send failed: {ex.Message}");
+                return (false, "No valid recipient email addresses could be parsed.");
             }
+
+            if (!string.IsNullOrWhiteSpace(booking.CustomerEmail) &&
+                MailboxAddress.TryParse(booking.CustomerEmail.Trim(), out var replyToAddr))
+            {
+                replyToAddr.Name = string.IsNullOrWhiteSpace(booking.CustomerName) ? string.Empty : booking.CustomerName.Trim();
+                message.ReplyTo.Add(replyToAddr);
+            }
+
+            message.Subject = subject;
+            message.Body = new BodyBuilder
+            {
+                HtmlBody = htmlBody,
+                TextBody = $"New Booking Request #{booking.BookingReference} from {booking.CustomerName} ({booking.CustomerPhone}). Pickup: {booking.PickupLocation} -> Drop-off: {booking.DropoffLocation}. View bookings: {adminBookingsUrl}"
+            }.ToMessageBody();
+
+            var secureOptions = enableSsl
+                ? (smtpPort == 465 ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls)
+                : SecureSocketOptions.Auto;
+
+            var maxAttempts = RetryDelaysMs.Length + 1;
+            Exception? lastException = null;
+
+            for (var attempt = 1; attempt <= maxAttempts; attempt++)
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(25));
+                using var client = new SmtpClient { Timeout = 20000 };
+                try
+                {
+                    await client.ConnectAsync(smtpHost, smtpPort, secureOptions, cts.Token);
+                    await client.AuthenticateAsync(username, password, cts.Token);
+                    await client.SendAsync(message, cts.Token);
+                    await client.DisconnectAsync(true, cts.Token);
+
+                    _logger.LogInformation("Booking email sent to {Recipients} for {Ref} (attempt {Attempt}/{Max})",
+                        string.Join(", ", recipients), booking.BookingReference, attempt, maxAttempts);
+                    return (true, $"Email sent successfully to {string.Join(", ", recipients)}.");
+                }
+                catch (Exception ex)
+                {
+                    lastException = ex;
+                    var isTransient = IsTransientSmtpError(ex);
+                    _logger.LogWarning(ex, "SMTP attempt {Attempt}/{Max} failed for {Ref} (transient={Transient}): {Message}",
+                        attempt, maxAttempts, booking.BookingReference, isTransient, ex.Message);
+
+                    try
+                    {
+                        if (client.IsConnected)
+                            await client.DisconnectAsync(false, CancellationToken.None);
+                    }
+                    catch
+                    {
+                        // Ignore cleanup disconnect errors
+                    }
+
+                    if (!isTransient || attempt == maxAttempts)
+                        break;
+
+                    await Task.Delay(RetryDelaysMs[attempt - 1], CancellationToken.None);
+                }
+            }
+
+            _logger.LogError(lastException, "Failed sending booking notification email for {Ref} after {Max} attempts", booking.BookingReference, maxAttempts);
+            return (false, $"SMTP send failed: {lastException?.Message}");
+        }
+
+        private static bool IsTransientSmtpError(Exception ex)
+        {
+            if (ex is IOException or TimeoutException or SocketException or ServiceNotConnectedException or OperationCanceledException)
+                return true;
+
+            if (ex is SmtpCommandException smtpEx)
+            {
+                var code = (int)smtpEx.StatusCode;
+                return code >= 400 && code < 500;
+            }
+
+            return false;
         }
 
         private string BuildAdminBookingsUrl(string bookingReference, IReadOnlyList<WebsiteSetting> settings)

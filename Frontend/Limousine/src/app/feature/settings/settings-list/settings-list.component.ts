@@ -155,7 +155,16 @@ export class SettingsListComponent implements OnInit {
       },
       error: (err: any) => {
         this.testingEmail.set(false);
-        const msg = err?.error?.message || this.transloco.translate('settingsPage.testEmailFailed');
+        const status = err?.status;
+        const msg =
+          err?.error?.message ||
+          (status === 401
+            ? 'Session expired or not signed in (401). Please log out and sign in again as Admin.'
+            : status === 403
+              ? 'Admin role is required to send a test email (403).'
+              : status === 0
+                ? 'Cannot reach the backend API. Please check that the server is running.'
+                : `${this.transloco.translate('settingsPage.testEmailFailed')} (HTTP ${status ?? 'unknown'})`);
         this.toast.error(msg);
       }
     });
