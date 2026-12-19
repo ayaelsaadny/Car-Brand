@@ -103,8 +103,8 @@ export class PackagePageComponent implements OnChanges, AfterViewInit, OnDestroy
   }
 
   /** the soft road + the car. The road is drawn from pin to pin (the 4 big pins sit on both sides of it, alternating), the car stays level
-   *  with the middle of the screen while the visitor scrolls, and a pin turns red / a stop opens as soon as the car reaches it
-   *  (and closes again when scrolling back up) */
+   *  with the middle of the screen while the visitor scrolls, and a pin turns red as soon as the car reaches it and the stop the car is at shows its text
+   *  (it closes again when the car moves on, and everything resets when scrolling back up) */
   private updateCar(): void {
     const root = this.host.nativeElement as HTMLElement;
     const road = root.querySelector('.pp-timeline') as HTMLElement | null;
@@ -156,7 +156,13 @@ export class PackagePageComponent implements OnChanges, AfterViewInit, OnDestroy
     });
     clip.setAttribute('height', String(f(reduce ? H : pt.y)));
     car.style.transform = `translate(${f(pt.x - 13)}px, ${f(pt.y - 23.5)}px) rotate(${f(ang - 90)}deg)`;
-    marks.forEach((m, i) => m.classList.toggle('reached', reached[i]));
+    // the stop the car is at (the last reached one) shows its text; the ones it already passed close again (with reduced motion all stay open)
+    let cur = -1;
+    marks.forEach((m, i) => { if (reached[i] && m.tagName === 'LI') cur = i; });
+    marks.forEach((m, i) => {
+      m.classList.toggle('reached', reached[i]);
+      if (m.tagName === 'LI') m.classList.toggle('current', reduce ? reached[i] : i === cur);
+    });
   }
 
   /** keep updating for a moment (a stop is opening or closing, so the layout is moving and the road has to follow) */

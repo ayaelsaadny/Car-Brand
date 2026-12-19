@@ -60,7 +60,7 @@
           <span class="pp-pin"><b>{{ s.n }}</b></span>
           <div class="pp-tl-card">
             <h4>{{ s.name }}</h4>
-            <div class="pp-tl-desc" *ngIf="s.text"><div><p>{{ s.text }}</p></div></div>
+            <div class="pp-tl-desc" *ngIf="s.text"><div><p [attr.title]="s.text">{{ s.text }}</p></div></div>
           </div>
         </li>
       </ol>
