@@ -34,13 +34,33 @@
 <section class="pp-section" *ngIf="stops.length || routeNote" reveal="fade">
   <h2 *ngIf="stops.length">{{ fr ? 'Votre parcours, étape par étape' : 'Your route, pin by pin' }}</h2>
   <p class="pp-note" *ngIf="routeNote">{{ routeNote }}</p>
-  <ol class="pp-route">
-    <li *ngFor="let s of stops; let i = index">
-      <span class="pp-marker"><b>{{ i + 1 }}</b></span>
-      <h3>{{ s.name }}</h3>
-      <p *ngIf="s.text">{{ s.text }}</p>
-    </li>
-  </ol>
+  <div class="pp-groups" *ngIf="hasGroups; else flatRoute">
+    <article class="pp-group" *ngFor="let g of groups; let gi = index" reveal="fade">
+      <header class="pp-group-head">
+        <span class="pp-group-no">{{ gi + 1 }}</span>
+        <div>
+          <h3 class="pp-group-title">{{ g.title }}</h3>
+          <span class="pp-group-count">{{ g.stops.length }} {{ fr ? (g.stops.length > 1 ? 'étapes' : 'étape') : (g.stops.length > 1 ? 'stops' : 'stop') }}</span>
+        </div>
+      </header>
+      <ol class="pp-route">
+        <li *ngFor="let s of g.stops">
+          <span class="pp-marker"><b>{{ s.n }}</b></span>
+          <h3>{{ s.name }}</h3>
+          <p *ngIf="s.text">{{ s.text }}</p>
+        </li>
+      </ol>
+    </article>
+  </div>
+  <ng-template #flatRoute>
+    <ol class="pp-route">
+      <li *ngFor="let s of stops; let i = index">
+        <span class="pp-marker"><b>{{ i + 1 }}</b></span>
+        <h3>{{ s.name }}</h3>
+        <p *ngIf="s.text">{{ s.text }}</p>
+      </li>
+    </ol>
+  </ng-template>
 </section>
 
 <section class="pp-section pp-two" *ngIf="included.length || notIncluded.length" reveal="fade">

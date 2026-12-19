@@ -5,6 +5,7 @@ import { RevealDirective } from '../reveal.directive';
 
 export interface PackageTextBlock { title?: string; items: string[]; }
 interface Pair { name: string; text: string; }
+interface RouteGroup { title: string; stops: (Pair & { n: number })[]; }
 
 /** Standard "important information" shown on every package (used when the package content has no "Before you book" section) */
 const BEFORE_EN: Pair[] = [
@@ -42,6 +43,8 @@ export class PackagePageComponent implements OnChanges, AfterViewInit, OnDestroy
   @Output() book = new EventEmitter<Event>();
 
   stops: Pair[] = [];
+  /** stops split into themed groups (a line starting with "# " inside the highlights starts a group) */
+  groups: RouteGroup[] = [];
   routeNote = '';
   included: string[] = [];
   notIncluded: string[] = [];
@@ -63,6 +66,9 @@ export class PackagePageComponent implements OnChanges, AfterViewInit, OnDestroy
   @Input() autoplaySeconds = 4;
 
   get fr(): boolean { return this.lang === 'fr'; }
+
+  /** true when the stops come with group titles */
+  get hasGroups(): boolean { return this.groups.some(g => !!g.title); }
 
   /** the "Before you book" items: the package's own section if it has one, otherwise the standard text */
   get beforeItems(): Pair[] { return this.before.length ? this.before : (this.fr ? BEFORE_FR : BEFORE_EN); }
@@ -94,7 +100,7 @@ export class PackagePageComponent implements OnChanges, AfterViewInit, OnDestroy
     if (changes['photos']) { this.slide = 0; this.startTimer(); }
     if (!changes['blocks']) return;
 
-    this.stops = []; this.routeNote = ''; this.included = []; this.notIncluded = []; this.before = []; this.others = [];
+    this.stops = []; this.groups = []; this.routeNote = ''; this.included = []; this.notIncluded = []; this.before = []; this.others = [];
     for (const b of this.blocks ?? []) {
       const t = (b.title ?? '').toLowerCase();
       const items = b.items.map(x => x.replace(/^[-•*]\s*/, ''));
@@ -106,8 +112,16 @@ export class PackagePageComponent implements OnChanges, AfterViewInit, OnDestroy
       else if (/route|stop|itinerary|highlight|itinéraire|parcours|arrêt|points? forts|incontournables/.test(t)) {
         const sep = /\s+[-–—]\s+|\s*:\s+/;
         // a first line without " - " (when the next lines have it) is the sentence under the heading
-        if (items.length > 1 && !sep.test(items[0]) && sep.test(items[1])) this.routeNote = items.shift()!;
-        this.stops.push(...items.map(x => this.pair(x, sep)));
+        if (items.length > 1 && !/^#\s/.test(items[0]) && !sep.test(items[0]) && sep.test(items[1])) this.routeNote = items.shift()!;
+        let cur: RouteGroup | null = null;
+        for (const x of items) {
+          const g = /^#\s+(.+)$/.exec(x);
+          if (g) { cur = { title: g[1].trim(), stops: [] }; this.groups.push(cur); continue; }
+          const p = this.pair(x, sep);
+          this.stops.push(p);
+          if (!cur) { cur = { title: '', stops: [] }; this.groups.push(cur); }
+          cur.stops.push({ ...p, n: this.stops.length });
+        }
       }
       else this.others.push({ title: b.title, items });
     }

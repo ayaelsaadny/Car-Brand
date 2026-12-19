@@ -69,6 +69,22 @@ h2 { margin: 0 0 14px; font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
 .pp-route h3 { margin: 0 0 10px; font-size: 0.95rem; }
 .pp-route p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
 
+/* ---- stops split into themed groups (each group is its own card) ---- */
+.pp-groups { display: grid; gap: 26px; margin-top: 30px; }
+.pp-group { position: relative; overflow: hidden; padding: 28px 30px 34px 34px; border-radius: 20px; background: #fff; border: 1px solid var(--line); box-shadow: 0 14px 34px rgba(10, 31, 68, 0.07); }
+.pp-group::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 6px; background: var(--red); }
+.pp-group-head { display: flex; align-items: center; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.pp-group-no { flex: 0 0 auto; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--red); color: #fff; font-size: 1.15rem; font-weight: 700; box-shadow: 0 8px 18px rgba(179, 18, 42, 0.28); }
+.pp-group-title { margin: 0; font-size: clamp(1.05rem, 2vw, 1.3rem); }
+.pp-group-count { display: inline-block; margin-top: 6px; padding: 3px 12px; border-radius: 999px; background: var(--soft); color: var(--muted); font-size: 0.8rem; }
+.pp-group .pp-route { margin-top: 28px; }
+/* every second group uses the navy colour so the groups are easy to tell apart */
+.pp-group:nth-child(even)::before, .pp-group:nth-child(even) .pp-group-no, .pp-group:nth-child(even) .pp-marker { background: var(--navy); }
+.pp-group:nth-child(even) .pp-group-no { box-shadow: 0 8px 18px rgba(10, 31, 68, 0.25); }
+.pp-group:nth-child(even) .pp-marker b { color: var(--navy); }
+.pp-group:nth-child(even) .pp-route li::before { border-top-color: var(--navy); }
+@media (max-width: 640px) { .pp-group { padding: 22px 18px 26px 22px; } .pp-group-no { width: 42px; height: 42px; } }
+
 /* ---- included / not included / before you book ---- */
 .pp-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
 .pp-card { padding: 32px; border-radius: 20px; background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--red); box-shadow: 0 14px 34px rgba(10, 31, 68, 0.08); }
