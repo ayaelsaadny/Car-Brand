@@ -697,6 +697,9 @@
   <app-image-slider [image]="it.image"></app-image-slider>
 </span>
               </span>
+              <span class="j-best" *ngIf="it.packageId && it.meta && (it.meta + '').replace(' ', '').toLowerCase().startsWith('4h')">
+  <span>{{ langService.currentLang() === 'fr' ? 'Meilleure vente' : 'Best seller' }}</span>
+</span>
               <span class="j-meta" *ngIf="it.meta">{{ it.meta }}</span>
               <span class="j-glass">
                 <h3 class="j-title">{{ it.title || (it.titleKey | transloco) }}</h3>
