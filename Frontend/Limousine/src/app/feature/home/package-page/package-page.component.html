@@ -34,23 +34,34 @@
 <section class="pp-section" *ngIf="stops.length || routeNote" reveal="fade">
   <h2 *ngIf="stops.length">{{ fr ? 'Votre parcours, étape par étape' : 'Your route, pin by pin' }}</h2>
   <p class="pp-note" *ngIf="routeNote">{{ routeNote }}</p>
-  <div class="pp-groups" *ngIf="hasGroups; else flatRoute">
-    <article class="pp-group" *ngFor="let g of groups; let gi = index" reveal="fade">
-      <header class="pp-group-head">
-        <span class="pp-group-no">{{ gi + 1 }}</span>
-        <div>
-          <h3 class="pp-group-title">{{ g.title }}</h3>
+  <div class="pp-timeline" *ngIf="hasGroups; else flatRoute">
+    <svg class="pp-car" viewBox="0 0 24 44" aria-hidden="true">
+      <rect x="1" y="9" width="3" height="8" rx="1.2" fill="#0a1f44"/><rect x="20" y="9" width="3" height="8" rx="1.2" fill="#0a1f44"/>
+      <rect x="1" y="27" width="3" height="8" rx="1.2" fill="#0a1f44"/><rect x="20" y="27" width="3" height="8" rx="1.2" fill="#0a1f44"/>
+      <rect x="3" y="2" width="18" height="40" rx="8" fill="#b3122a"/>
+      <rect x="6.5" y="8" width="11" height="6" rx="2" fill="#dfe8f5"/>
+      <rect x="6" y="16" width="12" height="11" rx="2" fill="#8f0f21"/>
+      <path d="M6 29h12l-1.6 7H7.6z" fill="#dfe8f5"/>
+      <circle cx="7" cy="39.6" r="1.6" fill="#ffe28a"/><circle cx="17" cy="39.6" r="1.6" fill="#ffe28a"/>
+    </svg>
+    <section class="pp-tl-group" *ngFor="let g of groups; let gi = index" reveal="fade">
+      <header class="pp-tl-head">
+        <span class="pp-pin big"><b>{{ gi + 1 }}</b></span>
+        <div class="pp-tl-titlebox">
+          <h3 class="pp-tl-title">{{ g.title }}</h3>
           <span class="pp-group-count">{{ g.stops.length }} {{ fr ? (g.stops.length > 1 ? 'étapes' : 'étape') : (g.stops.length > 1 ? 'stops' : 'stop') }}</span>
         </div>
       </header>
-      <ol class="pp-route">
-        <li *ngFor="let s of g.stops">
-          <span class="pp-marker"><b>{{ s.n }}</b></span>
-          <h3>{{ s.name }}</h3>
-          <p *ngIf="s.text">{{ s.text }}</p>
+      <ol class="pp-tl-stops">
+        <li *ngFor="let s of g.stops" tabindex="0" [class.left]="s.n % 2 === 1" [class.right]="s.n % 2 === 0">
+          <span class="pp-pin"><b>{{ s.n }}</b></span>
+          <div class="pp-tl-card">
+            <h4>{{ s.name }}</h4>
+            <p *ngIf="s.text">{{ s.text }}</p>
+          </div>
         </li>
       </ol>
-    </article>
+    </section>
   </div>
   <ng-template #flatRoute>
     <ol class="pp-route">

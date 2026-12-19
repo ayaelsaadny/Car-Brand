@@ -78,12 +78,25 @@ export class PackagePageComponent implements OnChanges, AfterViewInit, OnDestroy
     this.zone.runOutsideAngular(() => {
       this.onScroll = () => {
         if (this.raf) return;
-        this.raf = requestAnimationFrame(() => { this.raf = 0; this.updateBar(); });
+        this.raf = requestAnimationFrame(() => { this.raf = 0; this.updateBar(); this.updateCar(); });
       };
       window.addEventListener('scroll', this.onScroll, { passive: true });
       window.addEventListener('resize', this.onScroll, { passive: true });
       this.updateBar();
+      setTimeout(() => this.updateCar(), 300);
     });
+  }
+
+  /** the car drives down the road while the visitor scrolls through the stops */
+  private updateCar(): void {
+    const root = this.host.nativeElement as HTMLElement;
+    const road = root.querySelector('.pp-timeline') as HTMLElement | null;
+    const car = root.querySelector('.pp-car') as HTMLElement | null;
+    if (!road || !car) return;
+    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const r = road.getBoundingClientRect();
+    const p = reduce ? 0 : Math.min(1, Math.max(0, (window.innerHeight * 0.5 - r.top) / Math.max(1, r.height)));
+    car.style.transform = `translateY(${Math.round(p * Math.max(0, r.height - car.clientHeight - 6)) + 3}px)`;
   }
 
   private updateBar(): void {
