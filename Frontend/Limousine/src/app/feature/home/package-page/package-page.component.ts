@@ -102,7 +102,7 @@ export class PackagePageComponent implements OnChanges, AfterViewInit, OnDestroy
     return { x, y };
   }
 
-  /** the winding road + the car. The road is drawn from pin to pin (the 4 big pins sit on alternating sides), the car stays level
+  /** the soft road + the car. The road is drawn from pin to pin (the 4 big pins sit on both sides of it, alternating), the car stays level
    *  with the middle of the screen while the visitor scrolls, and a pin turns red / a stop opens as soon as the car reaches it
    *  (and closes again when scrolling back up) */
   private updateCar(): void {
@@ -119,24 +119,20 @@ export class PackagePageComponent implements OnChanges, AfterViewInit, OnDestroy
     if (!groups.length) return;
     const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const mob = typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches;
-    const amp = mob ? 5 : 6;
+    const amp = mob ? 9 : 0; // on small screens the road bows a little from pin to pin
 
-    // 1) the road: starts at the top above the first pin, passes every big pin, goes down each part and snakes across to the next one
+    // 1) the road: starts at the top above the first pin and goes from pin to pin (soft S-curves), then straight down to the end
     const W = road.offsetWidth, H = road.offsetHeight;
     svg.setAttribute('width', String(W)); svg.setAttribute('height', String(H)); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const pins = groups.map(g => this.centre(g.querySelector('.pp-pin.big') as HTMLElement, road));
-    const ends = groups.map(g => g.offsetTop + g.offsetHeight - 8);
     const f = (n: number) => Math.round(n * 10) / 10;
     let d = `M ${f(pins[0].x)} 0 L ${f(pins[0].x)} ${f(pins[0].y)}`;
-    groups.forEach((_, i) => {
-      const p = pins[i], qy = Math.max(p.y + 60, ends[i]), my = (p.y + qy) / 2, h = qy - p.y, mx = p.x + (i % 2 ? -amp : amp);
-      d += ` C ${f(p.x)} ${f(p.y + h * 0.25)} ${f(mx)} ${f(my - h * 0.25)} ${f(mx)} ${f(my)}`;
-      d += ` C ${f(mx)} ${f(my + h * 0.25)} ${f(p.x)} ${f(qy - h * 0.25)} ${f(p.x)} ${f(qy)}`;
-      if (i < groups.length - 1) {
-        const n = pins[i + 1], gap = n.y - qy;
-        d += ` C ${f(p.x)} ${f(qy + gap * 0.5)} ${f(n.x)} ${f(n.y - gap * 0.5)} ${f(n.x)} ${f(n.y)}`;
-      }
-    });
+    for (let i = 0; i < pins.length - 1; i++) {
+      const p = pins[i], q = pins[i + 1], dy = Math.max(40, q.y - p.y), s = i % 2 ? -amp : amp;
+      d += ` C ${f(p.x + s)} ${f(p.y + dy * 0.5)} ${f(q.x + s)} ${f(q.y - dy * 0.5)} ${f(q.x)} ${f(q.y)}`;
+    }
+    const last = pins[pins.length - 1];
+    d += ` L ${f(last.x)} ${f(Math.max(last.y + 60, H - 8))}`;
     bed.setAttribute('d', d); dash.setAttribute('d', d); done.setAttribute('d', d);
 
     // 2) the car: the point of the road that is level with the middle of the screen

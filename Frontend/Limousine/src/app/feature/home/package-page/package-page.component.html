@@ -45,12 +45,14 @@
       <path d="M6 29h12l-1.6 7H7.6z" fill="#dfe8f5"/>
       <circle cx="7" cy="39.6" r="1.6" fill="#ffe28a"/><circle cx="17" cy="39.6" r="1.6" fill="#ffe28a"/>
     </svg>
-    <section class="pp-tl-group" *ngFor="let g of groups; let gi = index" reveal="fade">
+    <section class="pp-tl-group" *ngFor="let g of groups; let gi = index" reveal="fade"
+             [class.is-left]="gi % 2 === 0" [class.is-right]="gi % 2 === 1"
+             [style.grid-column]="gi % 2 === 0 ? 1 : 2" [style.grid-row]="gi + 1">
       <header class="pp-tl-head">
         <span class="pp-pin big"><b>{{ gi + 1 }}</b></span>
         <div class="pp-tl-titlebox">
-          <span class="pp-tl-eyebrow">{{ fr ? 'Partie' : 'Part' }} {{ gi + 1 }} / {{ groups.length }}</span>
           <h3 class="pp-tl-title">{{ g.title }}</h3>
+          <span class="pp-group-count">{{ g.stops.length }} {{ fr ? (g.stops.length > 1 ? 'étapes' : 'étape') : (g.stops.length > 1 ? 'stops' : 'stop') }}</span>
         </div>
       </header>
       <ol class="pp-tl-stops">
@@ -58,7 +60,7 @@
           <span class="pp-pin"><b>{{ s.n }}</b></span>
           <div class="pp-tl-card">
             <h4>{{ s.name }}</h4>
-            <div class="pp-tl-desc" *ngIf="s.text"><p>{{ s.text }}</p></div>
+            <div class="pp-tl-desc" *ngIf="s.text"><div><p>{{ s.text }}</p></div></div>
           </div>
         </li>
       </ol>
