@@ -58,6 +58,9 @@ export class PackagePageComponent implements OnChanges, AfterViewInit, OnDestroy
   private readonly cdr = inject(ChangeDetectorRef);
   private onScroll: (() => void) | null = null;
   private raf = 0;
+  private until = 0;
+  private running = false;
+  private readonly onTransition = (e: Event) => { if ((e as TransitionEvent).propertyName === 'grid-template-rows') this.kick(); };
   private touchX: number | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
   private paused = false;
@@ -82,21 +85,88 @@ export class PackagePageComponent implements OnChanges, AfterViewInit, OnDestroy
       };
       window.addEventListener('scroll', this.onScroll, { passive: true });
       window.addEventListener('resize', this.onScroll, { passive: true });
+      // a card finished opening/closing: the layout moved, check the pins again
+      this.host.nativeElement.addEventListener('transitionend', this.onScroll);
+      this.host.nativeElement.addEventListener('transitionrun', this.onTransition);
       this.updateBar();
       setTimeout(() => this.updateCar(), 300);
+      setTimeout(() => this.updateCar(), 1200);
     });
   }
 
-  /** the car drives down the road while the visitor scrolls through the stops */
+  /** centre of an element inside the road box, from the layout (not from transforms), so the reveal animation doesn't move it */
+  private centre(el: HTMLElement, root: HTMLElement): { x: number; y: number } {
+    let x = el.offsetWidth / 2, y = el.offsetHeight / 2;
+    let n: HTMLElement | null = el;
+    while (n && n !== root) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent as HTMLElement | null; }
+    return { x, y };
+  }
+
+  /** the winding road + the car. The road is drawn from pin to pin (the 4 big pins sit on alternating sides), the car stays level
+   *  with the middle of the screen while the visitor scrolls, and a pin turns red / a stop opens as soon as the car reaches it
+   *  (and closes again when scrolling back up) */
   private updateCar(): void {
     const root = this.host.nativeElement as HTMLElement;
     const road = root.querySelector('.pp-timeline') as HTMLElement | null;
     const car = root.querySelector('.pp-car') as HTMLElement | null;
-    if (!road || !car) return;
+    const svg = road?.querySelector('.pp-road') as SVGSVGElement | null;
+    const bed = road?.querySelector('.pp-road-bed') as SVGPathElement | null;
+    const dash = road?.querySelector('.pp-road-dash') as SVGPathElement | null;
+    if (!road || !car || !svg || !bed || !dash) return;
+    const groups = Array.from(road.querySelectorAll<HTMLElement>('.pp-tl-group'));
+    if (!groups.length) return;
     const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mob = typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches;
+    const amp = mob ? 16 : 30;
+
+    // 1) the road: starts at the top above the first pin, passes every big pin, goes down each part and snakes across to the next one
+    const W = road.offsetWidth, H = road.offsetHeight;
+    svg.setAttribute('width', String(W)); svg.setAttribute('height', String(H)); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const pins = groups.map(g => this.centre(g.querySelector('.pp-pin.big') as HTMLElement, road));
+    const ends = groups.map(g => g.offsetTop + g.offsetHeight - 8);
+    const f = (n: number) => Math.round(n * 10) / 10;
+    let d = `M ${f(pins[0].x)} 0 L ${f(pins[0].x)} ${f(pins[0].y)}`;
+    groups.forEach((_, i) => {
+      const p = pins[i], qy = Math.max(p.y + 60, ends[i]), my = (p.y + qy) / 2, h = qy - p.y, mx = p.x + (i % 2 ? -amp : amp);
+      d += ` C ${f(p.x)} ${f(p.y + h * 0.25)} ${f(mx)} ${f(my - h * 0.25)} ${f(mx)} ${f(my)}`;
+      d += ` C ${f(mx)} ${f(my + h * 0.25)} ${f(p.x)} ${f(qy - h * 0.25)} ${f(p.x)} ${f(qy)}`;
+      if (i < groups.length - 1) {
+        const n = pins[i + 1], gap = n.y - qy;
+        d += ` C ${f(p.x)} ${f(qy + gap * 0.5)} ${f(n.x)} ${f(n.y - gap * 0.5)} ${f(n.x)} ${f(n.y)}`;
+      }
+    });
+    bed.setAttribute('d', d); dash.setAttribute('d', d);
+
+    // 2) the car: the point of the road that is level with the middle of the screen
     const r = road.getBoundingClientRect();
-    const p = reduce ? 0 : Math.min(1, Math.max(0, (window.innerHeight * 0.5 - r.top) / Math.max(1, r.height)));
-    car.style.transform = `translateY(${Math.round(p * Math.max(0, r.height - car.clientHeight - 6)) + 3}px)`;
+    const total = bed.getTotalLength();
+    const target = Math.max(26, window.innerHeight * 0.55 - r.top);
+    let lo = 0, hi = total;
+    for (let k = 0; k < 26; k++) { const mid = (lo + hi) / 2; if (bed.getPointAtLength(mid).y < target) lo = mid; else hi = mid; }
+    const s = reduce ? 0 : lo;
+    const pt = bed.getPointAtLength(s);
+    const a = bed.getPointAtLength(Math.max(0, s - 4)), b = bed.getPointAtLength(Math.min(total, s + 4));
+    const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+    const atEnd = !reduce && s >= total - 2;
+    const carY = reduce ? 0 : pt.y;
+
+    // 3) pins: red once the car is level with them
+    const marks = Array.from(road.querySelectorAll<HTMLElement>('.pp-tl-head, .pp-tl-stops li'));
+    const reached = marks.map(m => {
+      const pin = m.querySelector('.pp-pin') as HTMLElement | null;
+      return !!pin && (reduce || atEnd || this.centre(pin, road).y <= carY);
+    });
+    car.style.transform = `translate(${f(pt.x - 13)}px, ${f(pt.y - 23.5)}px) rotate(${f(ang - 90)}deg)`;
+    marks.forEach((m, i) => m.classList.toggle('reached', reached[i]));
+  }
+
+  /** keep updating for a moment (a stop is opening or closing, so the layout is moving and the road has to follow) */
+  private kick(): void {
+    this.until = performance.now() + 700;
+    if (this.running) return;
+    this.running = true;
+    const tick = () => { this.updateCar(); if (performance.now() < this.until) requestAnimationFrame(tick); else this.running = false; };
+    requestAnimationFrame(tick);
   }
 
   private updateBar(): void {
@@ -182,7 +252,7 @@ export class PackagePageComponent implements OnChanges, AfterViewInit, OnDestroy
 
   ngOnDestroy(): void {
     this.stopTimer();
-    if (this.onScroll) { window.removeEventListener('scroll', this.onScroll); window.removeEventListener('resize', this.onScroll); }
+    if (this.onScroll) { window.removeEventListener('scroll', this.onScroll); window.removeEventListener('resize', this.onScroll); this.host.nativeElement.removeEventListener('transitionend', this.onScroll); this.host.nativeElement.removeEventListener('transitionrun', this.onTransition); }
     if (this.raf) cancelAnimationFrame(this.raf);
   }
 

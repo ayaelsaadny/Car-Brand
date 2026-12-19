@@ -69,52 +69,63 @@ h2 { margin: 0 0 14px; font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
 .pp-route h3 { margin: 0 0 10px; font-size: 0.95rem; }
 .pp-route p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
 
-/* ---- stops in groups: a road with a car; each group title sits on a big pin, the stops are small pins on both sides of the road ---- */
-.pp-timeline { position: relative; margin-top: 34px; padding: 6px 0 10px; }
-.pp-timeline::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 34px; transform: translateX(-50%); border-radius: 17px; background: linear-gradient(to bottom, rgba(255, 255, 255, 0.9) 50%, transparent 50%) center / 3px 26px repeat-y, #22345a; }
-.pp-car { position: absolute; z-index: 4; top: 0; left: 50%; width: 26px; height: 47px; margin-left: -13px; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.35)); will-change: transform; pointer-events: none; }
-.pp-tl-group { position: relative; z-index: 1; padding-bottom: 20px; }
-.pp-pin { position: relative; z-index: 2; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--red); }
-.pp-pin b { display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: #fff; color: var(--red); font-size: 0.72rem; transform: rotate(45deg); }
-.pp-pin.big { width: 48px; height: 48px; box-shadow: -4px 6px 14px rgba(179, 18, 42, 0.3); }
+/* ---- 4 parts joined by one winding road. The parts sit on alternating sides, the road (an SVG path drawn from the pins in
+   the .ts file) snakes from one part to the next. A pin is grey until the car reaches it, then it turns red and the stop opens. ---- */
+.pp-timeline { position: relative; isolation: isolate; margin-top: 34px; padding: 0; }
+.pp-road { position: absolute; z-index: 1; top: 0; left: 0; overflow: visible; pointer-events: none; }
+.pp-road-bed, .pp-road-dash { fill: none; stroke-linejoin: round; }
+.pp-road-bed { stroke: #22345a; stroke-width: 34px; stroke-linecap: round; }
+.pp-road-dash { stroke: rgba(255, 255, 255, 0.9); stroke-width: 3px; stroke-dasharray: 14 12; }
+.pp-car { position: absolute; z-index: 6; top: 0; left: 0; width: 26px; height: 47px; transform-origin: 13px 23.5px; will-change: transform; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.35)); pointer-events: none; }
+
+/* a part = a title next to its pin + its stops; odd parts on the left (road on the right), even parts on the right (road on the left) */
+.pp-tl-group { position: relative; width: 58%; margin-bottom: 130px; }
+.pp-tl-group:nth-of-type(odd) { margin-right: auto; }
+.pp-tl-group:nth-of-type(even) { margin-left: auto; }
+.pp-tl-group:last-of-type { margin-bottom: 0; padding-bottom: 24px; }
+
+/* pins: grey until reached */
+.pp-pin { position: relative; z-index: 2; display: grid; place-items: center; flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #b4bdce; transition: background 0.4s ease; }
+.pp-pin b { display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: #fff; color: #8792a8; font-size: 0.64rem; transform: rotate(45deg); transition: color 0.4s ease; }
+.pp-pin.big { width: 48px; height: 48px; box-shadow: -4px 6px 14px rgba(10, 31, 68, 0.14); transition: background 0.4s ease, box-shadow 0.4s ease; }
 .pp-pin.big b { width: 32px; height: 32px; font-size: 1.05rem; }
+.reached .pp-pin { background: var(--red); animation: ppPop 0.6s ease; }
+.reached .pp-pin b { color: var(--red); }
+.pp-tl-head.reached .pp-pin.big { box-shadow: -4px 6px 14px rgba(179, 18, 42, 0.32); }
+@keyframes ppPop { 0% { scale: 1; } 45% { scale: 1.3; } 100% { scale: 1; } }
 
-/* group title: big pin on the road, the title under it */
-.pp-tl-head { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 18px 0 8px; }
-.pp-tl-titlebox { position: relative; z-index: 5; padding: 10px 24px; border-radius: 999px; background: #fff; border: 1px solid var(--line); box-shadow: 0 10px 26px rgba(10, 31, 68, 0.1); text-align: center; }
-.pp-tl-title { margin: 0; font-size: clamp(1.05rem, 2.2vw, 1.35rem); }
-.pp-group-count { display: inline-block; margin-top: 4px; color: var(--muted); font-size: 0.8rem; }
+/* part title: the big pin sits on the road lane, beside the title */
+.pp-tl-head { position: relative; margin: 0 0 18px; min-height: 48px; }
+.pp-tl-head .pp-pin.big { position: absolute; top: 0; }
+.pp-tl-group:nth-of-type(odd) .pp-tl-head .pp-pin.big { left: calc(100% + 56px); }
+.pp-tl-group:nth-of-type(even) .pp-tl-head .pp-pin.big { right: calc(100% + 56px); }
+.pp-tl-titlebox { display: block; padding-top: 2px; }
+.pp-tl-eyebrow { display: block; color: var(--red); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.pp-tl-title { margin: 2px 0 0; font-size: clamp(1.2rem, 2.6vw, 1.6rem); }
+.pp-group-count { display: none; }
 
-/* stops: small pin on the road, the name on the left or right side (the description shows on hover / tap) */
-.pp-tl-stops { list-style: none; margin: 0; padding: 0; }
-.pp-tl-stops li { position: relative; display: grid; grid-template-columns: 1fr 54px 1fr; align-items: center; padding: 11px 0; outline: none; }
-.pp-tl-stops .pp-pin { grid-column: 2; grid-row: 1; justify-self: center; }
-.pp-tl-card { grid-row: 1; max-width: 340px; padding: 10px 16px; border-radius: 14px; background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 16px rgba(10, 31, 68, 0.06); transition: box-shadow 0.2s, border-color 0.2s; }
-.pp-tl-stops li.left .pp-tl-card { grid-column: 1; justify-self: end; text-align: right; }
-.pp-tl-stops li.right .pp-tl-card { grid-column: 3; justify-self: start; }
-.pp-tl-card h4 { margin: 0; font-size: 0.95rem; }
-.pp-tl-card p { margin: 0; max-height: 0; opacity: 0; overflow: hidden; color: var(--muted); font-size: 0.86rem; line-height: 1.6; transition: max-height 0.3s ease, opacity 0.3s ease, margin 0.3s ease; }
-.pp-tl-stops li:hover .pp-tl-card, .pp-tl-stops li:focus .pp-tl-card { border-color: var(--red); box-shadow: 0 10px 24px rgba(10, 31, 68, 0.12); }
-.pp-tl-stops li:hover .pp-tl-card p, .pp-tl-stops li:focus .pp-tl-card p { max-height: 140px; opacity: 1; margin-top: 6px; }
-
-/* every second group is navy */
-.pp-tl-group:nth-child(odd) .pp-pin { background: var(--navy); }
-.pp-tl-group:nth-child(odd) .pp-pin b { color: var(--navy); }
-.pp-tl-group:nth-child(odd) .pp-pin.big { box-shadow: -4px 6px 14px rgba(10, 31, 68, 0.3); }
-.pp-tl-group:nth-child(odd) .pp-tl-card:hover { border-color: var(--navy); }
+/* stops: a clean list of names (always visible); the description opens when the car arrives */
+.pp-tl-stops { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 32px; }
+.pp-tl-stops li { display: flex; align-items: flex-start; gap: 12px; padding: 6px 0; outline: none; }
+.pp-tl-stops .pp-pin { margin-top: 1px; }
+.pp-tl-card { min-width: 0; }
+.pp-tl-card h4 { margin: 0; font-size: 0.98rem; line-height: 1.4; color: #5d6a82; transition: color 0.4s ease; }
+.pp-tl-desc { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.45s ease, opacity 0.45s ease; }
+.pp-tl-desc p { min-height: 0; margin: 0; overflow: hidden; color: var(--muted); font-size: 0.86rem; line-height: 1.6; }
+.pp-tl-desc p::before { content: ''; display: block; height: 4px; }
+.pp-tl-stops li.reached h4, .pp-tl-stops li:focus-visible h4 { color: var(--navy); }
+.pp-tl-stops li.reached .pp-tl-desc, .pp-tl-stops li:focus-visible .pp-tl-desc { grid-template-rows: 1fr; opacity: 1; }
 
 @media (max-width: 760px) {
-  /* small screens: the road runs on the left, everything sits on its right */
-  .pp-timeline::before { left: 24px; }
-  .pp-car { left: 24px; }
-  .pp-tl-head { flex-direction: row; align-items: center; gap: 18px; margin-left: 0; }
-  .pp-tl-head .pp-pin { margin-left: 0; flex: 0 0 auto; }
-  .pp-tl-head .pp-pin.big { margin-left: 1px; }
-  .pp-tl-titlebox { padding: 8px 18px; text-align: left; border-radius: 18px; }
-  .pp-tl-stops li { grid-template-columns: 48px 1fr; column-gap: 18px; }
-  .pp-tl-stops .pp-pin { grid-column: 1; margin-left: 0; justify-self: start; margin-left: 9px; }
-  .pp-tl-stops li.left .pp-tl-card, .pp-tl-stops li.right .pp-tl-card { grid-column: 2; justify-self: stretch; text-align: left; max-width: none; }
+  /* small screens: every part is full width, the road winds gently down the left side */
+  .pp-road-bed { stroke-width: 28px; }
+  .pp-tl-group { width: auto; margin: 0 0 60px; padding-left: 70px; }
+  .pp-tl-group:nth-of-type(odd), .pp-tl-group:nth-of-type(even) { margin-left: 0; margin-right: 0; }
+  .pp-tl-group:last-of-type { margin-bottom: 0; padding-bottom: 24px; }
+  .pp-tl-group:nth-of-type(odd) .pp-tl-head .pp-pin.big, .pp-tl-group:nth-of-type(even) .pp-tl-head .pp-pin.big { left: -66px; right: auto; }
+  .pp-tl-stops { grid-template-columns: 1fr; gap: 6px; }
 }
+@media (prefers-reduced-motion: reduce) { .pp-pin, .pp-pin b, .pp-tl-card h4, .pp-tl-desc { transition: none; } .reached .pp-pin { animation: none; } }
 
 /* ---- included / not included / before you book ---- */
 .pp-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }

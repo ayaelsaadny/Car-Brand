@@ -35,6 +35,7 @@
   <h2 *ngIf="stops.length">{{ fr ? 'Votre parcours, étape par étape' : 'Your route, pin by pin' }}</h2>
   <p class="pp-note" *ngIf="routeNote">{{ routeNote }}</p>
   <div class="pp-timeline" *ngIf="hasGroups; else flatRoute">
+    <svg class="pp-road" aria-hidden="true"><path class="pp-road-bed"></path><path class="pp-road-dash"></path></svg>
     <svg class="pp-car" viewBox="0 0 24 44" aria-hidden="true">
       <rect x="1" y="9" width="3" height="8" rx="1.2" fill="#0a1f44"/><rect x="20" y="9" width="3" height="8" rx="1.2" fill="#0a1f44"/>
       <rect x="1" y="27" width="3" height="8" rx="1.2" fill="#0a1f44"/><rect x="20" y="27" width="3" height="8" rx="1.2" fill="#0a1f44"/>
@@ -48,16 +49,16 @@
       <header class="pp-tl-head">
         <span class="pp-pin big"><b>{{ gi + 1 }}</b></span>
         <div class="pp-tl-titlebox">
+          <span class="pp-tl-eyebrow">{{ fr ? 'Partie' : 'Part' }} {{ gi + 1 }} / {{ groups.length }}</span>
           <h3 class="pp-tl-title">{{ g.title }}</h3>
-          <span class="pp-group-count">{{ g.stops.length }} {{ fr ? (g.stops.length > 1 ? 'étapes' : 'étape') : (g.stops.length > 1 ? 'stops' : 'stop') }}</span>
         </div>
       </header>
       <ol class="pp-tl-stops">
-        <li *ngFor="let s of g.stops" tabindex="0" [class.left]="s.n % 2 === 1" [class.right]="s.n % 2 === 0">
+        <li *ngFor="let s of g.stops" tabindex="0">
           <span class="pp-pin"><b>{{ s.n }}</b></span>
           <div class="pp-tl-card">
             <h4>{{ s.name }}</h4>
-            <p *ngIf="s.text">{{ s.text }}</p>
+            <div class="pp-tl-desc" *ngIf="s.text"><p>{{ s.text }}</p></div>
           </div>
         </li>
       </ol>
