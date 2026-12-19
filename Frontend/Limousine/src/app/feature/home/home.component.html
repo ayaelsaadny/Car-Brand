@@ -639,7 +639,7 @@
               <h2>{{ it.title || (it.titleKey | transloco) }}</h2>
               <p>{{ it.desc || (it.descKey | transloco) }}</p>
               <div class="detail-actions">
-                <button type="button" class="svc-btn detail-btn" (click)="openAuthModal('login')">{{ 'common.bookNow' | transloco }}</button>
+                <button type="button" class="svc-btn detail-btn" (click)="openAuthModal('login')">{{ 'common.detailSignIn' | transloco }}</button>
                 <a *ngIf="parentGroup() as pg" [routerLink]="link(pg.key)" class="detail-back">← {{ pg.title || (pg.titleKey | transloco) }}</a>
               </div>
             </div>
