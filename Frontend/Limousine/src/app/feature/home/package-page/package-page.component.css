@@ -73,32 +73,34 @@ h2 { margin: 0 0 14px; font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
    the .ts file) snakes from one part to the next. A pin is grey until the car reaches it, then it turns red and the stop opens. ---- */
 .pp-timeline { position: relative; isolation: isolate; margin-top: 34px; padding: 0; }
 .pp-road { position: absolute; z-index: 1; top: 0; left: 0; overflow: visible; pointer-events: none; }
-.pp-road-bed, .pp-road-dash { fill: none; stroke-linejoin: round; }
-.pp-road-bed { stroke: #22345a; stroke-width: 34px; stroke-linecap: round; }
-.pp-road-dash { stroke: rgba(255, 255, 255, 0.9); stroke-width: 3px; stroke-dasharray: 14 12; }
-.pp-car { position: absolute; z-index: 6; top: 0; left: 0; width: 26px; height: 47px; transform-origin: 13px 23.5px; will-change: transform; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.35)); pointer-events: none; }
+.pp-road-bed, .pp-road-dash, .pp-road-done { fill: none; stroke-linejoin: round; }
+.pp-road-bed { stroke: #e4eaf5; stroke-width: 30px; stroke-linecap: round; }
+.pp-road-dash { stroke: #9aa5bb; stroke-width: 2.5px; stroke-dasharray: 10 12; }
+/* the part of the road the car already drove: red dashes (clipped at the car by the .ts) */
+.pp-road-done { stroke: var(--red); stroke-width: 3px; stroke-dasharray: 10 12; }
+.pp-car { position: absolute; z-index: 6; top: 0; left: 0; width: 26px; height: 47px; transform-origin: 13px 23.5px; will-change: transform; filter: drop-shadow(0 0 7px rgba(179, 18, 42, 0.55)); pointer-events: none; }
 
 /* a part = a title next to its pin + its stops; odd parts on the left (road on the right), even parts on the right (road on the left) */
-.pp-tl-group { position: relative; width: 58%; margin-bottom: 130px; }
+.pp-tl-group { position: relative; width: 52%; margin-bottom: 170px; }
 .pp-tl-group:nth-of-type(odd) { margin-right: auto; }
 .pp-tl-group:nth-of-type(even) { margin-left: auto; }
 .pp-tl-group:last-of-type { margin-bottom: 0; padding-bottom: 24px; }
 
 /* pins: grey until reached */
-.pp-pin { position: relative; z-index: 2; display: grid; place-items: center; flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #b4bdce; transition: background 0.4s ease; }
-.pp-pin b { display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: #fff; color: #8792a8; font-size: 0.64rem; transform: rotate(45deg); transition: color 0.4s ease; }
-.pp-pin.big { width: 48px; height: 48px; box-shadow: -4px 6px 14px rgba(10, 31, 68, 0.14); transition: background 0.4s ease, box-shadow 0.4s ease; }
-.pp-pin.big b { width: 32px; height: 32px; font-size: 1.05rem; }
-.reached .pp-pin { background: var(--red); animation: ppPop 0.6s ease; }
-.reached .pp-pin b { color: var(--red); }
-.pp-tl-head.reached .pp-pin.big { box-shadow: -4px 6px 14px rgba(179, 18, 42, 0.32); }
+.pp-pin { position: relative; z-index: 2; display: grid; place-items: center; flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #fff; border: 2px solid var(--navy); transition: background 0.4s ease, border-color 0.4s ease; }
+.pp-pin b { display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 0.64rem; transform: rotate(45deg); transition: background 0.4s ease, color 0.4s ease; }
+.pp-pin.big { width: 46px; height: 46px; box-shadow: -4px 6px 12px rgba(10, 31, 68, 0.16); transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease; }
+.pp-pin.big b { width: 28px; height: 28px; font-size: 1rem; }
+.reached .pp-pin { background: var(--red); border-color: var(--red); animation: ppPop 0.6s ease; }
+.reached .pp-pin b { background: #fff; color: var(--red); }
+.pp-tl-head.reached .pp-pin.big { box-shadow: -4px 6px 14px rgba(179, 18, 42, 0.35); }
 @keyframes ppPop { 0% { scale: 1; } 45% { scale: 1.3; } 100% { scale: 1; } }
 
 /* part title: the big pin sits on the road lane, beside the title */
 .pp-tl-head { position: relative; margin: 0 0 18px; min-height: 48px; }
 .pp-tl-head .pp-pin.big { position: absolute; top: 0; }
-.pp-tl-group:nth-of-type(odd) .pp-tl-head .pp-pin.big { left: calc(100% + 56px); }
-.pp-tl-group:nth-of-type(even) .pp-tl-head .pp-pin.big { right: calc(100% + 56px); }
+.pp-tl-group:nth-of-type(odd) .pp-tl-head .pp-pin.big { left: calc(100% + 40px); }
+.pp-tl-group:nth-of-type(even) .pp-tl-head .pp-pin.big { right: calc(100% + 40px); }
 .pp-tl-titlebox { display: block; padding-top: 2px; }
 .pp-tl-eyebrow { display: block; color: var(--red); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
 .pp-tl-title { margin: 2px 0 0; font-size: clamp(1.2rem, 2.6vw, 1.6rem); }
@@ -118,8 +120,8 @@ h2 { margin: 0 0 14px; font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
 
 @media (max-width: 760px) {
   /* small screens: every part is full width, the road winds gently down the left side */
-  .pp-road-bed { stroke-width: 28px; }
-  .pp-tl-group { width: auto; margin: 0 0 60px; padding-left: 70px; }
+  .pp-road-bed { stroke-width: 24px; }
+  .pp-tl-group { width: auto; margin: 0 0 64px; padding-left: 70px; }
   .pp-tl-group:nth-of-type(odd), .pp-tl-group:nth-of-type(even) { margin-left: 0; margin-right: 0; }
   .pp-tl-group:last-of-type { margin-bottom: 0; padding-bottom: 24px; }
   .pp-tl-group:nth-of-type(odd) .pp-tl-head .pp-pin.big, .pp-tl-group:nth-of-type(even) .pp-tl-head .pp-pin.big { left: -66px; right: auto; }

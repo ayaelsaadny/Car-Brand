@@ -112,12 +112,14 @@ export class PackagePageComponent implements OnChanges, AfterViewInit, OnDestroy
     const svg = road?.querySelector('.pp-road') as SVGSVGElement | null;
     const bed = road?.querySelector('.pp-road-bed') as SVGPathElement | null;
     const dash = road?.querySelector('.pp-road-dash') as SVGPathElement | null;
-    if (!road || !car || !svg || !bed || !dash) return;
+    const done = road?.querySelector('.pp-road-done') as SVGPathElement | null;
+    const clip = road?.querySelector('.pp-road-clip') as SVGRectElement | null;
+    if (!road || !car || !svg || !bed || !dash || !done || !clip) return;
     const groups = Array.from(road.querySelectorAll<HTMLElement>('.pp-tl-group'));
     if (!groups.length) return;
     const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const mob = typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches;
-    const amp = mob ? 16 : 30;
+    const amp = mob ? 8 : 12;
 
     // 1) the road: starts at the top above the first pin, passes every big pin, goes down each part and snakes across to the next one
     const W = road.offsetWidth, H = road.offsetHeight;
@@ -135,7 +137,7 @@ export class PackagePageComponent implements OnChanges, AfterViewInit, OnDestroy
         d += ` C ${f(p.x)} ${f(qy + gap * 0.5)} ${f(n.x)} ${f(n.y - gap * 0.5)} ${f(n.x)} ${f(n.y)}`;
       }
     });
-    bed.setAttribute('d', d); dash.setAttribute('d', d);
+    bed.setAttribute('d', d); dash.setAttribute('d', d); done.setAttribute('d', d);
 
     // 2) the car: the point of the road that is level with the middle of the screen
     const r = road.getBoundingClientRect();
@@ -156,6 +158,7 @@ export class PackagePageComponent implements OnChanges, AfterViewInit, OnDestroy
       const pin = m.querySelector('.pp-pin') as HTMLElement | null;
       return !!pin && (reduce || atEnd || this.centre(pin, road).y <= carY);
     });
+    clip.setAttribute('height', String(f(reduce ? H : pt.y)));
     car.style.transform = `translate(${f(pt.x - 13)}px, ${f(pt.y - 23.5)}px) rotate(${f(ang - 90)}deg)`;
     marks.forEach((m, i) => m.classList.toggle('reached', reached[i]));
   }

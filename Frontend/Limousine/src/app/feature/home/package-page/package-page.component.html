@@ -35,7 +35,7 @@
   <h2 *ngIf="stops.length">{{ fr ? 'Votre parcours, étape par étape' : 'Your route, pin by pin' }}</h2>
   <p class="pp-note" *ngIf="routeNote">{{ routeNote }}</p>
   <div class="pp-timeline" *ngIf="hasGroups; else flatRoute">
-    <svg class="pp-road" aria-hidden="true"><path class="pp-road-bed"></path><path class="pp-road-dash"></path></svg>
+    <svg class="pp-road" aria-hidden="true"><defs><clipPath id="ppRoadClip"><rect class="pp-road-clip" x="0" y="0" width="4000" height="0"></rect></clipPath></defs><path class="pp-road-bed"></path><path class="pp-road-dash"></path><path class="pp-road-done" clip-path="url(#ppRoadClip)"></path></svg>
     <svg class="pp-car" viewBox="0 0 24 44" aria-hidden="true">
       <rect x="1" y="9" width="3" height="8" rx="1.2" fill="#0a1f44"/><rect x="20" y="9" width="3" height="8" rx="1.2" fill="#0a1f44"/>
       <rect x="1" y="27" width="3" height="8" rx="1.2" fill="#0a1f44"/><rect x="20" y="27" width="3" height="8" rx="1.2" fill="#0a1f44"/>
