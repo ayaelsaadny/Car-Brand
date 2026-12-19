@@ -119,7 +119,7 @@ export class PackagePageComponent implements OnChanges, AfterViewInit, OnDestroy
     if (!groups.length) return;
     const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const mob = typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches;
-    const amp = mob ? 8 : 12;
+    const amp = mob ? 5 : 6;
 
     // 1) the road: starts at the top above the first pin, passes every big pin, goes down each part and snakes across to the next one
     const W = road.offsetWidth, H = road.offsetHeight;

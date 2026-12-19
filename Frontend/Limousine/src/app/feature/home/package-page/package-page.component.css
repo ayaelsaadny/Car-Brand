@@ -81,7 +81,7 @@ h2 { margin: 0 0 14px; font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
 .pp-car { position: absolute; z-index: 6; top: 0; left: 0; width: 26px; height: 47px; transform-origin: 13px 23.5px; will-change: transform; filter: drop-shadow(0 0 7px rgba(179, 18, 42, 0.55)); pointer-events: none; }
 
 /* a part = a title next to its pin + its stops; odd parts on the left (road on the right), even parts on the right (road on the left) */
-.pp-tl-group { position: relative; width: 52%; margin-bottom: 170px; }
+.pp-tl-group { position: relative; width: 50%; margin-bottom: 190px; }
 .pp-tl-group:nth-of-type(odd) { margin-right: auto; }
 .pp-tl-group:nth-of-type(even) { margin-left: auto; }
 .pp-tl-group:last-of-type { margin-bottom: 0; padding-bottom: 24px; }
@@ -99,8 +99,8 @@ h2 { margin: 0 0 14px; font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
 /* part title: the big pin sits on the road lane, beside the title */
 .pp-tl-head { position: relative; margin: 0 0 18px; min-height: 48px; }
 .pp-tl-head .pp-pin.big { position: absolute; top: 0; }
-.pp-tl-group:nth-of-type(odd) .pp-tl-head .pp-pin.big { left: calc(100% + 40px); }
-.pp-tl-group:nth-of-type(even) .pp-tl-head .pp-pin.big { right: calc(100% + 40px); }
+.pp-tl-group:nth-of-type(odd) .pp-tl-head .pp-pin.big { left: calc(100% + 28px); }
+.pp-tl-group:nth-of-type(even) .pp-tl-head .pp-pin.big { right: calc(100% + 28px); }
 .pp-tl-titlebox { display: block; padding-top: 2px; }
 .pp-tl-eyebrow { display: block; color: var(--red); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
 .pp-tl-title { margin: 2px 0 0; font-size: clamp(1.2rem, 2.6vw, 1.6rem); }
