@@ -121,6 +121,9 @@ namespace Limousine.Application.Services
                 throw new InvalidOperationException(check.Message ?? "Invalid review invitation link.");
             }
 
+            // A general link can produce many reviews; a booking link produces exactly one.
+            bool isGeneral = ReviewTokens.IsGeneral(invitation.Token);
+
             // No default stars: every criterion must be explicitly rated 1-5.
             int[] ratings =
             {
@@ -160,16 +163,19 @@ namespace Limousine.Application.Services
                 SafetyRating = dto.SafetyRating,
                 PersonalizedRating = dto.PersonalizedRating,
                 BookingRequestId = invitation.BookingRequestId,
-                ReviewInvitationId = invitation.Id,
+                ReviewInvitationId = isGeneral ? null : invitation.Id,
                 Comment = !string.IsNullOrWhiteSpace(dto.Comment) ? dto.Comment.Trim() : null,
                 IsApproved = false,
                 CreatedAt = now
             };
 
             // Close the link and save the review in the SAME save, so one link = one review.
-            invitation.IsUsed = true;
-            invitation.UsedAt = now;
-            _unitOfWork.Repository<ReviewInvitation>().Update(invitation);
+            if (!isGeneral)
+            {
+                invitation.IsUsed = true;
+                invitation.UsedAt = now;
+                _unitOfWork.Repository<ReviewInvitation>().Update(invitation);
+            }
 
             await _unitOfWork.Repository<Review>().AddAsync(review, cancellationToken);
             await _unitOfWork.CompleteAsync(cancellationToken);
@@ -382,6 +388,69 @@ namespace Limousine.Application.Services
             return true;
         }
 
+        public async Task<ReviewInvitationDto> GetOrCreateGeneralInvitationAsync(
+            string? baseUrl = null,
+            CancellationToken cancellationToken = default)
+        {
+            var now = DateTime.UtcNow;
+            var existing = (await _unitOfWork.Repository<ReviewInvitation>()
+                .FindAsync(i => i.Token.StartsWith(ReviewTokens.GeneralPrefix) && !i.BookingRequestId.HasValue, cancellationToken))
+                .ToList();
+
+            var active = existing
+                .Where(i => !i.ExpiresAt.HasValue || i.ExpiresAt.Value > now)
+                .OrderByDescending(i => i.CreatedAt)
+                .FirstOrDefault();
+
+            if (active != null)
+            {
+                return MapInvitation(active, null, baseUrl);
+            }
+
+            return await CreateGeneralInvitationAsync(baseUrl, cancellationToken);
+        }
+
+        public async Task<ReviewInvitationDto> RegenerateGeneralInvitationAsync(
+            string? baseUrl = null,
+            CancellationToken cancellationToken = default)
+        {
+            var now = DateTime.UtcNow;
+            var existing = (await _unitOfWork.Repository<ReviewInvitation>()
+                .FindAsync(i => i.Token.StartsWith(ReviewTokens.GeneralPrefix) && !i.BookingRequestId.HasValue, cancellationToken))
+                .ToList();
+
+            // The old general link stops working; the new one is saved in the same save.
+            foreach (var old in existing.Where(i => !i.ExpiresAt.HasValue || i.ExpiresAt.Value > now))
+            {
+                old.ExpiresAt = now;
+                _unitOfWork.Repository<ReviewInvitation>().Update(old);
+            }
+
+            return await CreateGeneralInvitationAsync(baseUrl, cancellationToken);
+        }
+
+        private async Task<ReviewInvitationDto> CreateGeneralInvitationAsync(
+            string? baseUrl,
+            CancellationToken cancellationToken)
+        {
+            var invitation = new ReviewInvitation
+            {
+                // Normal tokens are hex and never start with the general prefix.
+                Token = ReviewTokens.GeneralPrefix + NewToken(),
+                BookingRequestId = null,
+                CustomerName = string.Empty,
+                IsUsed = false,
+                CreatedAt = DateTime.UtcNow,
+                ExpiresAt = null,
+                CreatedByAdmin = true
+            };
+
+            await _unitOfWork.Repository<ReviewInvitation>().AddAsync(invitation, cancellationToken);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            return MapInvitation(invitation, null, baseUrl);
+        }
+
         // ---------- helpers ----------
 
         /// <summary>
@@ -405,6 +474,26 @@ namespace Limousine.Application.Services
             if (invitation == null)
             {
                 return (null, null, Fail("NotFound", "Invalid review invitation link."));
+            }
+
+            // The general link: reusable, not tied to a booking, no trip details.
+            if (ReviewTokens.IsGeneral(cleanToken))
+            {
+                if (invitation.BookingRequestId.HasValue)
+                {
+                    return (invitation, null, Fail("NotFound", "Invalid review invitation link."));
+                }
+
+                if (invitation.ExpiresAt.HasValue && invitation.ExpiresAt.Value < DateTime.UtcNow)
+                {
+                    return (invitation, null, Fail("Expired", "This review link has expired."));
+                }
+
+                return (invitation, null, new ValidateReviewTokenResultDto
+                {
+                    IsValid = true,
+                    Status = "Valid"
+                });
             }
 
             if (invitation.IsUsed)

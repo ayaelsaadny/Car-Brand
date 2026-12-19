@@ -120,6 +120,31 @@ namespace Limousine.API.Controllers.Admin
         }
 
         /// <summary>
+        /// Gets the general review link (reusable, not tied to a booking), or creates it.
+        /// The admin copies it and sends it to any customer.
+        /// </summary>
+        [HttpPost("general-invitation")]
+        [ProducesResponseType(typeof(ApiResponse<ReviewInvitationDto>), 200)]
+        public async Task<ActionResult<ApiResponse<ReviewInvitationDto>>> GetGeneralInvitation(
+            CancellationToken cancellationToken)
+        {
+            var invitation = await _reviewService.GetOrCreateGeneralInvitationAsync(GetBaseUrl(), cancellationToken);
+            return HandleResult(invitation, "General review link ready.");
+        }
+
+        /// <summary>
+        /// Issues a brand new general review link. The previous general link stops working.
+        /// </summary>
+        [HttpPost("general-invitation/regenerate")]
+        [ProducesResponseType(typeof(ApiResponse<ReviewInvitationDto>), 200)]
+        public async Task<ActionResult<ApiResponse<ReviewInvitationDto>>> RegenerateGeneralInvitation(
+            CancellationToken cancellationToken)
+        {
+            var invitation = await _reviewService.RegenerateGeneralInvitationAsync(GetBaseUrl(), cancellationToken);
+            return HandleResult(invitation, "A new general review link was generated. The previous one no longer works.");
+        }
+
+        /// <summary>
         /// Approves a review so it appears publicly on the website.
         /// </summary>
         [HttpPut("{id:int}/approve")]

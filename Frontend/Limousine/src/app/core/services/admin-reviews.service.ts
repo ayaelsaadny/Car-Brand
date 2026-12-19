@@ -87,6 +87,20 @@ export class AdminReviewsService {
   }
 
   /**
+   * Gets the general review link (reusable, not tied to a booking), or creates it.
+   */
+  getGeneralInvitation(): Observable<ApiResponse<ReviewInvitation>> {
+    return this.http.post<ApiResponse<ReviewInvitation>>(`${this.endpoint}/general-invitation`, {});
+  }
+
+  /**
+   * Issues a brand new general link. The previous general link stops working.
+   */
+  regenerateGeneralInvitation(): Observable<ApiResponse<ReviewInvitation>> {
+    return this.http.post<ApiResponse<ReviewInvitation>>(`${this.endpoint}/general-invitation/regenerate`, {});
+  }
+
+  /**
    * Approves a review.
    */
   approveReview(id: number): Observable<ApiResponse> {

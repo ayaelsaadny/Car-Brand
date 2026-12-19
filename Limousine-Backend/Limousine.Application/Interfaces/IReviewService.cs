@@ -56,6 +56,20 @@ namespace Limousine.Application.Interfaces
             IEnumerable<int> bookingRequestIds,
             CancellationToken cancellationToken = default);
 
+        /// <summary>
+        /// Returns the active general review link (reusable, not tied to a booking), or creates it.
+        /// </summary>
+        Task<ReviewInvitationDto> GetOrCreateGeneralInvitationAsync(
+            string? baseUrl = null,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Issues a brand new general link. The previous general link stops working.
+        /// </summary>
+        Task<ReviewInvitationDto> RegenerateGeneralInvitationAsync(
+            string? baseUrl = null,
+            CancellationToken cancellationToken = default);
+
         Task<bool> UpdateReviewStatusAsync(int id, bool isApproved, CancellationToken cancellationToken = default);
         Task<bool> DeleteReviewAsync(int id, CancellationToken cancellationToken = default);
     }

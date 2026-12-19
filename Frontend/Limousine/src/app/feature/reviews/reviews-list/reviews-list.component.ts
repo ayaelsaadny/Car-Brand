@@ -1,11 +1,12 @@
 import { Component, OnInit, PLATFORM_ID, inject, signal, computed } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule, DatePipe, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminReviewsService } from '../../../core/services/admin-reviews.service';
 import { AdminBadgeService } from '../../../core/services/admin-badge.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { Review } from '../../../core/interfaces/api.models';
+import { Review, ReviewInvitation } from '../../../core/interfaces/api.models';
 import { AdminLoadingStateComponent } from '../../../shared/components/admin-state/admin-loading-state.component';
 import { AdminErrorStateComponent } from '../../../shared/components/admin-state/admin-error-state.component';
 import { AdminEmptyStateComponent } from '../../../shared/components/admin-state/admin-empty-state.component';
@@ -27,7 +28,27 @@ type Criterion = 'punctuality' | 'professionalism' | 'comfort' | 'safety' | 'per
     AdminEmptyStateComponent
   ],
   templateUrl: './reviews-list.component.html',
-  styleUrls: ['./reviews-list.component.css']
+  styleUrls: ['./reviews-list.component.css'],
+  styles: [`
+    .general-link-card {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+      margin: 0 0 18px; padding: 14px 16px; border-radius: 14px;
+      border: 1px solid rgba(128, 128, 128, .3); background: rgba(128, 128, 128, .07);
+    }
+    .general-link-card .gl-text { flex: 1 1 260px; display: flex; flex-direction: column; gap: 2px; }
+    .general-link-card .gl-text span { font-size: .85rem; opacity: .75; line-height: 1.5; }
+    .general-link-card .gl-url {
+      flex: 1 1 100%; padding: 9px 12px; border-radius: 10px; font-size: .85rem;
+      border: 1px solid rgba(128, 128, 128, .35); background: rgba(128, 128, 128, .08); color: inherit;
+    }
+    .general-link-card .gl-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .general-link-card .gl-btn {
+      padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: .85rem; cursor: pointer;
+      border: 1px solid rgba(128, 128, 128, .45); background: transparent; color: inherit;
+    }
+    .general-link-card .gl-btn--primary { background: #0a1633; border-color: #0a1633; color: #fff; }
+    .general-link-card .gl-btn:disabled { opacity: .6; cursor: default; }
+  `]
 })
 export class ReviewsListComponent implements OnInit {
   private readonly adminReviewsService = inject(AdminReviewsService);
@@ -51,6 +72,83 @@ export class ReviewsListComponent implements OnInit {
   readonly toDate = signal<string>('');
 
   readonly deletingReview = signal<Review | null>(null);
+
+  // ---------- General (reusable) review link ----------
+  private readonly lang = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
+  readonly generalLink = signal<ReviewInvitation | null>(null);
+  readonly generalBusy = signal(false);
+
+  readonly gl = computed(() => this.lang() === 'fr'
+    ? {
+        title: 'Lien d\u2019avis g\u00e9n\u00e9ral',
+        desc: 'Un seul lien \u00e0 envoyer \u00e0 n\u2019importe quel client. Il peut \u00eatre utilis\u00e9 plusieurs fois, et chaque avis attend votre approbation.',
+        copyEn: 'Copier le lien (anglais)',
+        copyFr: 'Copier le lien (fran\u00e7ais)',
+        renew: 'Cr\u00e9er un nouveau lien',
+        renewConfirm: 'Le lien g\u00e9n\u00e9ral actuel ne fonctionnera plus. Continuer ?',
+        copied: 'Lien copi\u00e9.',
+        copyFailed: 'Copie impossible. S\u00e9lectionnez le lien et copiez-le manuellement.',
+        renewed: 'Nouveau lien cr\u00e9\u00e9. L\u2019ancien ne fonctionne plus.',
+        loadFailed: 'Impossible de charger le lien g\u00e9n\u00e9ral.'
+      }
+    : {
+        title: 'General review link',
+        desc: 'One link you can send to any customer. It can be used many times, and every review still waits for your approval.',
+        copyEn: 'Copy link (English)',
+        copyFr: 'Copy link (French)',
+        renew: 'Create a new link',
+        renewConfirm: 'The current general link will stop working. Continue?',
+        copied: 'Link copied.',
+        copyFailed: 'Could not copy. Select the link and copy it manually.',
+        renewed: 'New link created. The old one no longer works.',
+        loadFailed: 'Could not load the general link.'
+      });
+
+  /** The general link in the chosen website language (en or fr). */
+  linkFor(lang: 'en' | 'fr'): string {
+    const url = this.generalLink()?.reviewUrl ?? '';
+    return url.replace(/\/(en|fr)\/review/, `/${lang}/review`);
+  }
+
+  private loadGeneralLink(): void {
+    this.adminReviewsService.getGeneralInvitation().subscribe({
+      next: (res) => this.generalLink.set(res.data ?? null),
+      error: (err) => {
+        console.error('Error loading general review link:', err);
+        this.toast.error(this.gl().loadFailed);
+      }
+    });
+  }
+
+  async copyGeneralLink(lang: 'en' | 'fr'): Promise<void> {
+    const url = this.linkFor(lang);
+    if (!url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      this.toast.success(this.gl().copied);
+    } catch {
+      this.toast.error(this.gl().copyFailed);
+    }
+  }
+
+  regenerateGeneralLink(): void {
+    if (this.generalBusy()) return;
+    if (typeof window !== 'undefined' && !window.confirm(this.gl().renewConfirm)) return;
+
+    this.generalBusy.set(true);
+    this.adminReviewsService.regenerateGeneralInvitation().subscribe({
+      next: (res) => {
+        this.generalLink.set(res.data ?? null);
+        this.generalBusy.set(false);
+        this.toast.success(this.gl().renewed);
+      },
+      error: (err) => {
+        console.error('Error creating general review link:', err);
+        this.generalBusy.set(false);
+        this.toast.error(err?.error?.message || this.transloco.translate('reviews.admin.actionError'));
+      }
+    });
+  }
 
   readonly criteria: ReadonlyArray<{ id: Criterion; labelKey: string; icon: string }> = [
     { id: 'punctuality', labelKey: 'reviews.punctuality', icon: '⏱️' },
@@ -111,6 +209,7 @@ export class ReviewsListComponent implements OnInit {
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       this.loadReviews();
+      this.loadGeneralLink();
     }
   }
 

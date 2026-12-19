@@ -1,7 +1,9 @@
 using Limousine.API.Errors;
 using Limousine.API.Extensions;
 using Limousine.Application.DTOs;
+using Limousine.API.Services;
 using Limousine.Application.Interfaces;
+using Limousine.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -22,6 +24,18 @@ namespace Limousine.API.Controllers
         public ReviewsController(IReviewService reviewService)
         {
             _reviewService = reviewService;
+        }
+
+        // Address of the caller, used to slow down spam on the general link.
+        private string ClientKey()
+        {
+            var forwarded = Request.Headers["X-Forwarded-For"].ToString();
+            if (!string.IsNullOrWhiteSpace(forwarded))
+            {
+                return forwarded.Split(',')[0].Trim();
+            }
+
+            return HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         }
 
         /// <summary>
@@ -59,6 +73,12 @@ namespace Limousine.API.Controllers
         [ProducesResponseType(typeof(ApiResponse), 400)]
         public async Task<ActionResult<ApiResponse<ReviewDto>>> SubmitReview([FromBody] CreateReviewDto dto, CancellationToken cancellationToken)
         {
+            // The general link is open to anyone, so limit how often one device can use it.
+            if (ReviewTokens.IsGeneral(dto.Token) && !GeneralReviewThrottle.TryAcquire(ClientKey()))
+            {
+                return StatusCode(429, new ApiResponse(429, "Too many reviews from this device. Please try again later."));
+            }
+
             int? userId = User?.GetUserId();
             string? fallbackName = User?.FindFirst(ClaimTypes.Name)?.Value
                                    ?? User?.FindFirst("name")?.Value

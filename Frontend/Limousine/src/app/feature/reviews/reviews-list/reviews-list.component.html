@@ -14,6 +14,20 @@
       </div>
     </div>
 
+  <!-- General (reusable) review link -->
+  <section class="general-link-card" *ngIf="generalLink()">
+    <div class="gl-text">
+      <strong>{{ gl().title }}</strong>
+      <span>{{ gl().desc }}</span>
+    </div>
+    <input class="gl-url" type="text" readonly dir="ltr" [value]="linkFor('en')" (focus)="$any($event.target).select()" />
+    <div class="gl-actions">
+      <button type="button" class="gl-btn gl-btn--primary" (click)="copyGeneralLink('en')">{{ gl().copyEn }}</button>
+      <button type="button" class="gl-btn gl-btn--primary" (click)="copyGeneralLink('fr')">{{ gl().copyFr }}</button>
+      <button type="button" class="gl-btn" [disabled]="generalBusy()" (click)="regenerateGeneralLink()">{{ gl().renew }}</button>
+    </div>
+  </section>
+
   <!-- Status Tabs -->
   <div class="filter-tabs">
     <button type="button" class="tab-btn" [class.active]="currentTab() === 'all'" (click)="setTab('all')">
