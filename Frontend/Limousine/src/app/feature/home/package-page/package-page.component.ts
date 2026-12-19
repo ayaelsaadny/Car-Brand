@@ -9,16 +9,16 @@ interface RouteGroup { title: string; stops: (Pair & { n: number })[]; }
 
 /** Standard "important information" shown on every package (used when the package content has no "Before you book" section) */
 const BEFORE_EN: Pair[] = [
-  { name: 'Tour duration', text: 'Includes driving, stops and photos. Extra time beyond the agreed duration may cost more.' },
+  { name: 'Tour duration', text: 'Covers the total experience time, including transfers, stops and photos. Extra time beyond the agreed duration may cost more.' },
   { name: 'Admission tickets', text: 'Prices cover the private car and chauffeur only, not tickets to attractions, museums, gardens or paid activities, unless agreed in advance.' },
-  { name: 'Seasonal availability', text: 'Some places depend on the season, weather and opening hours, so the route may change on the day.' },
-  { name: 'Flexible itinerary', text: 'Stops can be reordered or swapped to suit you, the time and traffic, keeping the agreed duration where possible.' }
+  { name: 'Seasonal availability', text: 'Some places may be closed or have limited hours at certain times of year, so the route may be adjusted on the day.' },
+  { name: 'Flexible itinerary', text: 'Stops can be reordered or replaced to suit your wishes, time, traffic and weather, keeping the agreed duration where possible.' }
 ];
 const BEFORE_FR: Pair[] = [
-  { name: 'Durée de la visite', text: 'Comprend les trajets, les arrêts et les photos. Tout temps supplémentaire peut entraîner des frais.' },
-  { name: 'Billets d’entrée', text: 'Les tarifs couvrent uniquement la voiture privée et le chauffeur, pas les billets d’entrée ni les activités payantes, sauf accord préalable.' },
-  { name: 'Disponibilité saisonnière', text: 'Certains lieux dépendent de la saison, de la météo et des horaires, l’itinéraire peut donc changer le jour même.' },
-  { name: 'Itinéraire flexible', text: 'Les arrêts peuvent être réorganisés ou remplacés selon vos envies, le temps et la circulation, en gardant la durée convenue autant que possible.' }
+  { name: 'Durée de la visite', text: 'Comprend le temps total de l’expérience : trajets, arrêts et photos. Tout temps supplémentaire au-delà de la durée convenue peut entraîner des frais.' },
+  { name: 'Billets d’entrée', text: 'Les prix couvrent uniquement la voiture privée et le chauffeur, pas les billets d’entrée aux sites, musées ou jardins ni les activités payantes, sauf accord préalable.' },
+  { name: 'Disponibilité saisonnière', text: 'Certains lieux peuvent être fermés ou avoir des horaires limités à certaines périodes de l’année ; l’itinéraire peut donc être ajusté le jour même.' },
+  { name: 'Itinéraire flexible', text: 'Les arrêts peuvent être réorganisés ou remplacés selon vos souhaits, le temps, la circulation et la météo, en gardant la durée convenue autant que possible.' }
 ];
 
 /** The top part and the text of a package page (/{lang}/package/{id}). The booking form stays in HomeComponent. */
