@@ -71,7 +71,7 @@ h2 { margin: 0 0 14px; font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
 
 /* ---- 4 parts joined by one winding road. The parts sit on alternating sides, the road (an SVG path drawn from the pins in
    the .ts file) snakes from one part to the next. A pin is grey until the car reaches it, then it turns red and the stop opens. ---- */
-.pp-timeline { position: relative; isolation: isolate; margin-top: 34px; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 168px; row-gap: 56px; align-items: start; }
+.pp-timeline { position: relative; isolation: isolate; margin-top: 34px; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 0; row-gap: 56px; align-items: start; }
 .pp-road { position: absolute; z-index: 1; top: 0; left: 0; overflow: visible; pointer-events: none; }
 .pp-road-bed, .pp-road-dash, .pp-road-done { fill: none; stroke-linejoin: round; }
 .pp-road-bed { stroke: #e4eaf5; stroke-width: 30px; stroke-linecap: round; }
@@ -80,8 +80,11 @@ h2 { margin: 0 0 14px; font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
 .pp-road-done { stroke: var(--red); stroke-width: 3px; stroke-dasharray: 10 12; }
 .pp-car { position: absolute; z-index: 6; top: 0; left: 0; width: 26px; height: 47px; transform-origin: 13px 23.5px; will-change: transform; filter: drop-shadow(0 0 7px rgba(179, 18, 42, 0.55)); pointer-events: none; }
 
-/* the 4 parts alternate sides of the road (1st on the left, 2nd on the right...). Each part has its own grid row: the next part starts only after the previous part and all its stops have ended. */
-.pp-tl-group { position: relative; min-width: 0; }
+/* the 4 parts alternate between the far left and the far right of the page (1st left, 2nd right...). Each part has its own grid row: the next part starts only after the previous part and all its stops have ended.
+   The road swings from one side to the other to reach each sign's pin. */
+.pp-tl-group { position: relative; min-width: 0; width: min(360px, 80%); }
+.pp-tl-group.is-left { justify-self: start; }
+.pp-tl-group.is-right { justify-self: end; }
 
 /* pins: grey until reached */
 .pp-pin { position: relative; z-index: 2; display: grid; place-items: center; flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #fff; border: 2px solid var(--navy); transition: background 0.4s ease, border-color 0.4s ease; }
@@ -101,7 +104,7 @@ h2 { margin: 0 0 14px; font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
 .pp-tl-group.is-left .pp-tl-head .pp-pin.big { left: calc(100% + 13px); }
 .pp-tl-group.is-right .pp-tl-head .pp-pin.big { right: calc(100% + 13px); }
 /* the sign: navy board, white inner line, two posts. It turns red when the car reaches it. */
-.pp-tl-titlebox { position: relative; z-index: 1; align-self: center; width: fit-content; max-width: 100%; min-width: 230px; padding: 13px 26px 14px; border-radius: 16px; background: var(--navy); color: #fff; box-shadow: 0 12px 26px rgba(10, 31, 68, 0.22); transition: background 0.5s ease; }
+.pp-tl-titlebox { position: relative; z-index: 1; align-self: center; width: 100%; padding: 13px 26px 14px; border-radius: 16px; background: var(--navy); color: #fff; box-shadow: 0 12px 26px rgba(10, 31, 68, 0.22); transition: background 0.5s ease; }
 .pp-tl-titlebox::before { content: ''; position: absolute; inset: 6px; border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 11px; pointer-events: none; }
 .pp-tl-titlebox::after { content: ''; position: absolute; z-index: -1; top: 100%; left: 0; right: 0; height: 20px; background: linear-gradient(#8f9bb2, #8f9bb2) 18% 0 / 7px 100% no-repeat, linear-gradient(#8f9bb2, #8f9bb2) 82% 0 / 7px 100% no-repeat; }
 .pp-tl-head.reached .pp-tl-titlebox { background: var(--red); }
@@ -111,7 +114,7 @@ h2 { margin: 0 0 14px; font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
 .pp-tl-group.is-right .pp-group-count::before { content: '\2190  '; }
 
 /* stops: a clean list of names (always visible); the description opens when the car arrives */
-.pp-tl-stops { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0 28px; }
+.pp-tl-stops { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 0; }
 .pp-tl-stops li { display: flex; align-items: flex-start; gap: 12px; padding: 5px 0; outline: none; }
 .pp-tl-stops .pp-pin { margin-top: 1px; }
 .pp-tl-card { min-width: 0; }
@@ -128,7 +131,7 @@ h2 { margin: 0 0 14px; font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
   /* small screens: one column, the road winds gently down the left side */
   .pp-timeline { display: block; }
   .pp-road-bed { stroke-width: 24px; }
-  .pp-tl-group { margin: 0 0 44px 70px; }
+  .pp-tl-group, .pp-tl-group.is-left, .pp-tl-group.is-right { width: auto; justify-self: auto; margin: 0 0 44px 70px; }
   .pp-tl-group:last-of-type { margin-bottom: 0; padding-bottom: 24px; }
   .pp-tl-group.is-left .pp-tl-head .pp-pin.big, .pp-tl-group.is-right .pp-tl-head .pp-pin.big { left: -66px; right: auto; }
   .pp-tl-group.is-left .pp-tl-head, .pp-tl-group.is-right .pp-tl-head { justify-content: flex-start; margin-bottom: 28px; min-height: 64px; }
