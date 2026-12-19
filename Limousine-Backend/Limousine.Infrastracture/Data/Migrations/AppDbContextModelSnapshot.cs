@@ -92,6 +92,9 @@ namespace Limousine.Infrastracture.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("CustomerConfirmedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("CustomerEmail")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -141,6 +144,20 @@ namespace Limousine.Infrastracture.Data.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<string>("QuoteLanguage")
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<DateTime?>("QuoteSentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("QuoteTokenExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("QuoteTokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<string>("RejectionReason")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -189,6 +206,10 @@ namespace Limousine.Infrastracture.Data.Migrations
                         .IsUnique();
 
                     b.HasIndex("CustomerId");
+
+                    b.HasIndex("QuoteTokenHash")
+                        .IsUnique()
+                        .HasFilter("[QuoteTokenHash] IS NOT NULL");
 
                     b.HasIndex("ServiceId");
 

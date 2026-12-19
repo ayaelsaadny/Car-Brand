@@ -16,7 +16,7 @@ using System.Threading.Tasks;
 
 namespace Limousine.Application.Services
 {
-    public class BookingService : IBookingService
+    public partial class BookingService : IBookingService
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IVehicleService _vehicleService;
@@ -1191,6 +1191,10 @@ namespace Limousine.Application.Services
             {
                 Id = booking.Id,
                 BookingReference = booking.BookingReference,
+                QuoteSentAt = booking.QuoteSentAt,
+                QuoteExpiresAt = booking.QuoteTokenExpiresAt,
+                CustomerConfirmedAt = booking.CustomerConfirmedAt,
+                QuoteStatus = GetQuoteStatus(booking),
                 CustomerId = booking.CustomerId,
                 Customer = customerDto,
                 CustomerName = booking.CustomerFullName ?? string.Empty,

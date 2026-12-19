@@ -285,6 +285,9 @@
                   <span class="status-badge" [class]="getStatusClass(b.statusName || b.status)">
                     {{ b.statusName || b.status }}
                   </span>
+                  @if (quoteChip(b); as chip) {
+                    <span class="quote-chip" [class.quote-chip--ok]="b.quoteStatus === 'Confirmed'" [class.quote-chip--warn]="b.quoteStatus === 'Expired'">{{ chip }}</span>
+                  }
                 </td>
 
                 <!-- Actions -->
@@ -304,6 +307,14 @@
                       </svg>
                     </button>
 
+                    <!-- Admin Action: Send quote (price + email + WhatsApp link) -->
+                    @if (isAdmin() && (b.statusName === 'Pending' || b.status === 1)) {
+                      <button type="button" class="btn-action btn-accept" title="Send quote" (click)="openActionModal(b, 'quote')">
+                        <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                        </svg>
+                      </button>
+                    }
                     <!-- Staff/Admin Action: Accept Pending Booking -->
                     @if (isStaff() && (b.statusName === 'Pending' || b.status === 1)) {
                       <button
@@ -427,6 +438,8 @@
     [actionType]="actionModalType()"
     [isOpen]="isActionModalOpen()"
     [isLoading]="actionLoading()"
+    [quoteResult]="quoteResult()"
+    [currency]="currencyService.currency()"
     (confirmed)="onActionConfirmed($event)"
     (closed)="closeActionModal()"
   ></app-booking-action-modal>

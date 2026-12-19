@@ -45,7 +45,7 @@
     "loadErrorHint": "Veuillez vérifier votre connexion ou votre session et réessayer.",
     "retry": "Réessayer",
     "all": "Voir Tout",
-    "bookNow": "Réserver",
+    "bookNow": "Demander un devis",
     "hours": "h",
     "perHour": "/ h",
     "passengers": "Passagers",
@@ -828,7 +828,7 @@
     "desc": "Spacieuses, impeccables et prêtes pour la route."
   },
   "bookingForm": {
-    "eyebrow": "Réservation",
+    "eyebrow": "Demander un devis",
     "title": "Demandez votre course",
     "sub": "Décrivez votre trajet. La réservation est confirmée après l’approbation de l’entreprise.",
     "name": "Nom complet",
@@ -847,7 +847,7 @@
     "successTitle": "Demande de réservation reçue !",
     "successMsg": "Les détails du trajet ont été ouverts dans WhatsApp. La réservation n’est confirmée qu’après l’approbation de l’entreprise et la confirmation des détails et du prix.",
     "reopenWhatsapp": "Ouvrir la conversation WhatsApp",
-    "newBookingBtn": "Réserver une autre course",
+    "newBookingBtn": "Demander un autre devis",
     "stopsLabel": "Arrêt en chemin (facultatif)",
     "stopsHint": "Vous souhaitez vous arrêter quelque part en chemin ? Indiquez le lieu de l'arrêt (jusqu'à 3 arrêts).",
     "stopPlaceholder": "Adresse ou lieu de l'arrêt",

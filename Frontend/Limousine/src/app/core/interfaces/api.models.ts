@@ -299,6 +299,10 @@ export interface BookingStatusHistory {
 }
 
 export interface BookingRequestItem {
+  quoteStatus?: 'None' | 'Sent' | 'Expired' | 'Confirmed' | 'Closed';
+  quoteSentAt?: string;
+  quoteExpiresAt?: string;
+  customerConfirmedAt?: string;
   id: number;
   bookingReference: string;
   customerId?: number;
@@ -470,4 +474,34 @@ export interface SaveServicePackageRequest {
   displayOrder: number;
   isActive: boolean;
   translations: Record<string, PackageTranslation>;
+}
+
+export interface SendQuoteRequest {
+  price: number;
+  notes?: string;
+  language: 'en' | 'fr';
+  sendEmail: boolean;
+}
+
+export interface SendQuoteResult {
+  booking: BookingRequestItem;
+  quoteUrl: string;
+  emailSent: boolean;
+  emailMessage: string;
+  expiresAt: string;
+}
+
+export interface PublicQuote {
+  bookingReference: string;
+  customerFirstName: string;
+  serviceName: string;
+  packageName?: string | null;
+  pickupLocation: string;
+  dropoffLocation?: string | null;
+  pickupDateTime: string;
+  numberOfPassengers: number;
+  price: number;
+  currency: string;
+  state: 'ready' | 'expired' | 'confirmed' | 'closed';
+  expiresAt?: string | null;
 }

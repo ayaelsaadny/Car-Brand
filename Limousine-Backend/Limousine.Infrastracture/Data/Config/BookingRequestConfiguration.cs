@@ -8,6 +8,11 @@ namespace Limousine.Infrastracture.Data.Config
     {
         public void Configure(EntityTypeBuilder<BookingRequest> builder)
         {
+            builder.Property(b => b.QuoteTokenHash).HasMaxLength(64);
+            builder.Property(b => b.QuoteLanguage).HasMaxLength(5);
+            builder.HasIndex(b => b.QuoteTokenHash)
+                .IsUnique()
+                .HasFilter("[QuoteTokenHash] IS NOT NULL");
             builder.HasKey(b => b.Id);
 
             builder.Property(b => b.BookingReference)

@@ -22,7 +22,7 @@ using System.Threading.Tasks;
 
 namespace Limousine.API.Services
 {
-    public class EmailService : IEmailService
+    public partial class EmailService : IEmailService
     {
         private const string DefaultNotificationEmail = "info@oudylimousine.com";
         private static readonly int[] RetryDelaysMs = { 1000, 3000 };

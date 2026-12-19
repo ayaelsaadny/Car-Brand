@@ -8,6 +8,9 @@ namespace Limousine.Application.Interfaces
 {
     public interface IBookingService
     {
+        System.Threading.Tasks.Task<SendQuoteResultDto?> SendQuoteAsync(int id, SendQuoteDto dto, string changedBy, string fallbackBaseUrl, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<PublicQuoteDto?> GetQuoteByTokenAsync(string token, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<PublicQuoteDto?> ConfirmQuoteAsync(string token, System.Threading.CancellationToken cancellationToken = default);
         Task<BookingRequestDto> CreateBookingAsync(CreateBookingRequestDto dto, int? authenticatedUserId = null, CancellationToken cancellationToken = default);
         Task<BookingRequestDto> CreateGuestBookingAsync(GuestBookingRequestDto dto, CancellationToken cancellationToken = default);
         Task<BookingFormProfileDto?> GetBookingFormProfileAsync(int authenticatedUserId, CancellationToken cancellationToken = default);

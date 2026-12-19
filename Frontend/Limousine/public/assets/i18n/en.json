@@ -45,7 +45,7 @@
     "loadErrorHint": "Please check your connection or session and try again.",
     "retry": "Try Again",
     "all": "View All",
-    "bookNow": "Book Now",
+    "bookNow": "Request a Quote",
     "hours": "hr",
     "perHour": "/ hr",
     "passengers": "Passengers",
@@ -828,7 +828,7 @@
     "desc": "Spacious, spotless and ready for the road."
   },
   "bookingForm": {
-    "eyebrow": "Booking",
+    "eyebrow": "Request a Quote",
     "title": "Request Your Ride",
     "sub": "Tell us about your trip. Your booking is confirmed after company approval.",
     "name": "Full name",
@@ -847,7 +847,7 @@
     "successTitle": "Booking Request Received!",
     "successMsg": "Your trip details were opened in WhatsApp. Your booking is confirmed only after the company approves it and confirms the service details and price.",
     "reopenWhatsapp": "Open WhatsApp Chat",
-    "newBookingBtn": "Book Another Ride",
+    "newBookingBtn": "Request Another Quote",
     "stopsLabel": "At stop (optional)",
     "stopsHint": "Want to stop somewhere along the way? Add the place you would like us to stop at (up to 3 stops).",
     "stopPlaceholder": "Stop address or place",

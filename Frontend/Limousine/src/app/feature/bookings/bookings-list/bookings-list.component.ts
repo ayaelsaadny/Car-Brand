@@ -11,7 +11,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { CurrencyService } from '../../../core/services/currency.service';
-import { BookingRequestItem } from '../../../core/interfaces/api.models';
+import { BookingRequestItem, SendQuoteResult } from '../../../core/interfaces/api.models';
 import { BookingDetailModalComponent } from '../booking-detail-modal/booking-detail-modal.component';
 import { BookingActionModalComponent, BookingActionType } from '../booking-action-modal/booking-action-modal.component';
 import { BookingCreateModalComponent } from '../booking-create-modal/booking-create-modal.component';
@@ -105,6 +105,7 @@ export class BookingsListComponent implements OnInit {
   readonly isActionModalOpen = signal<boolean>(false);
   readonly isCreateModalOpen = signal<boolean>(false);
   readonly actionModalType = signal<BookingActionType | null>(null);
+  readonly quoteResult = signal<SendQuoteResult | null>(null);
   readonly selectedBooking = signal<BookingRequestItem | null>(null);
 
   // Filter & Search Signals
@@ -276,18 +277,32 @@ export class BookingsListComponent implements OnInit {
   }
 
   closeActionModal(): void {
+    this.quoteResult.set(null);
     this.isActionModalOpen.set(false);
     this.actionModalType.set(null);
     this.selectedBooking.set(null);
   }
 
-  onActionConfirmed(event: { type: BookingActionType; reason?: string; notes?: string; price?: number }): void {
+  onActionConfirmed(event: { type: BookingActionType; reason?: string; notes?: string; price?: number; language?: 'en' | 'fr'; sendEmail?: boolean }): void {
     const booking = this.selectedBooking();
     if (!booking) return;
 
     this.actionLoading.set(true);
     this.errorMessage.set(null);
     this.successMessage.set(null);
+
+    if (event.type === 'quote') {
+      this.bookingsService.sendQuote(booking.id, {
+        price: event.price!,
+        notes: event.notes,
+        language: event.language ?? 'en',
+        sendEmail: event.sendEmail ?? true
+      }).subscribe({
+        next: (res) => this.handleQuoteSent(res.data),
+        error: (err) => this.handleActionError(err)
+      });
+      return;
+    }
 
     if (event.type === 'accept') {
       this.bookingsService.acceptBooking(booking.id, { notes: event.notes, price: event.price }).subscribe({
@@ -323,6 +338,24 @@ export class BookingsListComponent implements OnInit {
     this.adminBadgeService.refresh();
   }
 
+  private handleQuoteSent(result: SendQuoteResult | undefined): void {
+    this.actionLoading.set(false);
+    if (!result) return;
+    // keep the modal open: it now shows the link + WhatsApp button
+    this.quoteResult.set(result);
+    this.bookings.update(list => list.map(b => b.id === result.booking.id ? result.booking : b));
+    this.toast.success(result.emailSent ? 'Quote saved and emailed.' : 'Quote saved.');
+  }
+
+  quoteChip(b: BookingRequestItem): string {
+    const fr = this.currentLang === 'fr';
+    switch (b.quoteStatus) {
+      case 'Sent': return fr ? 'Prix envoy\u00e9' : 'Quote sent';
+      case 'Expired': return fr ? 'Prix expir\u00e9' : 'Quote expired';
+      case 'Confirmed': return fr ? 'Confirm\u00e9 par le client' : 'Customer confirmed';
+      default: return '';
+    }
+  }
   private handleActionError(err: any): void {
     this.actionLoading.set(false);
     const msg = err?.error?.message || this.transloco.translate('bookingsPage.errorAction');

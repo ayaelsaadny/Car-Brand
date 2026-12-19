@@ -4,7 +4,7 @@
     <h1>{{ title }}</h1>
     <p class="pp-intro" *ngIf="intro">{{ intro }}</p>
     <div class="pp-actions">
-      <a href="#booking" class="pp-book" (click)="book.emit($event)">{{ fr ? 'Réserver cette expérience' : 'Book this experience' }}</a>
+      <a href="#booking" class="pp-book" (click)="book.emit($event)">{{ fr ? 'Demander un devis' : 'Request a Quote' }}</a>
       <span class="pp-duration" *ngIf="duration">{{ duration }}</span>
     </div>
   </div>
@@ -110,5 +110,5 @@
 
 <div class="pp-bar" [class.show]="barVisible" aria-hidden="false">
   <span class="pp-bar-duration" *ngIf="duration">{{ duration }}</span>
-  <a href="#booking" class="pp-book" (click)="book.emit($event)">{{ fr ? 'Réserver' : 'Book now' }}</a>
+  <a href="#booking" class="pp-book" (click)="book.emit($event)">{{ fr ? 'Demander un devis' : 'Request a Quote' }}</a>
 </div>

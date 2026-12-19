@@ -310,6 +310,10 @@ namespace Limousine.Application.DTOs
 
     public class BookingRequestDto
     {
+        public DateTime? QuoteSentAt { get; set; }
+        public DateTime? QuoteExpiresAt { get; set; }
+        public DateTime? CustomerConfirmedAt { get; set; }
+        public string QuoteStatus { get; set; } = "None";   // None | Sent | Expired | Confirmed | Closed
         public int Id { get; set; }
         public string BookingReference { get; set; } = string.Empty;
 

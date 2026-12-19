@@ -699,3 +699,8 @@
 .review-chip--reviewed { background: #dcf6e6; color: #127a45; }
 .review-chip--expired { background: #fde2e4; color: #a4121f; }
 .btn-review-whatsapp { color: #1fa855; }
+
+/* Quote flow chips */
+.quote-chip { display: inline-block; margin-inline-start: 6px; padding: 2px 8px; border-radius: 999px; font-size: .7rem; font-weight: 600; background: #eef1f7; color: #0a1633; white-space: nowrap; }
+.quote-chip--ok { background: #e3f6ea; color: #14683a; }
+.quote-chip--warn { background: #fdeaea; color: #9a1b1b; }
