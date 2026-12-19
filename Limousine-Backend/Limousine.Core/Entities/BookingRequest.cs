@@ -6,6 +6,11 @@ namespace Limousine.Core.Entities
 {
     public class BookingRequest : BaseEntitiy
     {
+        public DateTime? QuoteSentAt { get; set; }
+        public string? QuoteTokenHash { get; set; }
+        public DateTime? QuoteTokenExpiresAt { get; set; }
+        public string? QuoteLanguage { get; set; }
+        public DateTime? CustomerConfirmedAt { get; set; }
         public string BookingReference { get; set; } = string.Empty;
 
         public int? CustomerId { get; set; }
@@ -34,6 +39,10 @@ namespace Limousine.Core.Entities
         public int ServiceId { get; set; }
         public Service Service { get; set; } = null!;
         public string ServiceNameSnapshot { get; set; } = string.Empty;
+
+        public int? ServicePackageId { get; set; }
+        public ServicePackage? ServicePackage { get; set; }
+        public string? PackageNameSnapshot { get; set; }
 
         public int VehicleId { get; set; }
         public Vehicle Vehicle { get; set; } = null!;

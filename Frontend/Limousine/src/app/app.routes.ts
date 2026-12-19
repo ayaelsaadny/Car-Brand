@@ -44,6 +44,12 @@ export const routes: Routes = [
         loadComponent: () => import('./feature/review-submit/review-submit.component').then(m => m.ReviewSubmitComponent)
       },
 
+      // Customer quote confirmation (private link)
+      {
+        path: 'quote',
+        loadComponent: () => import('./feature/quote/quote-page.component').then(m => m.QuotePageComponent)
+      },
+
       // Auth routes (Dedicated public auth pages)
       {
         path: 'auth',

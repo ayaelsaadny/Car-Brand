@@ -299,6 +299,10 @@ export interface BookingStatusHistory {
 }
 
 export interface BookingRequestItem {
+  quoteStatus?: 'None' | 'Sent' | 'Expired' | 'Confirmed' | 'Closed';
+  quoteSentAt?: string;
+  quoteExpiresAt?: string;
+  customerConfirmedAt?: string;
   id: number;
   bookingReference: string;
   customerId?: number;
@@ -323,6 +327,8 @@ export interface BookingRequestItem {
   specialNotes?: string;
   customerNotes?: string;
   estimatedPrice?: number;
+  packageId?: number | null;
+  packageName?: string | null;
   status: number | string;
   statusName: string;
   rejectionReason?: string;
@@ -365,6 +371,7 @@ export interface UpdateBookingStatusRequest {
 
 export interface AcceptBookingRequest {
   notes?: string;
+  price?: number;
 }
 
 export interface RejectBookingRequest {
@@ -438,4 +445,63 @@ export interface ValidateReviewTokenResult {
   customerEmail?: string;
   bookingReference?: string | null;
   bookingRequestId?: number | null;
+}
+
+export interface PackageTranslation {
+  name: string;
+  description?: string;
+  content?: string;
+}
+
+export interface ServicePackage {
+  imageUrl?: string | null;
+  galleryJson?: string | null;
+  id: number;
+  serviceId: number;
+  durationHours: number;
+  displayOrder: number;
+  isActive: boolean;
+  name: string;
+  description?: string;
+  content?: string;
+  translations?: Record<string, PackageTranslation>;
+}
+
+export interface SaveServicePackageRequest {
+  /** gallery urls: left out = keep the current photos, empty list = remove them all */
+  gallery?: string[];
+  durationHours: number;
+  displayOrder: number;
+  isActive: boolean;
+  translations: Record<string, PackageTranslation>;
+}
+
+export interface SendQuoteRequest {
+  price: number;
+  notes?: string;
+  language: 'en' | 'fr';
+  sendEmail: boolean;
+}
+
+export interface SendQuoteResult {
+  booking: BookingRequestItem;
+  quoteUrl: string;
+  emailSent: boolean;
+  emailMessage: string;
+  expiresAt: string;
+}
+
+export interface PublicQuote {
+  bookingReference: string;
+  customerFirstName: string;
+  serviceName: string;
+  packageName?: string | null;
+  pickupLocation: string;
+  dropoffLocation?: string | null;
+  pickupDateTime: string;
+  numberOfPassengers: number;
+  price: number;
+  currency: string;
+  state: 'ready' | 'expired' | 'confirmed' | 'closed';
+  expiresAt?: string | null;
 }

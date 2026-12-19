@@ -73,6 +73,8 @@ namespace Limousine.Application.DTOs
         [Required(ErrorMessage = "Service is required")]
         public int ServiceId { get; set; }
 
+        public int? PackageId { get; set; }
+
         /// <summary>
         /// Optional: If not provided, system automatically assigns the active default vehicle.
         /// </summary>
@@ -158,6 +160,8 @@ namespace Limousine.Application.DTOs
 
         [Required(ErrorMessage = "Service is required")]
         public int ServiceId { get; set; }
+
+        public int? PackageId { get; set; }
 
         /// <summary>
         /// Optional: If not provided, system automatically assigns the active default vehicle.
@@ -306,6 +310,10 @@ namespace Limousine.Application.DTOs
 
     public class BookingRequestDto
     {
+        public DateTime? QuoteSentAt { get; set; }
+        public DateTime? QuoteExpiresAt { get; set; }
+        public DateTime? CustomerConfirmedAt { get; set; }
+        public string QuoteStatus { get; set; } = "None";   // None | Sent | Expired | Confirmed | Closed
         public int Id { get; set; }
         public string BookingReference { get; set; } = string.Empty;
 
@@ -320,6 +328,8 @@ namespace Limousine.Application.DTOs
         public string ServiceName { get; set; } = string.Empty;
         public string ServiceNameSnapshot { get; set; } = string.Empty;
         public string CategoryName { get; set; } = string.Empty;
+        public int? PackageId { get; set; }
+        public string? PackageName { get; set; }
 
         public int VehicleId { get; set; }
         public string VehicleName { get; set; } = string.Empty;
@@ -364,6 +374,9 @@ namespace Limousine.Application.DTOs
 
     public class AcceptBookingDto
     {
+        [Range(1, 100000, ErrorMessage = "Price must be greater than 0")]
+        public decimal? Price { get; set; }
+
         [StringLength(500, ErrorMessage = "Notes cannot exceed 500 characters")]
         public string? Notes { get; set; }
     }

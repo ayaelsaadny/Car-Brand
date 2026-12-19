@@ -398,21 +398,33 @@
 
   <!-- Sub pages : dark title band + photo cards (not used by the Help page) -->
   <ng-container *ngIf="view() !== 'home' && view() !== 'help' && view() !== 'billing' && view() !== 'terms'">
-    <section class="page-hero" reveal="fade">
+    <section class="page-hero" reveal="fade" *ngIf="!currentItem()?.packageId">
       <h1>{{ pageTitle() || (pageTitleKey() | transloco) }}</h1>
     </section>
 
-    <section class="section page-section">
+    <section class="section page-section" [style.padding-top.px]="currentItem()?.packageId ? 107 : null">
       <div class="container">
         <!-- Service page (Airport / City-to-City / VIP): intro (text + photo) and an elegant booking form -->
         <ng-container *ngIf="isBookable() && currentItem() as it">
-          <section class="svc-intro" reveal>
+          <app-package-page *ngIf="it.packageId" [title]="it.title || ''" [serviceTitle]="it.serviceTitle || ''" [duration]="it.meta || ''" [intro]="pageText(it)" [photos]="it.photos || []" [blocks]="it.details || []" [buttonText]="it.buttonText || ('common.bookNow' | transloco)" [backLabel]="packageBack()?.label || ''" [backLink]="packageBack() ? link(packageBack()!.view) : null" [lang]="langService.currentLang()" (book)="scrollToBooking($event)"></app-package-page>
+
+          <section class="svc-intro" reveal *ngIf="!it.packageId">
             <div class="svc-intro-text">
               <h2>{{ it.title || (it.titleKey | transloco) }}</h2>
+              <p class="pkg-duration" *ngIf="it.meta">{{ it.meta }}</p>
               <p>{{ pageText(it) }}</p>
+              <div class="pkg-details" *ngIf="it.details?.length">
+                <div class="pkg-block" *ngFor="let blk of it.details">
+                  <h3 *ngIf="blk.title">{{ blk.title }}</h3>
+                  <ul>
+                    <li *ngFor="let line of blk.items">{{ line }}</li>
+                  </ul>
+                </div>
+              </div>
               <div class="detail-actions">
                 <a href="#booking" class="svc-btn detail-btn" (click)="scrollToBooking($event)">{{ it.buttonText || ('common.bookNow' | transloco) }}</a>
                 <a *ngIf="parentGroup() as pg" [routerLink]="link(pg.key)" class="detail-back">← {{ pg.title || (pg.titleKey | transloco) }}</a>
+                <a *ngIf="!parentGroup() && packageBack() as pb" [routerLink]="link(pb.view)" class="detail-back">← {{ pb.label }}</a>
               </div>
             </div>
             <div class="svc-intro-img">
@@ -474,8 +486,22 @@
                 </label>
                 <label class="bk-field span3">
                   <span>{{ 'bookingForm.service' | transloco }}</span>
-                  <input type="text" class="bk-readonly" name="service" [value]="it.title || (it.titleKey | transloco)" readonly>
+                  <input type="text" class="bk-readonly" name="service" [value]="it.serviceTitle || it.title || (it.titleKey | transloco)" readonly>
                 </label>
+                <label class="bk-field span3" *ngIf="it.packageId">
+                  <span>{{ langService.currentLang() === 'fr' ? 'Forfait' : 'Package' }}</span>
+                  <input type="text" class="bk-readonly" name="package" [value]="it.title + ' (' + it.meta + ')'" readonly>
+                </label>
+                <div class="bk-field span6 bk-packages" *ngIf="!it.packageId && servicePackages().length > 0">
+                  <span>{{ langService.currentLang() === 'fr' ? 'Choisissez votre forfait' : 'Choose your package' }} <i>*</i></span>
+                  <div class="bk-pkg-list">
+                    <label class="bk-pkg-option" *ngFor="let p of servicePackages()" [class.active]="booking.packageId === p.id">
+                      <input type="radio" name="packageId" [value]="p.id" [(ngModel)]="booking.packageId" required>
+                      <strong>{{ p.name }}</strong>
+                      <small>{{ p.durationHours }} h</small>
+                    </label>
+                  </div>
+                </div>
 
                 <!-- Pickup + Drop-off -->
                 <label class="bk-field span3">
@@ -613,11 +639,20 @@
               <h2>{{ it.title || (it.titleKey | transloco) }}</h2>
               <p>{{ it.desc || (it.descKey | transloco) }}</p>
               <div class="detail-actions">
-                <button type="button" class="svc-btn detail-btn" (click)="openAuthModal('login')">{{ 'common.bookNow' | transloco }}</button>
+                <button type="button" class="svc-btn detail-btn" (click)="openAuthModal('login')">{{ 'common.detailSignIn' | transloco }}</button>
                 <a *ngIf="parentGroup() as pg" [routerLink]="link(pg.key)" class="detail-back">← {{ pg.title || (pg.titleKey | transloco) }}</a>
               </div>
             </div>
           </ng-container>
+        </div>
+
+        <!-- Packages (trips) of this service: intro, then the road with one card per package -->
+        <h2 class="tour-section-title" *ngIf="packageJourney().length > 0">{{ langService.currentLang() === 'fr' ? 'Découvrez Montréal avec OUDY' : 'Discover Montréal with OUDY' }}</h2>
+        <div class="tour-intro" *ngIf="packageJourney().length > 0">
+          <p class="tour-intro-lead">{{ langService.currentLang() === 'fr' ? 'Votre ville, votre voyage, votre expérience.' : 'Your city, your journey, your experience.' }}</p>
+          <p>{{ langService.currentLang() === 'fr' ? 'Découvrez le charme, l’histoire, la culture et la beauté de Montréal avec les visites touristiques privées OUDY.' : 'Discover the charm, history, culture and beauty of Montréal with OUDY’s private sightseeing tours.' }}</p>
+          <p>{{ langService.currentLang() === 'fr' ? 'Des rues du Vieux-Montréal, au charme européen si particulier, aux vues panoramiques à couper le souffle depuis le mont Royal, nous vous proposons une expérience touristique qui allie confort, intimité et luxe.' : 'From Montréal’s charming old streets with their distinctive European character to the breathtaking panoramic views from Mount Royal, we offer a sightseeing experience that combines comfort, privacy and luxury.' }}</p>
+          <p>{{ langService.currentLang() === 'fr' ? 'Que vous disposiez de deux heures ou d’une journée entière, profitez de la découverte de la ville avec un chauffeur privé, lors d’un voyage conçu pour vous offrir une expérience unique et des souvenirs inoubliables.' : 'Whether you have two hours or a full day, enjoy discovering the city with a private chauffeur, on a journey designed to give you a special experience and memories you won’t forget.' }}</p>
         </div>
 
         <!-- Journey: road + pins + car (service pages).
@@ -662,6 +697,10 @@
   <app-image-slider [image]="it.image"></app-image-slider>
 </span>
               </span>
+              <span class="j-best" *ngIf="it.packageId && it.meta && (it.meta + '').replace(' ', '').toLowerCase().startsWith('4h')">
+  <span>{{ langService.currentLang() === 'fr' ? 'Meilleure vente' : 'Best seller' }}</span>
+</span>
+              <span class="j-meta" *ngIf="it.meta">{{ it.meta }}</span>
               <span class="j-glass">
                 <h3 class="j-title">{{ it.title || (it.titleKey | transloco) }}</h3>
                 <p class="j-desc">{{ it.desc || (it.descKey | transloco) }}</p>
@@ -692,7 +731,7 @@
             </div>
           </section>
         </ng-container>
-        <div class="svc-grid two" *ngIf="view() === 'montreal' && montrealSections().length === 0">
+        <div class="svc-grid two" *ngIf="view() === 'montreal' && montrealSections().length === 0 && packageJourney().length === 0">
           <article *ngFor="let s of montrealServices(); let i = index" class="svc-card" reveal="zoom" revealTilt [revealDelay]="i * 120">
             <div class="svc-media" [style.background-image]="(s.imageUrl || s.image) ? 'url(' + (s.imageUrl || s.image) + ')' : null"></div>
             <div class="svc-shade"></div>
@@ -707,7 +746,7 @@
             </div>
           </article>
         </div>
-        <div *ngIf="view() === 'montreal' && montrealSections().length === 0 && montrealServices().length === 0" class="loading-state"><p>{{ 'servicesSection.noServices' | transloco }}</p></div>
+        <div *ngIf="view() === 'montreal' && montrealSections().length === 0 && montrealServices().length === 0 && packageJourney().length === 0" class="loading-state"><p>{{ 'servicesSection.noServices' | transloco }}</p></div>
       </div>
     </section>
 

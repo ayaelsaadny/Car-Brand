@@ -12,7 +12,9 @@ export type StaticViewName =
 export type ServiceView = `svc:${string}`;
 /** A section (category) that exists only in the database (added from the admin). Its page is /{lang}/category/{id} */
 export type CategoryView = `cat:${number}`;
-export type ViewName = StaticViewName | ServiceView | CategoryView;
+/** A package (trip) of a service, added from the admin. Its page is /{lang}/package/{id} */
+export type PackageView = `pkg:${number}`;
+export type ViewName = StaticViewName | ServiceView | CategoryView | PackageView;
 export type PageView = Exclude<StaticViewName, 'home'>;
 
 export const SERVICE_PATH = 'service';
@@ -20,6 +22,9 @@ export const isServiceView = (v: string): v is ServiceView => v.startsWith('svc:
 export const CATEGORY_PATH = 'category';
 export const isCategoryView = (v: string): v is CategoryView => v.startsWith('cat:');
 export const categoryViewFor = (id: number): CategoryView => `cat:${id}`;
+export const PACKAGE_PATH = 'package';
+export const isPackageView = (v: string): v is PackageView => v.startsWith('pkg:');
+export const packageViewFor = (id: number): PackageView => `pkg:${id}`;
 export const serviceViewFor = (slug: string): ServiceView => `svc:${slug.trim().toLowerCase()}`;
 
 /** The page name in the URL, for each language */
@@ -60,6 +65,7 @@ export function slugFor(view: ViewName, lang: SupportedLanguage): string {
   if (view === 'home') return '';
   if (isServiceView(view)) return `${SERVICE_PATH}/${view.slice(4)}`;
   if (isCategoryView(view)) return CATEGORY_PATH + '/' + view.slice(4);
+  if (isPackageView(view)) return PACKAGE_PATH + '/' + view.slice(4);
   const entry = PAGE_SLUGS[view];
   return lang === 'fr' ? entry.fr : entry.en;
 }
@@ -80,6 +86,8 @@ export function viewForPath(path: string): ViewName | null {
   if (m) return serviceViewFor(m[1]);
   const c = new RegExp('^' + CATEGORY_PATH + '/([0-9]+)$', 'i').exec(path);
   if (c) return categoryViewFor(Number(c[1]));
+  const k = new RegExp('^' + PACKAGE_PATH + '/([0-9]+)$', 'i').exec(path);
+  if (k) return packageViewFor(Number(k[1]));
   return LEGACY_SLUGS[path] ?? null;
 }
 
