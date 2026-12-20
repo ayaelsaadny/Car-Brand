@@ -14,6 +14,7 @@ import { ProfileComponent } from './feature/account/profile/profile.component';
 import { ChangePasswordComponent } from './feature/account/change-password/change-password.component';
 import { CustomerBookingsComponent } from './feature/customer/bookings/customer-bookings.component';
 import { CustomerProfileComponent } from './feature/customer/profile/customer-profile.component';
+import { AdminChatComponent } from './feature/chat/admin-chat.component';
 import { UsersListComponent } from './feature/users/users-list/users-list.component';
 import { langGuard } from './core/guards/lang.guard';
 import { authGuard } from './core/guards/auth.guard';
@@ -66,10 +67,12 @@ export const routes: Routes = [
           { path: 'services', component: ServicesListComponent, canActivate: [staffGuard] },
           { path: 'categories', component: CategoriesListComponent, canActivate: [staffGuard] },
           { path: 'reviews', component: ReviewsListComponent, canActivate: [staffGuard] },
+          { path: 'chat', component: AdminChatComponent, canActivate: [staffGuard] },
 
           // Admin-only management
           { path: 'users', component: UsersListComponent, canActivate: [adminGuard] },
           { path: 'settings', component: SettingsListComponent, canActivate: [adminGuard] },
+          { path: 'chat-faq', loadComponent: () => import('./feature/chat-faq/chat-faq-list/chat-faq-list.component').then(m => m.ChatFaqListComponent), canActivate: [adminGuard] },
 
           // Customer VIP Portal
           {

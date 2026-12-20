@@ -68,6 +68,15 @@ namespace Limousine.Application.DTOs
         /// <summary>OpenRouter model id. Changing the model is just a config change.</summary>
         public string Model { get; set; } = "anthropic/claude-haiku-4.5";
 
+        /// <summary>
+        /// Other OpenRouter model ids tried when the main model is busy (429). Optional.
+        /// Example in user-secrets: Chat:FallbackModels:0 = "some/other-model:free"
+        /// </summary>
+        public string[] FallbackModels { get; set; } = Array.Empty<string>();
+
+        /// <summary>Total tries per customer message (the first try + retries) when the provider is busy.</summary>
+        public int MaxAttempts { get; set; } = 3;
+
         public int MaxOutputTokens { get; set; } = 500;
         public int MaxMessages { get; set; } = 10;
         public int MaxMessageLength { get; set; } = 1000;

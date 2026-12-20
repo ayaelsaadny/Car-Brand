@@ -4,6 +4,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { LanguageService } from '../../../core/services/language.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { AdminBadgeService } from '../../../core/services/admin-badge.service';
+import { AdminChatService } from '../../../core/services/admin-chat.service';
 import { PublicService } from '../../../core/services/public.service';
 import { LanguageSwitcherComponent } from '../language-switcher/language-switcher.component';
 
@@ -12,7 +13,7 @@ export interface NavItem {
   link: string;
   icon?: string;
   iconClass?: string;
-  iconKey?: 'globe' | 'dashboard' | 'vehicles' | 'bookings' | 'services' | 'categories' | 'users' | 'settings' | 'profile' | 'reviews';
+  iconKey?: 'globe' | 'dashboard' | 'vehicles' | 'bookings' | 'services' | 'categories' | 'users' | 'settings' | 'profile' | 'reviews' | 'chat';
   badge?: string | number;
 }
 
@@ -39,6 +40,7 @@ export class MainLayoutComponent implements OnInit {
   private readonly transloco = inject(TranslocoService);
   readonly authService = inject(AuthService);
   readonly adminBadgeService = inject(AdminBadgeService);
+  private readonly adminChat = inject(AdminChatService);
   private readonly publicService = inject(PublicService);
   private readonly router = inject(Router);
 
@@ -57,6 +59,9 @@ export class MainLayoutComponent implements OnInit {
   readonly dynamicLogoUrl = signal<string>('assets/logo/logo-white.png');
 
   ngOnInit(): void {
+    // Live chat: connect once for staff so the "needs a person" sound works on every admin page.
+    if (this.authService.isStaff()) this.adminChat.connect();
+
     this.publicService.getSettings().subscribe({
       next: (data) => {
         const comp = data.find(s => s.key === 'CompanyName')?.value;
@@ -113,6 +118,7 @@ export class MainLayoutComponent implements OnInit {
     const bookingsBadge = this.adminBadgeService.bookingsBadge();
     const reviewsBadge = this.adminBadgeService.reviewsBadge();
     const usersBadge = this.adminBadgeService.usersBadge();
+    const chatWaiting = this.adminChat.waitingCount();
 
     if (isAdmin) {
       items.push(
@@ -132,6 +138,13 @@ export class MainLayoutComponent implements OnInit {
           iconKey: 'reviews',
           badge: reviewsBadge > 0 ? reviewsBadge : undefined
         },
+        {
+          label: 'Live Chat',
+          link: `/${lang}/chat`,
+          iconKey: 'chat',
+          badge: chatWaiting > 0 ? chatWaiting : undefined
+        },
+        { label: 'Chat FAQ', link: `/${lang}/chat-faq`, iconKey: 'categories' },
         {
           label: this.transloco.translate('nav.users'),
           link: `/${lang}/users`,

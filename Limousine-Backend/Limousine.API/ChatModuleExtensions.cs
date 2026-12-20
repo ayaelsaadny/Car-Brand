@@ -2,7 +2,9 @@ using Limousine.API.Errors;
 using Limousine.Application.DTOs;
 using Limousine.Application.Interfaces;
 using Limousine.Application.Services;
+using Limousine.API.Hubs;
 using Limousine.Infrastracture.Chat;
+using Limousine.Infrastracture.Repositories;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 
@@ -26,8 +28,15 @@ namespace Limousine.API
             options.KnowledgeFilePath = Path.Combine(environment.ContentRootPath, options.KnowledgeFile);
             services.AddSingleton(options);
 
-            services.AddSingleton<IChatKnowledgeProvider, ChatKnowledgeProvider>();
+            services.AddSingleton<ChatKnowledgeProvider>(); // faq.json: first import and fallback
+            services.AddSingleton<IChatKnowledgeProvider, DbChatKnowledgeProvider>();
             services.AddScoped<IChatService, ChatService>();
+
+            // Stored conversations + admin hand-off + real-time (SignalR)
+            services.AddScoped<IChatRepository, ChatRepository>();
+            services.AddScoped<IChatConversationService, ChatConversationService>();
+            services.AddScoped<IChatNotifier, SignalRChatNotifier>();
+            services.AddSignalR();
 
             services.AddHttpClient<IChatLlmClient, OpenRouterChatClient>(client =>
             {

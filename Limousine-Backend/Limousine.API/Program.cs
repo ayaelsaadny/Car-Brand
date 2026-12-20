@@ -1,4 +1,5 @@
 using Limousine.API;
+using Limousine.API.Hubs;
 using Limousine.API.Middleware;
 using Limousine.Infrastracture.Data;
 using Limousine.Infrastracture.Data.Seed;
@@ -72,5 +73,6 @@ app.UseAuthorization();
 app.UseRateLimiter();
 
 app.MapControllers();
+app.MapHub<ChatHub>("/hubs/chat");
 
 app.Run();
