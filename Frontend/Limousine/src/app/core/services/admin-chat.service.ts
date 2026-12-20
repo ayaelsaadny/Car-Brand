@@ -35,7 +35,11 @@ export class AdminChatService {
   readonly toast = signal<string | null>(null);
   readonly connected = signal(false);
 
-  /** Conversations waiting for a human (nav badge). */
+  /** Conversations that need attention (nav badge): one per customer, open, with unread messages or waiting for a person. */
+  readonly attentionCount = computed(() => this.conversations().filter(
+    c => c.status !== 'closed' && (c.unreadForAdmin > 0 || c.status === 'waiting_human')).length);
+
+  /** Conversations waiting for a human. */
   readonly waitingCount = computed(() => this.conversations().filter(c => c.status === 'waiting_human').length);
 
   private connection: any = null;

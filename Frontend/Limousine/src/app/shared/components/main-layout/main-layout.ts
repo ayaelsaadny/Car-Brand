@@ -159,7 +159,7 @@ export class MainLayoutComponent implements OnInit {
     const bookingsBadge = this.adminBadgeService.bookingsBadge();
     const reviewsBadge = this.adminBadgeService.reviewsBadge();
     const usersBadge = this.adminBadgeService.usersBadge();
-    const chatWaiting = this.adminChat.waitingCount();
+    const chatWaiting = this.adminChat.attentionCount();
 
     if (isAdmin) {
       return [
