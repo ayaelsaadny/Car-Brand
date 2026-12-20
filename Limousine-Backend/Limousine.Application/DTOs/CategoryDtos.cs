@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace Limousine.Application.DTOs
@@ -16,6 +17,7 @@ namespace Limousine.Application.DTOs
         public DateTime? UpdatedAt { get; set; }
         public int ServicesCount { get; set; }
         public List<ServiceDto>? Services { get; set; }
+        public Dictionary<string, EntityTranslationDto>? Translations { get; set; }
     }
 
     public class CreateCategoryDto

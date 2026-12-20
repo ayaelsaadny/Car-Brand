@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BookingsService, GuestBookingRequest } from '../../../core/services/bookings.service';
+import { CurrencyService } from '../../../core/services/currency.service';
 import { AdminServicesService } from '../../../core/services/admin-services.service';
 import { AdminVehiclesService } from '../../../core/services/admin-vehicles.service';
 import { ServiceItem, Vehicle, BookingRequestItem } from '../../../core/interfaces/api.models';
@@ -26,6 +27,7 @@ export class BookingCreateModalComponent implements OnInit {
   private readonly servicesService = inject(AdminServicesService);
   private readonly vehiclesService = inject(AdminVehiclesService);
   private readonly transloco = inject(TranslocoService);
+  readonly currencyService = inject(CurrencyService);
 
   isOpen = input<boolean>(false);
 
@@ -48,7 +50,7 @@ export class BookingCreateModalComponent implements OnInit {
     pickupLocation: ['', [Validators.required, Validators.maxLength(250)]],
     dropoffLocation: ['', [Validators.required, Validators.maxLength(250)]],
     pickupDateTime: ['', [Validators.required]],
-    numberOfPassengers: [1, [Validators.required, Validators.min(1), Validators.max(50)]],
+    numberOfPassengers: [1, [Validators.required, Validators.min(1), Validators.max(6)]],
     numberOfLuggage: [1, [Validators.required, Validators.min(0), Validators.max(50)]],
     flightNumber: ['', [Validators.maxLength(50)]],
     customerNotes: ['', [Validators.maxLength(1000)]]

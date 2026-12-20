@@ -10,7 +10,7 @@ namespace Limousine.API.Middleware
     {
         public const string LanguageItemKey = "Language";
         public const string DefaultLanguage = "en";
-        public static readonly string[] SupportedLanguages = { "en", "fr" };
+        public static readonly string[] SupportedLanguages = { "en", "fr", "ar" };
 
         private readonly RequestDelegate _next;
 
@@ -28,6 +28,7 @@ namespace Limousine.API.Middleware
             {
                 var val = queryLang.ToString().Trim().ToLowerInvariant();
                 if (val.StartsWith("fr")) resolvedLang = "fr";
+                else if (val.StartsWith("ar")) resolvedLang = "ar";
                 else if (val.StartsWith("en")) resolvedLang = "en";
             }
             // 2. Otherwise check Accept-Language header
@@ -43,6 +44,11 @@ namespace Limousine.API.Middleware
                         resolvedLang = "fr";
                         break;
                     }
+                    if (code.StartsWith("ar"))
+                    {
+                        resolvedLang = "ar";
+                        break;
+                    }
                     if (code.StartsWith("en"))
                     {
                         resolvedLang = "en";
@@ -52,7 +58,7 @@ namespace Limousine.API.Middleware
             }
 
             // Fallback strictly to "en" if not allowed
-            if (resolvedLang != "fr" && resolvedLang != "en")
+            if (resolvedLang != "fr" && resolvedLang != "ar" && resolvedLang != "en")
             {
                 resolvedLang = DefaultLanguage;
             }

@@ -11,6 +11,7 @@ namespace Limousine.Core.Entities
         public string PasswordHash { get; set; } = string.Empty;
         public string? PhoneNumber { get; set; }
         public UserRole Role { get; set; } = UserRole.Customer;
+        public string? AvatarUrl { get; set; }
         public bool IsActive { get; set; } = true;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

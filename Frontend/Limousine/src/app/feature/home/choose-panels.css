@@ -104,3 +104,4 @@
 @media (prefers-reduced-motion: reduce) {
   .landing-page .dest-img, .landing-page .dest-media::before { transition: none; }
 }
+.landing-page .dest-media { display: block; }

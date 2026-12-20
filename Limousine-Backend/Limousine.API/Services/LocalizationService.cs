@@ -24,7 +24,7 @@ namespace Limousine.API.Services
         public string GetMessage(string key, params object[] args)
         {
             var lang = _languageService.CurrentLanguage;
-            if (lang != "fr") lang = "en";
+            if (lang != "fr" && lang != "ar") lang = "en";
 
             var root = GetOrLoadDictionary(lang);
             var value = FindKey(root, key) ?? FindKey(GetOrLoadDictionary("en"), key) ?? key;

@@ -1,4 +1,4 @@
-<div class="bookings-page">
+﻿<div class="bookings-page">
   <!-- Page Header -->
   <header class="page-header">
     <div class="header-content">
@@ -12,13 +12,23 @@
           </svg>
         </div>
         <div>
-          <span class="header-badge">{{ isCustomer() ? ('customer.title' | transloco) : 'Dispatch & Fleet Reservations' }}</span>
+          @if (isCustomer()) {
+            <span class="header-badge">{{ 'customer.title' | transloco }}</span>
+          }
           <h1 class="header-title">{{ 'bookingsPage.title' | transloco }}</h1>
           <p class="header-subtitle">{{ 'bookingsPage.subtitle' | transloco }}</p>
         </div>
       </div>
 
       <div class="header-actions">
+        <button type="button" class="btn-luxury-secondary" (click)="exportCsv()" [disabled]="filteredBookings().length === 0">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>{{ 'common.exportCsv' | transloco }}</span>
+        </button>
+
         <button type="button" class="btn-luxury-secondary" (click)="loadBookings()" [disabled]="loading()">
           <svg class="icon-sm" [class.spin]="loading()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
             <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.19"/>
@@ -28,10 +38,6 @@
 
         @if (isStaff()) {
           <button type="button" class="btn-luxury-primary" (click)="openCreateModal()">
-            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="12" y1="5" x2="12" y2="19"/>
-              <line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
             <span>{{ 'bookingsPage.addBooking' | transloco }}</span>
           </button>
         }
@@ -106,14 +112,14 @@
     </div>
   }
 
-  @if (errorMessage()) {
+  @if ((errorMessage() || errorKey()) && !loadError()) {
     <div class="alert alert-danger">
       <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="10"/>
         <line x1="12" y1="8" x2="12" y2="12"/>
         <line x1="12" y1="16" x2="12.01" y2="16"/>
       </svg>
-      <span>{{ errorMessage() }}</span>
+      <span>{{ errorMessage() || (errorKey()! | transloco) }}</span>
     </div>
   }
 
@@ -197,26 +203,23 @@
   <!-- Table Card -->
   <section class="table-card">
     @if (loading()) {
-      <div class="loading-state">
-        <div class="spinner-luxury"></div>
-        <p class="loading-text">{{ 'common.loading' | transloco }}</p>
-      </div>
+      <app-admin-loading-state variant="table" messageKey="common.loading" />
+    } @else if (loadError()) {
+      <app-admin-error-state
+        messageKey="bookingsPage.errorLoading"
+        [rawMessage]="errorMessage()"
+        (retry)="loadBookings()"
+      />
     } @else if (filteredBookings().length === 0) {
-      <div class="empty-state">
-        <div class="empty-icon-wrap">
-          <svg class="empty-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-            <line x1="16" y1="2" x2="16" y2="6"/>
-            <line x1="8" y1="2" x2="8" y2="6"/>
-            <line x1="3" y1="10" x2="21" y2="10"/>
-          </svg>
-        </div>
-        <h3 class="empty-title">{{ 'bookingsPage.noBookings' | transloco }}</h3>
-        <p class="empty-desc">No reservation requests found matching your query or status selection.</p>
-      </div>
+      <app-admin-empty-state
+        titleKey="bookingsPage.emptyTitle"
+        descriptionKey="bookingsPage.emptyDescription"
+        [actionLabelKey]="isStaff() ? 'bookingsPage.addBooking' : ''"
+        (action)="openCreateModal()"
+      />
     } @else {
       <div class="table-responsive">
-        <table class="data-table">
+        <table class="data-table mobile-cards-table">
           <thead>
             <tr>
               <th>{{ 'bookingsPage.ref' | transloco }} / {{ 'bookingsPage.clientName' | transloco }}</th>
@@ -229,10 +232,10 @@
             </tr>
           </thead>
           <tbody>
-            @for (b of filteredBookings(); track b.id) {
+            @for (b of paginatedBookings(); track b.id) {
               <tr>
                 <!-- Client & Ref -->
-                <td>
+                <td [attr.data-label]="'bookingsPage.clientName' | transloco">
                   <div class="client-cell">
                     <span class="ref-tag">{{ b.bookingReference }}</span>
                     <span class="client-name">{{ b.customerName }}</span>
@@ -241,7 +244,7 @@
                 </td>
 
                 <!-- Service & Vehicle -->
-                <td>
+                <td [attr.data-label]="'bookingsPage.serviceType' | transloco">
                   <div class="service-cell">
                     <span class="service-title">{{ b.serviceName }}</span>
                     @if (b.vehicleName) {
@@ -251,7 +254,7 @@
                 </td>
 
                 <!-- Route -->
-                <td>
+                <td [attr.data-label]="'bookingsPage.route' | transloco">
                   <div class="route-cell">
                     <div class="route-point">
                       <span class="dot dot-from"></span>
@@ -265,7 +268,7 @@
                 </td>
 
                 <!-- Date & Time -->
-                <td>
+                <td [attr.data-label]="'bookingsPage.dateTime' | transloco">
                   <div class="time-cell">
                     <span class="time-date">{{ b.pickupDate || (b.pickupDateTime | date:'mediumDate') }}</span>
                     <span class="time-hour">{{ b.pickupTime || (b.pickupDateTime | date:'shortTime') }}</span>
@@ -273,19 +276,22 @@
                 </td>
 
                 <!-- Price -->
-                <td>
-                  <span class="fare-val">{{ b.estimatedPrice || '—' }} SAR</span>
+                <td [attr.data-label]="'bookingsPage.price' | transloco">
+                  <span class="fare-val">{{ b.estimatedPrice != null ? (b.estimatedPrice + ' ' + currencyService.currency()) : '—' }}</span>
                 </td>
 
                 <!-- Status -->
-                <td>
+                <td [attr.data-label]="'bookingsPage.status' | transloco">
                   <span class="status-badge" [class]="getStatusClass(b.statusName || b.status)">
                     {{ b.statusName || b.status }}
                   </span>
+                  @if (quoteChip(b); as chip) {
+                    <span class="quote-chip" [class.quote-chip--ok]="b.quoteStatus === 'Confirmed'" [class.quote-chip--warn]="b.quoteStatus === 'Expired'">{{ chip }}</span>
+                  }
                 </td>
 
                 <!-- Actions -->
-                <td class="text-right">
+                <td class="text-right" [attr.data-label]="'bookingsPage.actions' | transloco">
                   <div class="action-buttons">
                     <!-- Details Modal Trigger -->
                     <button
@@ -301,6 +307,14 @@
                       </svg>
                     </button>
 
+                    <!-- Admin Action: Send quote (price + email + WhatsApp link) -->
+                    @if (isAdmin() && (b.statusName === 'Pending' || b.status === 1)) {
+                      <button type="button" class="btn-action btn-accept" title="Send quote" (click)="openActionModal(b, 'quote')">
+                        <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                        </svg>
+                      </button>
+                    }
                     <!-- Staff/Admin Action: Accept Pending Booking -->
                     @if (isStaff() && (b.statusName === 'Pending' || b.status === 1)) {
                       <button
@@ -342,27 +356,44 @@
                       </button>
                     }
 
-                    <!-- Admin Action: Copy Single-Use Review Link -->
-                    @if (isAdmin()) {
-                      <button
-                        type="button"
-                        class="btn-action btn-review-link"
-                        [title]="'reviews.admin.generateLinkBtn' | transloco"
-                        (click)="copyReviewLink(b)"
-                      >
-                        @if (copiedReviewBookingId() === b.id) {
-                          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
-                            <polyline points="20 6 9 17 4 12"/>
-                          </svg>
-                        } @else {
+                    <!-- Admin Action: review link (completed bookings only) -->
+                    @if (isAdmin() && isCompleted(b)) {
+                      @let rs = reviewStates()[b.id] || 'None';
+                      <span [class]="'review-chip review-chip--' + rs.toLowerCase()">{{ rt(rs) }}</span>
+                      @if (rs !== 'Reviewed') {
+                        <button
+                          type="button"
+                          class="btn-action btn-review-whatsapp"
+                          [title]="rt('whatsapp')"
+                          [disabled]="reviewBusyId() === b.id"
+                          (click)="sendReviewOnWhatsApp(b)"
+                        >
                           <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                            <path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.2A8.5 8.5 0 1 1 21 11.5z"/>
+                            <path d="M9 8.5c.3 2.6 2.9 5.2 5.5 5.5l1.4-1.4-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/>
                           </svg>
-                        }
-                      </button>
-                    }
+                        </button>
 
+                        <button
+                          type="button"
+                          class="btn-action btn-review-link"
+                          [title]="rt('copy')"
+                          [disabled]="reviewBusyId() === b.id"
+                          (click)="copyReviewLink(b)"
+                        >
+                          @if (copiedReviewBookingId() === b.id) {
+                            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+                              <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                          } @else {
+                            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                            </svg>
+                          }
+                        </button>
+                      }
+                    }
                     <!-- Cancel Action: Available if pending or confirmed -->
                     @if ((b.statusName === 'Pending' || b.statusName === 'Confirmed' || b.status === 1 || b.status === 2)) {
                       <button
@@ -384,6 +415,13 @@
           </tbody>
         </table>
       </div>
+      <app-admin-pagination
+        [totalItems]="filteredBookings().length"
+        [pageSize]="pageSize()"
+        [currentPage]="currentPage()"
+        (pageChange)="currentPage.set($event)"
+        (pageSizeChange)="onPageSizeChange($event)"
+      />
     }
   </section>
 
@@ -400,6 +438,8 @@
     [actionType]="actionModalType()"
     [isOpen]="isActionModalOpen()"
     [isLoading]="actionLoading()"
+    [quoteResult]="quoteResult()"
+    [currency]="currencyService.currency()"
     (confirmed)="onActionConfirmed($event)"
     (closed)="closeActionModal()"
   ></app-booking-action-modal>

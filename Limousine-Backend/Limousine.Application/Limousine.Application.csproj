@@ -15,4 +15,8 @@
     <ProjectReference Include="..\Limousine.Core\Limousine.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.1" />
+  </ItemGroup>
+
 </Project>

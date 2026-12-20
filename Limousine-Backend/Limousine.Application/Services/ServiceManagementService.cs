@@ -1,4 +1,4 @@
-using Limousine.Application.DTOs;
+﻿using Limousine.Application.DTOs;
 using Limousine.Application.Interfaces;
 using Limousine.Core.Entities;
 using Limousine.Core.Interfaces.Repositories;
@@ -61,10 +61,10 @@ namespace Limousine.Application.Services
             {
                 if (catTransLookup.TryGetValue(c.Id, out var transList))
                 {
-                    if (currentLang == "fr")
+                    if (currentLang == "fr" || currentLang == "ar")
                     {
-                        var fr = transList.FirstOrDefault(t => t.LanguageCode == "fr");
-                        if (fr != null && !string.IsNullOrWhiteSpace(fr.Name)) return fr.Name;
+                        var localized = transList.FirstOrDefault(t => t.LanguageCode == currentLang);
+                        if (localized != null && !string.IsNullOrWhiteSpace(localized.Name)) return localized.Name;
                     }
                     var en = transList.FirstOrDefault(t => t.LanguageCode == "en");
                     if (en != null && !string.IsNullOrWhiteSpace(en.Name)) return en.Name;
@@ -160,12 +160,12 @@ namespace Limousine.Application.Services
             {
                 if (serviceTransLookup.TryGetValue(s.Id, out var transList))
                 {
-                    if (currentLang == "fr")
+                    if (currentLang == "fr" || currentLang == "ar")
                     {
-                        var fr = transList.FirstOrDefault(t => t.LanguageCode == "fr");
-                        if (fr != null && !string.IsNullOrWhiteSpace(fr.Name))
+                        var localized = transList.FirstOrDefault(t => t.LanguageCode == currentLang);
+                        if (localized != null && !string.IsNullOrWhiteSpace(localized.Name))
                         {
-                            return (fr.Name, fr.Description ?? s.Description);
+                            return (localized.Name, localized.Description ?? s.Description);
                         }
                     }
                     var en = transList.FirstOrDefault(t => t.LanguageCode == "en");
@@ -189,6 +189,17 @@ namespace Limousine.Application.Services
             {
                 var (svcName, svcDesc) = ResolveServiceText(s);
                 var (svcPage, svcButton) = ResolveServiceExtra(s);
+                var translationsDict = serviceTransLookup.TryGetValue(s.Id, out var sTrans)
+                    ? sTrans
+                        .GroupBy(t => t.LanguageCode)
+                        .ToDictionary(g => g.Key, g => new EntityTranslationDto
+                        {
+                            Name = g.First().Name,
+                            Description = g.First().Description,
+                            PageContent = g.First().PageContent,
+                            ButtonText = g.First().ButtonText
+                        })
+                    : null;
                 return new ServiceDto
                 {
                     Id = s.Id,
@@ -203,13 +214,16 @@ namespace Limousine.Application.Services
                     IsActive = s.IsActive,
                     AllowVehicleSelection = s.AllowVehicleSelection,
                     DisplayOrder = s.DisplayOrder,
+
+                    DurationHours = s.DurationHours,
                     CreatedAt = s.CreatedAt,
                     UpdatedAt = s.UpdatedAt,
         Slug = s.Slug,
         GalleryJson = s.GalleryJson,
                     PageContent = svcPage,
                     ButtonText = svcButton,
-                    TotalBookings = bookingCounts.TryGetValue(s.Id, out var count) ? count : 0
+                    TotalBookings = bookingCounts.TryGetValue(s.Id, out var count) ? count : 0,
+                    Translations = translationsDict
                 };
             }).ToList();
         }
@@ -238,13 +252,22 @@ namespace Limousine.Application.Services
 
             string svcName = service.Name;
             string? svcDesc = service.Description;
-            if (currentLang == "fr")
+            if (currentLang == "fr" || currentLang == "ar")
             {
-                var fr = serviceTranslations.FirstOrDefault(t => t.LanguageCode == "fr");
-                if (fr != null && !string.IsNullOrWhiteSpace(fr.Name))
+                var localized = serviceTranslations.FirstOrDefault(t => t.LanguageCode == currentLang);
+                if (localized != null && !string.IsNullOrWhiteSpace(localized.Name))
                 {
-                    svcName = fr.Name;
-                    svcDesc = fr.Description ?? service.Description;
+                    svcName = localized.Name;
+                    svcDesc = localized.Description ?? service.Description;
+                }
+                else
+                {
+                    var en = serviceTranslations.FirstOrDefault(t => t.LanguageCode == "en");
+                    if (en != null && !string.IsNullOrWhiteSpace(en.Name))
+                    {
+                        svcName = en.Name;
+                        svcDesc = en.Description ?? service.Description;
+                    }
                 }
             }
             else
@@ -261,10 +284,18 @@ namespace Limousine.Application.Services
         string catName = category?.Name ?? string.Empty;
             if (category != null)
             {
-                if (currentLang == "fr")
+                if (currentLang == "fr" || currentLang == "ar")
                 {
-                    var frCat = categoryTranslations.FirstOrDefault(t => t.LanguageCode == "fr");
-                    if (frCat != null && !string.IsNullOrWhiteSpace(frCat.Name)) catName = frCat.Name;
+                    var localizedCat = categoryTranslations.FirstOrDefault(t => t.LanguageCode == currentLang);
+                    if (localizedCat != null && !string.IsNullOrWhiteSpace(localizedCat.Name))
+                    {
+                        catName = localizedCat.Name;
+                    }
+                    else
+                    {
+                        var enCat = categoryTranslations.FirstOrDefault(t => t.LanguageCode == "en");
+                        if (enCat != null && !string.IsNullOrWhiteSpace(enCat.Name)) catName = enCat.Name;
+                    }
                 }
                 else
                 {
@@ -274,6 +305,13 @@ namespace Limousine.Application.Services
             }
 
             var bookingCount = await _unitOfWork.BookingRequests.CountAsync(b => b.ServiceId == service.Id, cancellationToken);
+            var translationsDict = serviceTranslations
+                .GroupBy(t => t.LanguageCode)
+                .ToDictionary(g => g.Key, g => new EntityTranslationDto
+                {
+                    Name = g.First().Name,
+                    Description = g.First().Description
+                });
 
             return new ServiceDto
             {
@@ -289,12 +327,14 @@ namespace Limousine.Application.Services
                 FromLocation = service.FromLocation,
                 ToLocation = service.ToLocation,
                 IsActive = service.IsActive,
+                AllowVehicleSelection = service.AllowVehicleSelection,
                 DisplayOrder = service.DisplayOrder,
+
+                DurationHours = service.DurationHours,
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
         Slug = service.Slug,
         GalleryJson = service.GalleryJson,
-                AllowVehicleSelection = service.AllowVehicleSelection,
                 TotalBookings = bookingCount,
                 Translations = activeOnly == false
                     ? serviceTranslations
@@ -351,6 +391,13 @@ namespace Limousine.Application.Services
                 throw new InvalidOperationException($"A service with the name '{serviceName}' already exists in this category.");
             }
 
+            var wantedSlug = dto.Slug?.Trim().ToLowerInvariant();
+            if (!string.IsNullOrEmpty(wantedSlug) && await _unitOfWork.Repository<Service>()
+                    .FirstOrDefaultAsync(s =>  s.Slug == wantedSlug, cancellationToken) != null)
+            {
+                throw new InvalidOperationException($"The page link '{wantedSlug}' is already used by another service. Change it and save again.");
+            }
+
             var service = new Service
             {
                 CategoryId = dto.CategoryId,
@@ -363,6 +410,7 @@ namespace Limousine.Application.Services
                 IsActive = dto.IsActive,
                 AllowVehicleSelection = dto.AllowVehicleSelection,
                 DisplayOrder = dto.DisplayOrder,
+                DurationHours = dto.DurationHours,
                 CreatedAt = DateTime.UtcNow,
                 UpdatedAt = null,
         Slug = string.IsNullOrWhiteSpace(dto.Slug) ? null : dto.Slug.Trim().ToLowerInvariant(),
@@ -417,6 +465,8 @@ namespace Limousine.Application.Services
                 IsActive = service.IsActive,
                 AllowVehicleSelection = service.AllowVehicleSelection,
                 DisplayOrder = service.DisplayOrder,
+
+                DurationHours = service.DurationHours,
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
         Slug = service.Slug,
@@ -461,6 +511,13 @@ namespace Limousine.Application.Services
                 throw new InvalidOperationException($"Another service with the name '{serviceName}' already exists in this category.");
             }
 
+            var wantedSlug = dto.Slug?.Trim().ToLowerInvariant();
+            if (!string.IsNullOrEmpty(wantedSlug) && await _unitOfWork.Repository<Service>()
+                    .FirstOrDefaultAsync(s => s.Id != id && s.Slug == wantedSlug, cancellationToken) != null)
+            {
+                throw new InvalidOperationException($"The page link '{wantedSlug}' is already used by another service. Change it and save again.");
+            }
+
             service.CategoryId = dto.CategoryId;
             service.Name = serviceName;
             service.Description = serviceDesc;
@@ -474,6 +531,7 @@ namespace Limousine.Application.Services
             service.IsActive = dto.IsActive;
             service.AllowVehicleSelection = dto.AllowVehicleSelection;
             service.DisplayOrder = dto.DisplayOrder;
+            service.DurationHours = dto.DurationHours;
         service.Slug = string.IsNullOrWhiteSpace(dto.Slug) ? null : dto.Slug.Trim().ToLowerInvariant();
         service.GalleryJson = dto.GalleryJson;
             service.UpdatedAt = DateTime.UtcNow;
@@ -530,6 +588,8 @@ namespace Limousine.Application.Services
                 IsActive = service.IsActive,
                 AllowVehicleSelection = service.AllowVehicleSelection,
                 DisplayOrder = service.DisplayOrder,
+
+                DurationHours = service.DurationHours,
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
         Slug = service.Slug,
@@ -565,6 +625,8 @@ namespace Limousine.Application.Services
                 ToLocation = service.ToLocation,
                 IsActive = service.IsActive,
                 DisplayOrder = service.DisplayOrder,
+
+                DurationHours = service.DurationHours,
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
         Slug = service.Slug,
@@ -601,6 +663,8 @@ namespace Limousine.Application.Services
                 ToLocation = service.ToLocation,
                 IsActive = service.IsActive,
                 DisplayOrder = service.DisplayOrder,
+
+                DurationHours = service.DurationHours,
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
         Slug = service.Slug,
@@ -647,6 +711,8 @@ namespace Limousine.Application.Services
                 IsActive = service.IsActive,
                 AllowVehicleSelection = service.AllowVehicleSelection,
                 DisplayOrder = service.DisplayOrder,
+
+                DurationHours = service.DurationHours,
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
         Slug = service.Slug,
@@ -662,7 +728,6 @@ namespace Limousine.Application.Services
 
             if (archiveOnly)
             {
-                // Soft delete / archive: Preserves existing historical bookings automatically
                 service.IsActive = false;
                 service.UpdatedAt = DateTime.UtcNow;
                 _unitOfWork.Repository<Service>().Update(service);
@@ -670,15 +735,29 @@ namespace Limousine.Application.Services
                 return true;
             }
 
-            // Hard delete request: Enforce business rule to protect historical bookings
+            // Permanent delete is blocked only when real bookings reference the service
             var hasBookings = await _unitOfWork.BookingRequests.AnyAsync(b => b.ServiceId == id, cancellationToken);
             if (hasBookings)
             {
-                throw new InvalidOperationException("Cannot permanently delete service with associated historical bookings. Archive/deactivate the service instead.");
+                throw new InvalidOperationException("This service has bookings, so it cannot be permanently deleted. Deactivate it instead.");
             }
 
+            var translations = await _unitOfWork.Repository<ServiceTranslation>()
+                .FindAsync(t => t.ServiceId == id, cancellationToken);
+            foreach (var t in translations)
+            {
+                _unitOfWork.Repository<ServiceTranslation>().Delete(t);
+            }
+
+            var imageUrl = service.ImageUrl;
             _unitOfWork.Repository<Service>().Delete(service);
             await _unitOfWork.CompleteAsync(cancellationToken);
+
+            if (!string.IsNullOrWhiteSpace(imageUrl) && imageUrl.StartsWith("/uploads/services/"))
+            {
+                _fileService.DeleteFile(imageUrl);
+            }
+
             return true;
         }
     }

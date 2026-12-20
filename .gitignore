@@ -3,3 +3,23 @@ obj/
 .vs/
 node_modules/
 .angular/
+
+.vs/
+
+.vs/
+
+*.csproj.user
+
+# local backups
+_backup_*/
+*.bak
+faq-*.txt
+Frontend/Limousine/_backup_*
+Frontend/Limousine/src/app/feature/home/*.bak2
+_code_dump7.txt
+api-log.txt
+
+*.bak
+*.bak2
+_code_dump*.txt
+api-log.txt

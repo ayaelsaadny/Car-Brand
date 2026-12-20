@@ -5,9 +5,12 @@
   flex-direction: column;
   gap: 1.75rem;
   padding: 2rem;
+  width: 100%;
+  min-width: 0;
   max-width: 1400px;
   margin: 0 auto;
   min-height: 100%;
+  box-sizing: border-box;
 }
 
 /* Page Header */
@@ -112,18 +115,19 @@
 /* Stats Strip */
 .stats-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1.15rem;
 }
 
 .stat-card {
   background: #ffffff;
   border: 1px solid #dfe6f1;
   border-radius: 14px;
-  padding: 1.25rem 1.5rem;
+  padding: 1.15rem 1.25rem;
   display: flex;
   align-items: center;
-  gap: 1.15rem;
+  gap: 1rem;
+  min-width: 0;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
@@ -172,14 +176,17 @@
 .stat-data {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  flex: 1;
 }
 
 .stat-label {
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   color: #5b6679;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.01em;
   font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: break-word;
 }
 
 .stat-value {
@@ -187,6 +194,7 @@
   font-weight: 700;
   color: #0a1f44;
   margin-top: 0.2rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .text-amber { color: #fbbf24; }
@@ -340,6 +348,9 @@
 
 /* Table Card */
 .table-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   background: #ffffff;
   border: 1px solid #dfe6f1;
   border-radius: 14px;
@@ -349,7 +360,9 @@
 
 .table-responsive {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .data-table {
@@ -678,3 +691,16 @@
     justify-content: center;
   }
 }
+
+/* Review link status chip + WhatsApp button (admin) */
+.review-chip { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.review-chip--none { background: #eef0f3; color: #5b616b; }
+.review-chip--sent { background: #fff4d6; color: #8a6100; }
+.review-chip--reviewed { background: #dcf6e6; color: #127a45; }
+.review-chip--expired { background: #fde2e4; color: #a4121f; }
+.btn-review-whatsapp { color: #1fa855; }
+
+/* Quote flow chips */
+.quote-chip { display: inline-block; margin-inline-start: 6px; padding: 2px 8px; border-radius: 999px; font-size: .7rem; font-weight: 600; background: #eef1f7; color: #0a1633; white-space: nowrap; }
+.quote-chip--ok { background: #e3f6ea; color: #14683a; }
+.quote-chip--warn { background: #fdeaea; color: #9a1b1b; }

@@ -1,14 +1,19 @@
+
 @if (isOpen() && booking(); as b) {
   <div class="modal-backdrop" (click)="onClose()">
     <div class="modal-dialog" (click)="$event.stopPropagation()">
       <!-- Header -->
       <div class="modal-header">
         <div class="header-title-group">
-          <div class="action-icon" [class.danger]="actionType() === 'reject' || actionType() === 'cancel'" [class.success]="actionType() === 'accept' || actionType() === 'complete'">
+          <div class="action-icon" [class.danger]="actionType() === 'reject' || actionType() === 'cancel'" [class.success]="actionType() === 'accept' || actionType() === 'complete' || actionType() === 'quote'">
             <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               @switch (actionType()) {
                 @case ('accept') {
                   <polyline points="20 6 9 17 4 12"/>
+                }
+                @case ('quote') {
+                  <line x1="22" y1="2" x2="11" y2="13"/>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"/>
                 }
                 @case ('reject') {
                   <line x1="18" y1="6" x2="6" y2="18"/>
@@ -29,6 +34,7 @@
             <h3 class="modal-title">
               @switch (actionType()) {
                 @case ('accept') { {{ 'bookingsPage.accept' | transloco }} }
+                @case ('quote') { Send quote }
                 @case ('reject') { {{ 'bookingsPage.reject' | transloco }} }
                 @case ('complete') { {{ 'bookingsPage.complete' | transloco }} }
                 @case ('cancel') { {{ 'bookingsPage.cancel' | transloco }} }
@@ -46,63 +52,146 @@
         </button>
       </div>
 
-      <!-- Form Body -->
-      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="modal-body">
-        <p class="confirm-prompt">
-          @switch (actionType()) {
-            @case ('accept') { {{ 'bookingsPage.acceptConfirm' | transloco }} }
-            @case ('reject') { {{ 'bookingsPage.rejectPrompt' | transloco }} }
-            @case ('complete') { Confirm marking reservation #{{ b.bookingReference }} as completed? This will finalize the chauffeur itinerary. }
-            @case ('cancel') { {{ 'bookingsPage.cancelPrompt' | transloco }} }
-          }
-        </p>
-
-        @if (actionType() === 'reject' || actionType() === 'cancel') {
-          <div class="form-group">
-            <label class="form-label" for="actionReason">Reason / Justification</label>
-            <textarea
-              id="actionReason"
-              formControlName="reason"
-              rows="2"
-              class="form-control"
-              placeholder="State the reason (e.g. Schedule conflict, capacity full, client request)..."
-            ></textarea>
-          </div>
-        }
-
-        <div class="form-group">
-          <label class="form-label" for="actionNotes">{{ 'bookingsPage.notesLabel' | transloco }}</label>
-          <input
-            id="actionNotes"
-            type="text"
-            formControlName="notes"
-            class="form-control"
-            [placeholder]="'bookingsPage.notesPlaceholder' | transloco"
-          />
-        </div>
-
-        <!-- Footer -->
-        <div class="modal-footer">
-          <button type="button" class="btn-cancel" (click)="onClose()" [disabled]="isLoading()">
-            {{ 'common.cancel' | transloco }}
-          </button>
-          <button
-            type="submit"
-            class="btn-confirm"
-            [class.btn-danger]="actionType() === 'reject' || actionType() === 'cancel'"
-            [class.btn-success]="actionType() === 'accept' || actionType() === 'complete'"
-            [disabled]="isLoading()"
-          >
-            @if (isLoading()) {
-              <svg class="icon-sm spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10" stroke-opacity="0.2"/>
-                <path d="M12 2a10 10 0 0 1 10 10"/>
-              </svg>
+      @if (quoteResult(); as qr) {
+        <!-- ===== Quote sent: link + WhatsApp panel ===== -->
+        <div class="modal-body">
+          <p class="confirm-prompt">
+            @if (qr.emailSent) {
+              Quote saved and emailed to the customer.
+            } @else if (sendMode() === 'email') {
+              Quote saved. {{ qr.emailMessage }}
+              } @else {
+              Quote saved. Send the link to the customer on WhatsApp.
             }
-            <span>Confirm Action</span>
-          </button>
+          </p>
+
+          <div class="form-group">
+            <label class="form-label" for="quoteLink">Customer confirmation link (shown only once)</label>
+            <input id="quoteLink" type="text" class="form-control" [value]="qr.quoteUrl" readonly (focus)="$any($event.target).select()" />
+            <small>Valid until {{ qr.expiresAt | date:'medium' }}. Sending a new quote replaces this link.</small>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-cancel" (click)="copyLink()">
+              {{ copied() ? 'Copied!' : 'Copy link' }}
+            </button>
+            @if (whatsappUrl; as wa) {
+              <a class="btn-confirm btn-success" [href]="wa" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">
+                Send on WhatsApp
+              </a>
+            }
+            <button type="button" class="btn-confirm" (click)="onClose()">Done</button>
+          </div>
         </div>
-      </form>
+      } @else {
+        <!-- Form Body -->
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="modal-body">
+          <p class="confirm-prompt">
+            @switch (actionType()) {
+              @case ('accept') { {{ 'bookingsPage.acceptConfirm' | transloco }} }
+              @case ('quote') { Enter the price, then send it to the customer by email or on WhatsApp. The booking is confirmed only when the customer opens the link and confirms. }
+              @case ('reject') { {{ 'bookingsPage.rejectPrompt' | transloco }} }
+              @case ('complete') { Confirm marking reservation #{{ b.bookingReference }} as completed? This will finalize the chauffeur itinerary. }
+              @case ('cancel') { {{ 'bookingsPage.cancelPrompt' | transloco }} }
+            }
+          </p>
+
+          @if (actionType() === 'reject' || actionType() === 'cancel') {
+            <div class="form-group">
+              <label class="form-label" for="actionReason">Reason / Justification</label>
+              <textarea
+                id="actionReason"
+                formControlName="reason"
+                rows="2"
+                class="form-control"
+                placeholder="State the reason (e.g. Schedule conflict, capacity full, client request)..."
+              ></textarea>
+            </div>
+          }
+
+          @if (showPriceField) {
+            <div class="form-group">
+              <label class="form-label" for="actionPrice">
+                <span>Price ({{ currency() }})</span>
+                <span class="required-star">*</span>
+              </label>
+              <input
+                id="actionPrice"
+                type="number"
+                min="1"
+                step="0.01"
+                formControlName="price"
+                class="form-control"
+                placeholder="Total price for this trip"
+              />
+              @if (b.packageName) {
+                <small>Package: {{ b.packageName }}.</small>
+              }
+              @if (form.get('price')?.touched && (form.get('price')?.invalid || !(form.get('price')?.value > 0))) {
+                <small>Please enter a price greater than 0.</small>
+              }
+            </div>
+          }
+
+          @if (actionType() === 'quote') {
+            <div class="form-group">
+              <label class="form-label" for="quoteLang">Customer language (email and WhatsApp)</label>
+              <select id="quoteLang" formControlName="language" class="form-control">
+                <option value="en">English</option>
+                <option value="fr">Fran&ccedil;ais</option>
+              </select>
+            </div>
+}
+
+          <div class="form-group">
+            <label class="form-label" for="actionNotes">{{ 'bookingsPage.notesLabel' | transloco }}</label>
+            <input
+              id="actionNotes"
+              type="text"
+              formControlName="notes"
+              class="form-control"
+              [placeholder]="'bookingsPage.notesPlaceholder' | transloco"
+            />
+          </div>
+
+          <!-- Footer -->
+          <div class="modal-footer">
+            <button type="button" class="btn-cancel" (click)="onClose()" [disabled]="isLoading()">
+              {{ 'common.cancel' | transloco }}
+            </button>
+            @if (actionType() === 'quote') {
+              <button type="button" class="btn-confirm btn-success" [disabled]="isLoading()" (click)="submitQuote('whatsapp')">
+                Send on WhatsApp
+              </button>
+              <button
+                type="button"
+                class="btn-confirm"
+                [disabled]="isLoading() || !customerHasEmail"
+                [title]="customerHasEmail ? 'Email the quote to the customer' : 'This customer has no real email address'"
+                (click)="submitQuote('email')"
+              >
+                Send email
+              </button>
+            } @else {
+              <button
+              type="submit"
+              class="btn-confirm"
+              [class.btn-danger]="actionType() === 'reject' || actionType() === 'cancel'"
+              [class.btn-success]="actionType() === 'accept' || actionType() === 'complete' || actionType() === 'quote'"
+              [disabled]="isLoading()"
+            >
+              @if (isLoading()) {
+                <svg class="icon-sm spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10" stroke-opacity="0.2"/>
+                  <path d="M12 2a10 10 0 0 1 10 10"/>
+                </svg>
+              }
+              <span>Confirm Action</span>
+            </button>
+            }
+          </div>
+        </form>
+      }
     </div>
   </div>
 }

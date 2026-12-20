@@ -214,3 +214,20 @@
   .landing-page .j-car { transition: none; }
   .landing-page .j-pin.on::after { animation: none; }
 }
+
+/* Packages: duration badge on the road cards */
+.j-meta {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e11d33;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+
+.landing-page .j-card > .j-meta { position: absolute; top: 16px; right: 18px; z-index: 3; margin: 0; font-size: 14px; padding: 6px 14px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+.landing-page .j-row.flip .j-card > .j-meta { right: auto; left: 18px; }

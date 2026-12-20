@@ -12,7 +12,8 @@ namespace Limousine.Infrastracture.Data.Seed
 {
     public static class AppDbContextSeed
     {
-        public static async Task SeedAsync(AppDbContext context, ILogger logger)
+        public static async Task SeedAsync(AppDbContext context, ILogger logger, string? adminPassword = null)
+
         {
             try
             {
@@ -35,42 +36,49 @@ namespace Limousine.Infrastracture.Data.Seed
                     await context.SaveChangesAsync();
                 }
 
-                // 1. Seed Admin Account (admin@admin.com / admin123)
+                // 1. Seed Admin Account (the password comes from configuration: Admin:Password)
                 var adminEmail = "admin@admin.com";
                 var adminUser = await context.ApplicationUsers.FirstOrDefaultAsync(u => u.Email == adminEmail);
                 if (adminUser == null)
                 {
-                    logger.LogInformation("Seeding default Admin account (admin@admin.com)...");
-                    adminUser = new ApplicationUser
+                    if (string.IsNullOrWhiteSpace(adminPassword) || adminPassword.Length < 12 || adminPassword == "admin123")
                     {
-                        FullName = "System Administrator",
-                        Email = adminEmail,
-                        PasswordHash = HashPassword("admin123"),
-                        PhoneNumber = "+1234567890",
-                        Role = UserRole.Admin,
-                        IsActive = true,
-                        CreatedAt = DateTime.UtcNow
-                    };
-
-                    await context.ApplicationUsers.AddAsync(adminUser);
-                    await context.SaveChangesAsync();
-
-                    var adminCustomer = await context.Customers.FirstOrDefaultAsync(c => c.UserId == adminUser.Id);
-                    if (adminCustomer == null)
+                        logger.LogWarning("Admin account NOT created: set a strong 'Admin:Password' (12+ characters) in user-secrets or environment variables.");
+                    }
+                    else
                     {
-                        adminCustomer = new Customer
+                        logger.LogInformation("Seeding default Admin account (admin@admin.com)...");
+                        adminUser = new ApplicationUser
                         {
-                            UserId = adminUser.Id,
-                            FirstName = "System",
-                            LastName = "Administrator",
-                            Email = adminUser.Email,
-                            PhoneNumber = adminUser.PhoneNumber ?? "+1234567890",
-                            Address = "Headquarters",
+                            FullName = "System Administrator",
+                            Email = adminEmail,
+                            PasswordHash = HashPassword(adminPassword),
+                            PhoneNumber = "+1234567890",
+                            Role = UserRole.Admin,
+                            IsActive = true,
                             CreatedAt = DateTime.UtcNow
                         };
 
-                        await context.Customers.AddAsync(adminCustomer);
+                        await context.ApplicationUsers.AddAsync(adminUser);
                         await context.SaveChangesAsync();
+
+                        var adminCustomer = await context.Customers.FirstOrDefaultAsync(c => c.UserId == adminUser.Id);
+                        if (adminCustomer == null)
+                        {
+                            adminCustomer = new Customer
+                            {
+                                UserId = adminUser.Id,
+                                FirstName = "System",
+                                LastName = "Administrator",
+                                Email = adminUser.Email,
+                                PhoneNumber = adminUser.PhoneNumber ?? "+1234567890",
+                                Address = "Headquarters",
+                                CreatedAt = DateTime.UtcNow
+                            };
+
+                            await context.Customers.AddAsync(adminCustomer);
+                            await context.SaveChangesAsync();
+                        }
                     }
                 }
 
@@ -197,6 +205,59 @@ namespace Limousine.Infrastracture.Data.Seed
                     await context.SaveChangesAsync();
                 }
 
+// 4c. Seed the five fleet vehicles
+var fleet = new[]
+{
+    (Name: "Chevrolet Suburban", Make: "Chevrolet", Model: "Suburban", Plate: "LIM-7002", Image: "chevrolet-suburban-main.jpg", IsDefault: true),
+    (Name: "Kia EV9", Make: "Kia", Model: "EV9", Plate: "LIM-7003", Image: "kia-ev9-main.jpg", IsDefault: false),
+    (Name: "Cadillac Lyriq", Make: "Cadillac", Model: "Lyriq", Plate: "LIM-7004", Image: "cadillac-lyriq-main.jpg", IsDefault: false),
+    (Name: "Cadillac Vistiq", Make: "Cadillac", Model: "Vistiq", Plate: "LIM-7005", Image: "cadillac-vistiq-main.jpg", IsDefault: false),
+    (Name: "Cadillac Escalade", Make: "Cadillac", Model: "Escalade", Plate: "LIM-7006", Image: "cadillac-escalade-main.jpg", IsDefault: false)
+};
+
+// Make Chevrolet Suburban the only default vehicle
+var existingVehicles = await context.Vehicles.ToListAsync();
+foreach (var vehicle in existingVehicles)
+{
+    vehicle.IsDefault = false;
+}
+
+foreach (var f in fleet)
+{
+    var vehicle = await context.Vehicles
+        .FirstOrDefaultAsync(v => v.LicensePlate == f.Plate);
+
+    if (vehicle == null)
+    {
+        vehicle = new Vehicle
+        {
+            Name = f.Name,
+            Make = f.Make,
+            Model = f.Model,
+            Year = 2025,
+            LicensePlate = f.Plate,
+            PricePerHour = 0m,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        vehicle.Images.Add(new VehicleImage
+        {
+            ImageUrl = "/images/vehicles/" + f.Image,
+            IsPrimary = true,
+            DisplayOrder = 1,
+            CreatedAt = DateTime.UtcNow
+        });
+
+        await context.Vehicles.AddAsync(vehicle);
+    }
+
+    vehicle.IsDefault = f.IsDefault;
+}
+
+await context.SaveChangesAsync();
+
+
                 // 5. Seed Website Settings
                 if (!await context.WebsiteSettings.AnyAsync())
                 {
@@ -205,19 +266,90 @@ namespace Limousine.Infrastracture.Data.Seed
 
                     var settings = new List<WebsiteSetting>
                     {
-                        new WebsiteSetting { Key = "CompanyName", Value = "Premier Limousine Luxury Fleet", Description = "Company business title", Group = "General" },
-                        new WebsiteSetting { Key = "ContactEmail", Value = "support@limousine.com", Description = "Primary support email address", Group = "Contact" },
-                        new WebsiteSetting { Key = "ContactPhone", Value = "+1 (800) 555-0199", Description = "24/7 Dispatch phone line", Group = "Contact" },
-                        new WebsiteSetting { Key = "Currency", Value = "USD", Description = "Base billing currency", Group = "Billing" },
+                        new WebsiteSetting { Key = "CompanyName", Value = "OUDY Executive Fleet", Description = "Company business title", Group = "General" },
+                        new WebsiteSetting { Key = "ContactEmail", Value = "info@oudylimousine.com", Description = "Primary support email address", Group = "Contact" },
+                        new WebsiteSetting { Key = "BookingNotificationEmail", Value = "info@oudylimousine.com", Description = "Site owner email(s) notified on every new booking (comma-separated)", Group = "Contact" },
+                        new WebsiteSetting { Key = "AdminPortalBaseUrl", Value = "http://localhost:4200", Description = "Base URL of the Admin Portal used in booking notification email links", Group = "General" },
+                        new WebsiteSetting { Key = "ContactPhone", Value = "+1 438 989 1189", Description = "24/7 Dispatch phone line", Group = "Contact" },
+                        new WebsiteSetting { Key = "Currency", Value = "SAR", Description = "Base billing currency", Group = "Billing" },
                         new WebsiteSetting { Key = "DefaultVehicleId", Value = defaultVehicle?.Id.ToString() ?? "1", Description = "System default vehicle ID for single-vehicle operations", Group = "Booking" }
                     };
 
                     await context.WebsiteSettings.AddRangeAsync(settings);
                     await context.SaveChangesAsync();
                 }
+                else
+                {
+                    var existingSettings = await context.WebsiteSettings.ToListAsync();
+                    var legacyUpdates = false;
+                    foreach (var s in existingSettings)
+                    {
+                        if (s.Key == "CompanyName" && s.Value == "Premier Limousine Luxury Fleet")
+                        {
+                            s.Value = "OUDY Executive Fleet";
+                            s.UpdatedAt = DateTime.UtcNow;
+                            legacyUpdates = true;
+                        }
+                        else if (s.Key == "ContactEmail" && (s.Value == "support@limousine.com" || string.Equals(s.Value, "Mo.waheed80@gmail.com", StringComparison.OrdinalIgnoreCase)))
+                        {
+                            s.Value = "info@oudylimousine.com";
+                            s.UpdatedAt = DateTime.UtcNow;
+                            legacyUpdates = true;
+                        }
+                        else if (s.Key == "ContactPhone" && s.Value == "+1 (800) 555-0199")
+                        {
+                            s.Value = "+1 438 989 1189";
+                            s.UpdatedAt = DateTime.UtcNow;
+                            legacyUpdates = true;
+                        }
+                    }
+                    if (legacyUpdates)
+                    {
+                        await context.SaveChangesAsync();
+                    }
+
+                    if (!existingSettings.Any(s => s.Key == "BookingNotificationEmail"))
+                    {
+                        await context.WebsiteSettings.AddAsync(new WebsiteSetting
+                        {
+                            Key = "BookingNotificationEmail",
+                            Value = "info@oudylimousine.com",
+                            Description = "Site owner email(s) notified on every new booking (comma-separated)",
+                            Group = "Contact"
+                        });
+                        await context.SaveChangesAsync();
+                    }
+
+                    if (!existingSettings.Any(s => s.Key == "AdminPortalBaseUrl"))
+                    {
+                        await context.WebsiteSettings.AddAsync(new WebsiteSetting
+                        {
+                            Key = "AdminPortalBaseUrl",
+                            Value = "http://localhost:4200",
+                            Description = "Base URL of the Admin Portal used in booking notification email links",
+                            Group = "General"
+                        });
+                        await context.SaveChangesAsync();
+                    }
+                }
+
+                // 5b. Add-only: contact keys used by the website (adds only what is missing, never overwrites)
+                var requiredContactSettings = new[]
+                {
+    new WebsiteSetting { Key = "WhatsAppNumber", Value = "12638999998", Description = "WhatsApp number, country code + digits only (no + or spaces)", Group = "Contact" }
+};
+
+                foreach (var required in requiredContactSettings)
+                {
+                    if (!await context.WebsiteSettings.AnyAsync(s => s.Key == required.Key))
+                    {
+                        context.WebsiteSettings.Add(required);
+                    }
+                }
+                await context.SaveChangesAsync();
 
                 // 4b. Add-only seed for the public website sections and services
-            await ServiceContentSeed.SeedAsync(context, logger);
+                await ServiceContentSeed.SeedAsync(context, logger);
 
             // 5. Seed Category & Service Translations (en & fr)
                 var allCategories = await context.Categories.ToListAsync();
@@ -260,6 +392,33 @@ namespace Limousine.Infrastracture.Data.Seed
                             Description = frDesc
                         });
                     }
+
+                    if (!await context.CategoryTranslations.AnyAsync(t => t.CategoryId == cat.Id && t.LanguageCode == "ar"))
+                    {
+                        var arName = cat.Name switch
+                        {
+                            "Airport Transfer" => "توصيل المطار",
+                            "Corporate Travel" => "تنقلات رجال الأعمال",
+                            "Special Events & VIP" => "المناسبات الخاصة وكبار الشخصيات",
+                            "Corporate Transportation" => "النقل التنفيذي للشركات",
+                            _ => cat.Name
+                        };
+                        var arDesc = cat.Description switch
+                        {
+                            "Punctual, stress-free transfers to and from international and private airports." => "رحلات دقيقة ومريحة من وإلى المطارات الدولية والخاصة.",
+                            "Executive transportation for business meetings, conferences, and roadshows." => "خدمة نقل تنفيذية لاجتماعات الأعمال والمؤتمرات والجولات الرسمية.",
+                            "Luxury chauffeur service for galas, weddings, and exclusive private celebrations." => "خدمة سائق خاص فاخرة للحفلات والمناسبات الخاصة وكبار الشخصيات.",
+                            _ => cat.Description
+                        };
+
+                        await context.CategoryTranslations.AddAsync(new CategoryTranslation
+                        {
+                            CategoryId = cat.Id,
+                            LanguageCode = "ar",
+                            Name = arName,
+                            Description = arDesc
+                        });
+                    }
                 }
                 await context.SaveChangesAsync();
 
@@ -300,6 +459,32 @@ namespace Limousine.Infrastracture.Data.Seed
                             LanguageCode = "fr",
                             Name = frName,
                             Description = frDesc
+                        });
+                    }
+
+                    if (!await context.ServiceTranslations.AnyAsync(t => t.ServiceId == srv.Id && t.LanguageCode == "ar"))
+                    {
+                        var arName = srv.Name switch
+                        {
+                            "VIP Airport Meet & Greet" => "استقبال VIP في المطار",
+                            "Executive Hourly Chauffeur" => "سائق تنفيذي بالساعة",
+                            "Executive Boardroom Chauffeur" => "سائق تنفيذي لمجالس الإدارة",
+                            _ => srv.Name
+                        };
+                        var arDesc = srv.Description switch
+                        {
+                            "Premium curb-side or gate meet-and-greet with flight tracking and luggage assistance." => "استقبال فاخر عند البوابة أو الصالة مع متابعة الرحلة والمساعدة في الأمتعة.",
+                            "Dedicated executive chauffeur by the hour for seamless point-to-point business travel." => "سائق تنفيذي مخصص بالساعة لتنقلات الأعمال السلسة بين الوجهات.",
+                            "Dedicated discreet chauffeur service for VIP executives and corporate delegations." => "خدمة سائق خاص بخصوصية عالية لكبار التنفيذيين والوفود الرسمية.",
+                            _ => srv.Description
+                        };
+
+                        await context.ServiceTranslations.AddAsync(new ServiceTranslation
+                        {
+                            ServiceId = srv.Id,
+                            LanguageCode = "ar",
+                            Name = arName,
+                            Description = arDesc
                         });
                     }
                 }

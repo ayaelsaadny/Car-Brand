@@ -12,7 +12,7 @@
   </div>
 
   <!-- 1. Header Navigation -->
-  <header class="public-navbar" id="top" [class.solid]="scrolled() || view() !== 'home' || megaOpen() || bizOpen() || isMobileMenuOpen()">
+  <header class="public-navbar" id="top" [class.solid]="scrolled() || view() !== 'home' || megaOpen() || isMobileMenuOpen()">
     <div class="nav-container">
       <div class="brand">
         <a [routerLink]="['/' + langService.currentLang()]" class="brand-link">
@@ -46,19 +46,8 @@
           </div>
         </div>
 
-        <!-- For Business dropdown (4 pages) -->
-        <div class="nav-item has-dd" (click)="$event.stopPropagation()">
-          <button type="button" class="nav-link nav-link-dd" [class.active]="bizOpen() || isBizView()"
-                  (click)="toggleBiz()" aria-haspopup="true" [attr.aria-expanded]="bizOpen()">
-            {{ 'nav.forBusiness' | transloco }}
-            <svg class="dd-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-          </button>
-          <div class="dd-panel" [class.open]="bizOpen()">
-            <a *ngFor="let it of businessItems" [routerLink]="link(it.view)" class="dd-link" (click)="closeNav()">{{ it.title || (it.titleKey | transloco) }}</a>
-          </div>
-        </div>
-
         <a [routerLink]="link('help')" class="nav-link" [class.active]="view() === 'help'" (click)="closeNav()">{{ 'nav.help' | transloco }}</a>
+        <a [routerLink]="link('terms')" class="nav-link" [class.active]="view() === 'terms'" (click)="closeNav()">{{ langService.currentLang() === 'fr' ? 'Conditions générales' : 'Terms & Conditions' }}</a>
         <a href="#contact" class="nav-link" (click)="goTo('contact', $event)">{{ 'nav.contactUs' | transloco }}</a>
       </nav>
 
@@ -151,16 +140,8 @@
             </div>
           </div>
 
-          <div class="m-group">
-            <button type="button" class="m-link m-toggle" [class.open]="mobileSection() === 'business'" (click)="toggleMobileSection('business')">
-              <span>{{ 'nav.forBusiness' | transloco }}</span><svg class="dd-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            <div class="m-sub" [class.open]="mobileSection() === 'business'">
-              <a *ngFor="let it of businessItems" [routerLink]="link(it.view)" class="m-sublink" (click)="closeNav()">{{ it.title || (it.titleKey | transloco) }}</a>
-            </div>
-          </div>
-
           <a [routerLink]="link('help')" class="m-link" (click)="closeNav()">{{ 'nav.help' | transloco }}</a>
+          <a [routerLink]="link('terms')" class="m-link" (click)="closeNav()">{{ langService.currentLang() === 'fr' ? 'Conditions générales' : 'Terms & Conditions' }}</a>
           <a href="#contact" class="m-link" (click)="goTo('contact', $event)">{{ 'nav.contactUs' | transloco }}</a>
         </nav>
       </div>
@@ -292,14 +273,6 @@
         <div class="sec-head" reveal>
           <h2 class="sec-title">{{ 'reviews.title' | transloco }}</h2>
         </div>
-        @if (completedBooking()) {
-          <div class="reviews-action-side">
-            <button type="button" class="btn btn-gold btn-sm write-review-action-btn" (click)="rateCompletedBooking()">
-              <span class="gold-star">★</span>
-              <span>{{ 'reviews.rateJourneyBtn' | transloco }}</span>
-            </button>
-          </div>
-        }
       </div>
 
       <div class="reviews-viewport" (mouseenter)="pauseReviews()" (mouseleave)="resumeReviews()" *ngIf="reviews().length > 0">
@@ -386,11 +359,11 @@
           <p>{{ 'contactSection.desc' | transloco }}</p>
 
           <div class="contact-items">
-            <a class="contact-row" href="tel:+14389891189">
+            <a class="contact-row" [href]="contact.phoneHref">
               <span class="contact-icon"><svg class="icon-outline icon-outline-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span>
               <div>
                 <small>{{ 'contactSection.phone' | transloco }}</small>
-                <strong>+1 438 989 1189</strong>
+                <strong>{{ contact.phone }}</strong>
               </div>
             </a>
 
@@ -398,7 +371,7 @@
               <span class="contact-icon"><svg class="icon-outline icon-outline-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M9 8.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-.8.8a3.5 3.5 0 0 1-1.5-1.5l.8-.8-1-2L9 8.5z"/></svg></span>
               <div>
                 <small>{{ 'contactSection.whatsapp' | transloco }}</small>
-                <strong>&#64;{{ contact.whatsappUser }}</strong>
+                <strong>{{ contact.whatsappDisplay }}</strong>
               </div>
             </a>
 
@@ -424,22 +397,34 @@
   </ng-container>
 
   <!-- Sub pages : dark title band + photo cards (not used by the Help page) -->
-  <ng-container *ngIf="view() !== 'home' && view() !== 'help' && view() !== 'billing'">
-    <section class="page-hero" reveal="fade">
+  <ng-container *ngIf="view() !== 'home' && view() !== 'help' && view() !== 'billing' && view() !== 'terms'">
+    <section class="page-hero" reveal="fade" *ngIf="!currentItem()?.packageId">
       <h1>{{ pageTitle() || (pageTitleKey() | transloco) }}</h1>
     </section>
 
-    <section class="section page-section">
+    <section class="section page-section" [style.padding-top.px]="currentItem()?.packageId ? 107 : null">
       <div class="container">
         <!-- Service page (Airport / City-to-City / VIP): intro (text + photo) and an elegant booking form -->
         <ng-container *ngIf="isBookable() && currentItem() as it">
-          <section class="svc-intro" reveal>
+          <app-package-page *ngIf="it.packageId" [title]="it.title || ''" [serviceTitle]="it.serviceTitle || ''" [duration]="it.meta || ''" [intro]="pageText(it)" [photos]="it.photos || []" [blocks]="it.details || []" [buttonText]="it.buttonText || ('common.bookNow' | transloco)" [backLabel]="packageBack()?.label || ''" [backLink]="packageBack() ? link(packageBack()!.view) : null" [lang]="langService.currentLang()" (book)="scrollToBooking($event)"></app-package-page>
+
+          <section class="svc-intro" reveal *ngIf="!it.packageId">
             <div class="svc-intro-text">
               <h2>{{ it.title || (it.titleKey | transloco) }}</h2>
+              <p class="pkg-duration" *ngIf="it.meta">{{ it.meta }}</p>
               <p>{{ pageText(it) }}</p>
+              <div class="pkg-details" *ngIf="it.details?.length">
+                <div class="pkg-block" *ngFor="let blk of it.details">
+                  <h3 *ngIf="blk.title">{{ blk.title }}</h3>
+                  <ul>
+                    <li *ngFor="let line of blk.items">{{ line }}</li>
+                  </ul>
+                </div>
+              </div>
               <div class="detail-actions">
                 <a href="#booking" class="svc-btn detail-btn" (click)="scrollToBooking($event)">{{ it.buttonText || ('common.bookNow' | transloco) }}</a>
                 <a *ngIf="parentGroup() as pg" [routerLink]="link(pg.key)" class="detail-back">← {{ pg.title || (pg.titleKey | transloco) }}</a>
+                <a *ngIf="!parentGroup() && packageBack() as pb" [routerLink]="link(pb.view)" class="detail-back">← {{ pb.label }}</a>
               </div>
             </div>
             <div class="svc-intro-img">
@@ -489,20 +474,34 @@
                   <span>{{ 'bookingForm.name' | transloco }} <i>*</i></span>
                   <input type="text" name="name" [(ngModel)]="booking.name" required autocomplete="name">
                 </label>
-                <label class="bk-field span3">
-                  <span>{{ 'bookingForm.email' | transloco }}</span>
-                  <input type="email" name="email" [(ngModel)]="booking.email" autocomplete="email">
-                </label>
+               <label class="bk-field span3">
+  <span>{{ 'bookingForm.email' | transloco }} <i>*</i></span>
+  <input type="email" name="email" [(ngModel)]="booking.email" required autocomplete="email">
+</label>
 
                 <label class="bk-field span3">
                   <span>{{ 'bookingForm.phone' | transloco }} <i>*</i></span>
-                  <input type="tel" name="phone" [(ngModel)]="booking.phone" placeholder="+1 647 952 5412" required autocomplete="tel" (blur)="onBookingPhoneBlur()">
+                  <input type="tel" name="phone" [(ngModel)]="booking.phone" placeholder="+1 263 899 9998" required autocomplete="tel" (blur)="onBookingPhoneBlur()">
                   <small class="bk-error" *ngIf="bookingPhoneError()">{{ 'auth.phoneInvalid' | transloco }}</small>
                 </label>
                 <label class="bk-field span3">
                   <span>{{ 'bookingForm.service' | transloco }}</span>
-                  <input type="text" class="bk-readonly" name="service" [value]="it.title || (it.titleKey | transloco)" readonly>
+                  <input type="text" class="bk-readonly" name="service" [value]="it.serviceTitle || it.title || (it.titleKey | transloco)" readonly>
                 </label>
+                <label class="bk-field span3" *ngIf="it.packageId">
+                  <span>{{ langService.currentLang() === 'fr' ? 'Forfait' : 'Package' }}</span>
+                  <input type="text" class="bk-readonly" name="package" [value]="it.title + ' (' + it.meta + ')'" readonly>
+                </label>
+                <div class="bk-field span6 bk-packages" *ngIf="!it.packageId && servicePackages().length > 0">
+                  <span>{{ langService.currentLang() === 'fr' ? 'Choisissez votre forfait' : 'Choose your package' }} <i>*</i></span>
+                  <div class="bk-pkg-list">
+                    <label class="bk-pkg-option" *ngFor="let p of servicePackages()" [class.active]="booking.packageId === p.id">
+                      <input type="radio" name="packageId" [value]="p.id" [(ngModel)]="booking.packageId" required>
+                      <strong>{{ p.name }}</strong>
+                      <small>{{ p.durationHours }} h</small>
+                    </label>
+                  </div>
+                </div>
 
                 <!-- Pickup + Drop-off -->
                 <label class="bk-field span3">
@@ -514,15 +513,15 @@
                   <input type="text" name="to" [(ngModel)]="booking.to" required>
                 </label>
 
-                <!-- Optional stops along the way -->
+                <!-- Optional stops along the way (if a stop is added, it must be filled) -->
                 <div class="bk-field span6 bk-stops">
                   <span>{{ 'bookingForm.stopsLabel' | transloco }}</span>
                   <small class="bk-hint">{{ 'bookingForm.stopsHint' | transloco }}</small>
 
                   <div class="bk-stop-row" *ngFor="let s of booking.stops; let i = index">
                     <span class="bk-stop-num" aria-hidden="true">{{ i + 1 }}</span>
-                    <input type="text" [name]="'stop' + i" [(ngModel)]="s.value"
-                           [placeholder]="'bookingForm.stopPlaceholder' | transloco">
+                   <input type="text" [name]="'stop' + i" [(ngModel)]="s.value" required
+       [placeholder]="'bookingForm.stopPlaceholder' | transloco">
                     <button type="button" class="bk-stop-remove" (click)="removeStop(i)"
                             [attr.aria-label]="'bookingForm.removeStop' | transloco">×</button>
                   </div>
@@ -534,13 +533,13 @@
                 </div>
 
                 <label class="bk-field span3">
-                  <span>{{ 'bookingForm.date' | transloco }}</span>
-                  <input type="date" name="date" [(ngModel)]="booking.date" [min]="minDate">
-                </label>
-                <label class="bk-field span3">
-                  <span>{{ 'bookingForm.time' | transloco }}</span>
-                  <input type="time" name="time" [(ngModel)]="booking.time">
-                </label>
+  <span>{{ 'bookingForm.date' | transloco }} <i>*</i></span>
+  <input type="date" name="date" [(ngModel)]="booking.date" [min]="minDate" required>
+</label>
+<label class="bk-field span3">
+  <span>{{ 'bookingForm.time' | transloco }} <i>*</i></span>
+  <input type="time" name="time" [(ngModel)]="booking.time" required>
+</label>
 
                 <!-- Passengers: adults / children / infants -->
                 <div class="bk-field span6 bk-pax">
@@ -554,7 +553,7 @@
                     <div class="bk-counter">
                       <button type="button" (click)="changeCount(p.key, -1)" [disabled]="booking[p.key] <= p.min" aria-label="-">−</button>
                       <output>{{ booking[p.key] }}</output>
-                      <button type="button" (click)="changeCount(p.key, 1)" [disabled]="booking[p.key] >= 10" aria-label="+">+</button>
+                      <button type="button" (click)="changeCount(p.key, 1)" [disabled]="totalPassengers() >= 6" aria-label="+">+</button>
                     </div>
                   </div>
 
@@ -582,22 +581,54 @@
                   </div>
                 </div>
 
+                <div class="bk-field span6 bk-pax">
+                  <span>{{ 'bookingForm.luggage' | transloco }}</span>
+                  <div class="bk-pax-row">
+                    <div class="bk-pax-info">
+                      <strong>{{ 'bookingForm.bigBags' | transloco }}</strong>
+                      <small>{{ 'bookingForm.bigBagsHint' | transloco }}</small>
+                    </div>
+                    <div class="bk-counter">
+                      <button type="button" (click)="changeBags('bigBags', -1)" [disabled]="booking.bigBags <= 0" aria-label="-">−</button>
+                      <output>{{ booking.bigBags }}</output>
+                      <button type="button" (click)="changeBags('bigBags', 1)" [disabled]="booking.bigBags >= 6" aria-label="+">+</button>
+                    </div>
+                  </div>
+                  <div class="bk-pax-row">
+                    <div class="bk-pax-info">
+                      <strong>{{ 'bookingForm.smallBags' | transloco }}</strong>
+                      <small>{{ 'bookingForm.smallBagsHint' | transloco }}</small>
+                    </div>
+                    <div class="bk-counter">
+                      <button type="button" (click)="changeBags('smallBags', -1)" [disabled]="booking.smallBags <= 0" aria-label="-">−</button>
+                      <output>{{ booking.smallBags }}</output>
+                      <button type="button" (click)="changeBags('smallBags', 1)" [disabled]="booking.smallBags >= 6" aria-label="+">+</button>
+                    </div>
+                  </div>
+                </div>
+
                 <label class="bk-field span6">
-                  <span>{{ 'bookingForm.message' | transloco }}</span>
-                  <textarea name="message" rows="4" [(ngModel)]="booking.message"></textarea>
+                  <span>{{ 'bookingForm.message' | transloco }} </span>
+                  <textarea name="message" rows="4" [(ngModel)]="booking.message" ></textarea>
                 </label>
               </div>
 
+               <p class="bk-form-error" role="alert" *ngIf="bf.submitted && bf.invalid">
+                {{ 'bookingForm.fillAll' | transloco }}
+              </p>
+
+              
               <button type="submit" class="bk-submit">
                 {{ 'bookingForm.send' | transloco }}
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
               </button>
               <p class="bk-note">{{ 'bookingForm.note' | transloco }}</p>
+              <p class="bk-note">{{ langService.currentLang() === 'fr' ? 'En réservant, vous acceptez nos' : 'By booking, you agree to our' }} <a [routerLink]="link('terms')" target="_blank">{{ langService.currentLang() === 'fr' ? 'conditions générales' : 'Terms & Conditions' }}</a>.</p>
             </form>
           </section>
         </ng-container>
 
-        <!-- Other single pages (business pages) -->
+        <!-- Other single pages -->
         <div class="detail-wrap" reveal *ngIf="!isBookable() && currentItem() as it">
           <ng-container *ngIf="view() !== 'montreal'">
             <!-- SLIDER: one photo (image) or many (images) -->
@@ -608,12 +639,20 @@
               <h2>{{ it.title || (it.titleKey | transloco) }}</h2>
               <p>{{ it.desc || (it.descKey | transloco) }}</p>
               <div class="detail-actions">
-                <button type="button" class="svc-btn detail-btn" (click)="openAuthModal('login')">{{ 'common.bookNow' | transloco }}</button>
-                <a *ngIf="!isBizView() && parentGroup() as pg" [routerLink]="link(pg.key)" class="detail-back">← {{ pg.title || (pg.titleKey | transloco) }}</a>
-                <a href="#top" class="detail-back" *ngIf="isBizView()" (click)="goTo('top', $event)">← {{ 'nav.home' | transloco }}</a>
+                <button type="button" class="svc-btn detail-btn" (click)="openAuthModal('login')">{{ 'common.detailSignIn' | transloco }}</button>
+                <a *ngIf="parentGroup() as pg" [routerLink]="link(pg.key)" class="detail-back">← {{ pg.title || (pg.titleKey | transloco) }}</a>
               </div>
             </div>
           </ng-container>
+        </div>
+
+        <!-- Packages (trips) of this service: intro, then the road with one card per package -->
+        <h2 class="tour-section-title" *ngIf="packageJourney().length > 0">{{ langService.currentLang() === 'fr' ? 'Découvrez Montréal avec OUDY' : 'Discover Montréal with OUDY' }}</h2>
+        <div class="tour-intro" *ngIf="packageJourney().length > 0">
+          <p class="tour-intro-lead">{{ langService.currentLang() === 'fr' ? 'Votre ville, votre voyage, votre expérience.' : 'Your city, your journey, your experience.' }}</p>
+          <p>{{ langService.currentLang() === 'fr' ? 'Découvrez le charme, l’histoire, la culture et la beauté de Montréal avec les visites touristiques privées OUDY.' : 'Discover the charm, history, culture and beauty of Montréal with OUDY’s private sightseeing tours.' }}</p>
+          <p>{{ langService.currentLang() === 'fr' ? 'Des rues du Vieux-Montréal, au charme européen si particulier, aux vues panoramiques à couper le souffle depuis le mont Royal, nous vous proposons une expérience touristique qui allie confort, intimité et luxe.' : 'From Montréal’s charming old streets with their distinctive European character to the breathtaking panoramic views from Mount Royal, we offer a sightseeing experience that combines comfort, privacy and luxury.' }}</p>
+          <p>{{ langService.currentLang() === 'fr' ? 'Que vous disposiez de deux heures ou d’une journée entière, profitez de la découverte de la ville avec un chauffeur privé, lors d’un voyage conçu pour vous offrir une expérience unique et des souvenirs inoubliables.' : 'Whether you have two hours or a full day, enjoy discovering the city with a private chauffeur, on a journey designed to give you a special experience and memories you won’t forget.' }}</p>
         </div>
 
         <!-- Journey: road + pins + car (service pages).
@@ -658,6 +697,10 @@
   <app-image-slider [image]="it.image"></app-image-slider>
 </span>
               </span>
+              <span class="j-best" *ngIf="it.packageId && it.meta && (it.meta + '').replace(' ', '').toLowerCase().startsWith('4h')">
+  <span>{{ langService.currentLang() === 'fr' ? 'Meilleure vente' : 'Best seller' }}</span>
+</span>
+              <span class="j-meta" *ngIf="it.meta">{{ it.meta }}</span>
               <span class="j-glass">
                 <h3 class="j-title">{{ it.title || (it.titleKey | transloco) }}</h3>
                 <p class="j-desc">{{ it.desc || (it.descKey | transloco) }}</p>
@@ -671,7 +714,24 @@
         </div>
 
         <!-- Montréal: real services from your API -->
-        <div class="svc-grid two" *ngIf="view() === 'montreal'">
+        <ng-container *ngIf="view() === 'montreal'">
+          <section class="tour-section" *ngFor="let sec of montrealSections()">
+            <h2 class="tour-section-title">{{ tourSectionTitle(sec.hours) }}</h2>
+            <div class="tour-grid" [class.single]="sec.items.length === 1">
+              <a *ngFor="let s of sec.items" class="tour-card" [routerLink]="tourLink(s)">
+                <span class="tour-bg" [style.background-image]="tourImage(s) ? 'url(' + tourImage(s) + ')' : null"></span>
+                <span class="tour-shade"></span>
+                <span class="tour-badge">{{ sec.hours }}H</span>
+                <span class="tour-body">
+                  <h3>{{ s.name }}</h3>
+                  <p>{{ s.description }}</p>
+                  <span class="tour-more">{{ s.buttonText || ('megaMenu.readMore' | transloco) }} &rarr;</span>
+                </span>
+              </a>
+            </div>
+          </section>
+        </ng-container>
+        <div class="svc-grid two" *ngIf="view() === 'montreal' && montrealSections().length === 0 && packageJourney().length === 0">
           <article *ngFor="let s of montrealServices(); let i = index" class="svc-card" reveal="zoom" revealTilt [revealDelay]="i * 120">
             <div class="svc-media" [style.background-image]="(s.imageUrl || s.image) ? 'url(' + (s.imageUrl || s.image) + ')' : null"></div>
             <div class="svc-shade"></div>
@@ -681,12 +741,12 @@
               <p class="svc-desc">{{ s.description }}</p>
               <div class="svc-footer">
                 <button type="button" class="svc-btn" (click)="openAuthModal('login')">{{ 'servicesSection.bookService' | transloco }} →</button>
-                <div class="svc-price" *ngIf="s.price"><strong>{{ s.price | number:'1.2-2' }}</strong> <small>{{ 'common.currency' | transloco }}</small></div>
+                <div class="svc-price" *ngIf="s.price"><strong>{{ s.price | number:'1.2-2' }}</strong> <small>{{ currencyService.currency() }}</small></div>
               </div>
             </div>
           </article>
         </div>
-        <div *ngIf="view() === 'montreal' && montrealServices().length === 0" class="loading-state"><p>{{ 'servicesSection.noServices' | transloco }}</p></div>
+        <div *ngIf="view() === 'montreal' && montrealSections().length === 0 && montrealServices().length === 0 && packageJourney().length === 0" class="loading-state"><p>{{ 'servicesSection.noServices' | transloco }}</p></div>
       </div>
     </section>
 
@@ -698,9 +758,13 @@
     <app-help [whatsappUrl]="contact.whatsappUrl" [email]="contact.email" [billingLink]="link('billing')" />
   </ng-container>
 
+  <ng-container *ngIf="view() === 'terms'">
+    <app-terms [lang]="langService.currentLang()" />
+  </ng-container>
+
   <!-- Billing page -->
   <ng-container *ngIf="view() === 'billing'">
-    <app-billing [whatsappUrl]="contact.whatsappUrl" [email]="contact.email" />
+    <app-billing />
   </ng-container>
 
   <!-- The 6 feature cards (used on the home page and on all sub pages) -->
@@ -762,6 +826,7 @@
           <a [routerLink]="link('experiences')">{{ 'megaMenu.experiences' | transloco }}</a>
           <a [routerLink]="link('help')">{{ 'nav.help' | transloco }}</a>
           <a [routerLink]="link('billing')">{{ 'nav.billing' | transloco }}</a>
+          <a [routerLink]="link('terms')">{{ langService.currentLang() === 'fr' ? 'Conditions générales' : 'Terms & Conditions' }}</a>
           <a href="#contact" (click)="goTo('contact', $event)">{{ 'nav.contactUs' | transloco }}</a>
           <a [routerLink]="['/' + langService.currentLang() + '/dashboard']">{{ 'nav.dashboard' | transloco }}</a>
         </div>
@@ -773,16 +838,15 @@
           <a [routerLink]="link('cityToCity')">{{ 'megaMenu.cityToCity' | transloco }}</a>
           <a [routerLink]="link('vip')">{{ 'megaMenu.vip' | transloco }}</a>
           <a [routerLink]="link('montreal')">{{ 'megaMenu.montrealTitle' | transloco }}</a>
-          <a [routerLink]="link('bizOverview')">{{ 'nav.forBusiness' | transloco }}</a>
         </div>
       </div>
 
       <div class="footer-col" reveal [revealDelay]="330">
         <h4>{{ 'footer.contact' | transloco }}</h4>
         <div class="footer-links footer-contact">
-          <a href="tel:+14389891189">
+         <a [href]="contact.phoneHref">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
-            <span>+1 438 989 1189</span>
+            <span>{{ contact.phone }}</span>
           </a>
         
 <a [href]="contact.whatsappUrl" target="_blank" rel="noopener">
@@ -794,7 +858,7 @@
     aria-hidden="true">
     <path d="M20.52 3.48A11.78 11.78 0 0 0 12.04 0C5.45 0 .09 5.36.09 11.95c0 2.11.55 4.17 1.6 5.99L0 24l6.22-1.63a11.9 11.9 0 0 0 5.81 1.48h.01c6.59 0 11.95-5.36 11.95-11.95a11.87 11.87 0 0 0-3.47-8.42ZM12.04 21.8a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.69.97.98-3.6-.23-.37a9.83 9.83 0 0 1-1.51-5.26c0-5.44 4.43-9.87 9.88-9.87a9.8 9.8 0 0 1 6.98 2.89 9.8 9.8 0 0 1 2.89 6.99c0 5.44-4.43 9.87-9.88 9.87Zm5.42-7.39c-.3-.15-1.77-.87-2.05-.97-.28-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.67-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.71.63.72.23 1.37.2 1.88.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/>
   </svg>
-  <span>{{ 'footer.chatNow' | transloco }}</span>
+  <span>{{ contact.whatsappDisplay }}</span>
 </a>
 
           <a [href]="'mailto:' + contact.email">

@@ -17,7 +17,7 @@ export class LanguageService {
   private readonly document = inject(DOCUMENT);
 
   readonly currentLang = signal<SupportedLanguage>(this.detectInitialLanguage());
-  readonly dir = computed<'ltr'>(() => 'ltr');
+  readonly dir = computed<'rtl' | 'ltr'>(() => 'ltr');
 
   constructor() {
     // Synchronize document attributes and Transloco active language on start
@@ -67,7 +67,7 @@ export class LanguageService {
       const query = urlSegments[1] ? `?${urlSegments[1]}` : '';
 
       const parts = pathname.split('/').filter(Boolean);
-      if (parts.length > 0 && (parts[0] === 'en' || parts[0] === 'fr')) {
+      if (parts.length > 0 && (parts[0] === 'en' || parts[0] === 'fr' || parts[0] === 'ar')) {
         parts[0] = validated;
       } else {
         parts.unshift(validated);
@@ -81,7 +81,7 @@ export class LanguageService {
   }
 
   /**
-   * Validate language; strictly allows only 'en' or 'fr', falling back to 'en'.
+   * Validate language; allows 'en' or 'fr', falling back to 'en'.
    */
   validateLanguage(lang: string | null | undefined): SupportedLanguage {
     if (lang === 'fr') return 'fr';

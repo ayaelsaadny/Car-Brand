@@ -23,6 +23,13 @@ export class AdminBadgeService {
   readonly reviewsBadge = signal<number>(0);
   readonly usersBadge = signal<number>(0);
 
+  readonly recentBookings = signal<BookingRequestItem[]>([]);
+  readonly pendingBookings = signal<BookingRequestItem[]>([]);
+  readonly recentUsers = signal<UserItem[]>([]);
+  private readonly seenBookingIds = signal<Set<number>>(this.loadSeenBookingIds());
+  private readonly seenBookingsMaxId = signal<number>(this.loadSeenBookingsMaxId());
+  private readonly seenBookingsTime = signal<string | null>(this.loadSeenBookingsTime());
+
   readonly totalBadge = computed(() => this.bookingsBadge() + this.reviewsBadge() + this.usersBadge());
 
   private pollInterval: ReturnType<typeof setInterval> | null = null;
@@ -68,9 +75,6 @@ export class AdminBadgeService {
 
   private handleRouteSeen(url: string): void {
     if (!url) return;
-    if (url.includes('/bookings')) {
-      this.markBookingsAsSeen();
-    }
     if (url.includes('/reviews')) {
       this.markReviewsAsSeen();
     }
@@ -89,6 +93,13 @@ export class AdminBadgeService {
     this.adminBookingsService.getAllBookings().subscribe({
       next: (res) => {
         this.latestBookings = res.data || [];
+        this.recentBookings.set(this.latestBookings);
+        this.pendingBookings.set(
+          this.latestBookings.filter(b => {
+            const st = String(b.statusName || b.status || '').toLowerCase();
+            return st === 'pending' || st === '1';
+          })
+        );
         this.updateBookingsBadge(currentUrl);
       },
       error: () => {}
@@ -108,6 +119,7 @@ export class AdminBadgeService {
       this.usersService.getUsers().subscribe({
         next: (res) => {
           this.latestUsers = res.data || [];
+          this.recentUsers.set(this.latestUsers);
           this.updateUsersBadge(currentUrl);
         },
         error: () => {}
@@ -115,42 +127,103 @@ export class AdminBadgeService {
     }
   }
 
-  private updateBookingsBadge(url?: string): void {
-    if (!isPlatformBrowser(this.platformId)) return;
-    const currentUrl = url || this.router.url;
+  private loadSeenBookingIds(): Set<number> {
+    if (!isPlatformBrowser(this.platformId)) return new Set();
+    try {
+      const raw = localStorage.getItem('limousine_admin_seen_booking_ids');
+      if (!raw) return new Set();
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed)
+        ? new Set(parsed.map(Number).filter(id => Number.isFinite(id) && id > 0))
+        : new Set();
+    } catch {
+      return new Set();
+    }
+  }
 
-    if (currentUrl.includes('/bookings')) {
-      this.markBookingsAsSeen();
-      return;
+  private saveSeenBookingIds(ids: Set<number>): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    if (ids.size === 0) {
+      localStorage.removeItem('limousine_admin_seen_booking_ids');
+    } else {
+      localStorage.setItem('limousine_admin_seen_booking_ids', JSON.stringify(Array.from(ids)));
+    }
+  }
+
+  private loadSeenBookingsMaxId(): number {
+    if (!isPlatformBrowser(this.platformId)) return 0;
+    return Number(localStorage.getItem('limousine_admin_seen_bookings_max_id') || 0);
+  }
+
+  private loadSeenBookingsTime(): string | null {
+    if (!isPlatformBrowser(this.platformId)) return null;
+    return localStorage.getItem('limousine_admin_seen_bookings_time');
+  }
+
+  isBookingUnread(booking: BookingRequestItem): boolean {
+    if (!booking) return false;
+    if (booking.id && this.seenBookingIds().has(booking.id)) {
+      return false;
     }
 
-    const seenTimeStr = localStorage.getItem('limousine_admin_seen_bookings_time');
-    const seenMaxId = Number(localStorage.getItem('limousine_admin_seen_bookings_max_id') || 0);
+    if (!isPlatformBrowser(this.platformId)) return true;
+
+    const seenMaxId = this.seenBookingsMaxId();
+    if (seenMaxId > 0) {
+      return Boolean(booking.id && booking.id > seenMaxId);
+    }
+
+    const seenTimeStr = this.seenBookingsTime();
+    if (seenTimeStr) {
+      const seenTime = new Date(seenTimeStr).getTime();
+      const itemTime = booking.createdAt ? new Date(booking.createdAt).getTime() : 0;
+      return itemTime > seenTime;
+    }
+
+    return true;
+  }
+
+  private updateBookingsBadge(_url?: string): void {
+    if (!isPlatformBrowser(this.platformId)) return;
 
     const pending = this.latestBookings.filter(b => {
       const st = String(b.statusName || b.status || '').toLowerCase();
       return st === 'pending' || st === '1';
     });
 
-    if (!seenTimeStr) {
-      this.bookingsBadge.set(pending.length);
-    } else {
-      const seenTime = new Date(seenTimeStr).getTime();
-      const unseen = pending.filter(b => {
-        const itemTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-        return (b.id && b.id > seenMaxId) || itemTime > seenTime;
-      });
-      this.bookingsBadge.set(unseen.length);
-    }
+    const unseen = pending.filter(b => this.isBookingUnread(b));
+    this.bookingsBadge.set(unseen.length);
+  }
+
+  markBookingNotificationAsSeen(bookingId?: number): void {
+    if (!isPlatformBrowser(this.platformId) || !bookingId) return;
+    const current = this.seenBookingIds();
+    if (current.has(bookingId)) return;
+
+    const next = new Set(current);
+    next.add(bookingId);
+    this.seenBookingIds.set(next);
+    this.saveSeenBookingIds(next);
+    this.updateBookingsBadge();
   }
 
   markBookingsAsSeen(): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    const maxId = this.latestBookings.reduce((max, b) => Math.max(max, b.id || 0), 0);
-    localStorage.setItem('limousine_admin_seen_bookings_time', new Date().toISOString());
+    const maxId = Math.max(
+      0,
+      ...this.latestBookings.map(b => b.id || 0),
+      ...this.pendingBookings().map(b => b.id || 0)
+    );
+    const nowIso = new Date().toISOString();
+    localStorage.setItem('limousine_admin_seen_bookings_time', nowIso);
+    this.seenBookingsTime.set(nowIso);
     if (maxId > 0) {
       localStorage.setItem('limousine_admin_seen_bookings_max_id', maxId.toString());
+      this.seenBookingsMaxId.set(maxId);
     }
+    const empty = new Set<number>();
+    this.seenBookingIds.set(empty);
+    this.saveSeenBookingIds(empty);
     this.bookingsBadge.set(0);
   }
 

@@ -1,7 +1,6 @@
 <!-- Hero -->
 <section class="bill-hero">
   <div class="bill-container">
-    <span class="bill-eyebrow">{{ 'billing.eyebrow' | transloco }}</span>
     <h1>{{ 'billing.title' | transloco }}</h1>
     <p class="bill-sub">{{ 'billing.subtitle' | transloco }}</p>
   </div>
@@ -14,7 +13,11 @@
     <ol class="bill-steps">
       @for (s of steps; track s; let i = $index) {
         <li class="bill-step">
-          <span class="bill-step-n">{{ i + 1 }}</span>
+          <span class="bill-pin2" aria-hidden="true">
+            <svg class="pin-shape" viewBox="0 0 100 124"><path d="M50 4C26 4 6 23 6 47c0 30 36 62 44 73 8-11 44-43 44-73C94 23 74 4 50 4z"/></svg>
+            <span class="pin-disc"><b>{{ i + 1 }}</b></span>
+            <i class="pin-base"></i>
+          </span>
           <h3>{{ 'billing.steps.' + s + '.title' | transloco }}</h3>
           <p>{{ 'billing.steps.' + s + '.text' | transloco }}</p>
         </li>
@@ -23,28 +26,28 @@
   </div>
 </section>
 
-<!-- Ways to pay -->
-<section class="bill-section bill-white">
-  <div class="bill-container">
-    <h2 class="bill-h2">{{ 'billing.payTitle' | transloco }}</h2>
-    <ul class="bill-chips">
-      @for (m of methods; track m) {
-        <li class="bill-chip">{{ 'billing.methods.' + m | transloco }}</li>
-      }
-      <li class="bill-chip bill-chip-cash">{{ 'billing.methods.cash' | transloco }}</li>
-    </ul>
-  </div>
-</section>
-
 <!-- Fine print: the numbers are the content -->
-<section class="bill-section bill-soft">
+<section class="bill-section bill-white">
   <div class="bill-container">
     <h2 class="bill-h2">{{ 'billing.policyTitle' | transloco }}</h2>
     <div class="bill-policies">
-      @for (p of policies; track p) {
+      @for (p of policies; track p; let i = $index) {
         <article class="bill-policy">
-          <div class="bill-policy-num">
-            {{ 'billing.policy.' + p + '.value' | transloco }}<small>{{ 'billing.policy.' + p + '.unit' | transloco }}</small>
+          <div class="bill-policy-head">
+            <span class="bill-policy-ico" aria-hidden="true">
+              @switch (i) {
+                @case (0) { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> }
+                @case (1) { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg> }
+                @default { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10M7 21h10"/><path d="M8 3v3.5a4 4 0 0 0 1.5 3.1L12 12l-2.5 2.4A4 4 0 0 0 8 17.5V21M16 3v3.5a4 4 0 0 1-1.5 3.1L12 12l2.5 2.4a4 4 0 0 1 1.5 3.1V21"/></svg> }
+              }
+            </span>
+            <div class="bill-policy-num">
+              @if (p === 'late') {
+                <span class="bill-policy-val bill-policy-val-text">{{ 'billing.policy.late.badge' | transloco }}</span>
+              } @else {
+                <span class="bill-policy-val">{{ 'billing.policy.' + p + '.value' | transloco }}<small>{{ 'billing.policy.' + p + '.unit' | transloco }}</small></span>
+              }
+            </div>
           </div>
           <h3>{{ 'billing.policy.' + p + '.title' | transloco }}</h3>
           <p>{{ 'billing.policy.' + p + '.text' | transloco }}</p>
@@ -54,51 +57,4 @@
   </div>
 </section>
 
-<!-- Corporate -->
-<section class="bill-section bill-white">
-  <div class="bill-container">
-    <div class="bill-corp">
-      <div class="bill-corp-text">
-        <span class="bill-corp-eyebrow">{{ 'billing.corp.eyebrow' | transloco }}</span>
-        <h2>{{ 'billing.corp.title' | transloco }}</h2>
-        <p>{{ 'billing.corp.text' | transloco }}</p>
-
-        <button type="button" class="bill-toggle" (click)="toggleTerms()"
-                [attr.aria-expanded]="termsOpen()" aria-controls="bill-terms">
-          {{ (termsOpen() ? 'billing.corp.hide' : 'billing.corp.show') | transloco }}
-        </button>
-        <div id="bill-terms" class="bill-terms" [class.open]="termsOpen()">
-          <ul>
-            <li>{{ 'billing.corp.terms1' | transloco }}</li>
-            <li>{{ 'billing.corp.terms2' | transloco }}</li>
-          </ul>
-        </div>
-      </div>
-      <a class="bill-btn bill-btn-red" href="#contact" (click)="goToContact($event)">
-        {{ 'billing.corp.cta' | transloco }}
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- Receipt + still have a question -->
-<section class="bill-section bill-soft" id="billing-contact">
-  <div class="bill-container bill-last">
-    <div>
-      <h2 class="bill-h2">{{ 'billing.receiptTitle' | transloco }}</h2>
-      <ul class="bill-chips">
-        @for (r of receipt; track r) {
-          <li class="bill-chip">{{ 'billing.receipt.' + r | transloco }}</li>
-        }
-      </ul>
-    </div>
-    <div class="bill-ask">
-      <h3>{{ 'billing.askTitle' | transloco }}</h3>
-      @if (whatsappUrl()) {
-        <a class="bill-btn bill-btn-navy" [href]="whatsappUrl()" target="_blank" rel="noopener">
-          {{ 'billing.whatsapp' | transloco }}
-        </a>
-      }
-    </div>
-  </div>
-</section>
+<!-- Still have a question -->

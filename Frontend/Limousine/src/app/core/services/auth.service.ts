@@ -119,7 +119,8 @@ export class AuthService {
       id: data.userId || 0,
       fullName: data.fullName || '',
       email: data.email || '',
-      role: data.role || 'Customer'
+      role: data.role || 'Customer',
+      avatarUrl: data.avatarUrl
     };
 
     if (isPlatformBrowser(this.platformId)) {
@@ -129,14 +130,26 @@ export class AuthService {
     this.userSignal.set(user);
   }
 
-  updateCurrentUserProfile(fullName: string, phoneNumber?: string): void {
+  updateCurrentUserProfile(fullName: string, phoneNumber?: string, avatarUrl?: string): void {
     const curr = this.userSignal();
     if (curr) {
       const updated: User = {
         ...curr,
         fullName,
-        phoneNumber: phoneNumber ?? curr.phoneNumber
+        phoneNumber: phoneNumber ?? curr.phoneNumber,
+        avatarUrl: avatarUrl !== undefined ? avatarUrl : curr.avatarUrl
       };
+      this.userSignal.set(updated);
+      if (isPlatformBrowser(this.platformId)) {
+        localStorage.setItem('limo_user', JSON.stringify(updated));
+      }
+    }
+  }
+
+  updateCurrentUserAvatar(avatarUrl: string): void {
+    const curr = this.userSignal();
+    if (curr) {
+      const updated: User = { ...curr, avatarUrl };
       this.userSignal.set(updated);
       if (isPlatformBrowser(this.platformId)) {
         localStorage.setItem('limo_user', JSON.stringify(updated));

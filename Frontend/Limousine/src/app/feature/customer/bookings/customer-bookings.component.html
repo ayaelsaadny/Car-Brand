@@ -24,7 +24,7 @@
         <span>{{ 'customer.refresh' | transloco }}</span>
       </button>
 
-      <a [routerLink]="['/' + currentLang]" fragment="services" class="btn-book-new">
+      <a href="#" (click)="goToServices($event)" class="btn-book-new">
         <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <line x1="12" y1="5" x2="12" y2="19"/>
           <line x1="5" y1="12" x2="19" y2="12"/>
@@ -45,14 +45,14 @@
     </div>
   }
 
-  @if (errorMessage()) {
+  @if ((errorMessage() || errorKey()) && !loadError()) {
     <div class="alert alert-danger">
       <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="10"/>
         <line x1="12" y1="8" x2="12" y2="12"/>
         <line x1="12" y1="16" x2="12.01" y2="16"/>
       </svg>
-      <span>{{ errorMessage()! | transloco }}</span>
+      <span>{{ errorMessage() || (errorKey()! | transloco) }}</span>
     </div>
   }
 
@@ -121,7 +121,7 @@
       </svg>
       <input
         type="text"
-        [placeholder]="'users.searchPlaceholder' | transloco"
+        [placeholder]="'customer.searchPlaceholder' | transloco"
         [value]="searchQuery()"
         (input)="searchQuery.set($any($event.target).value)"
         class="search-input"
@@ -157,13 +157,13 @@
 
   <!-- Bookings List Section -->
   @if (loading()) {
-    <div class="loading-state">
-      <svg class="icon-lg spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-        <circle cx="12" cy="12" r="10" stroke-opacity="0.2"/>
-        <path d="M12 2a10 10 0 0 1 10 10"/>
-      </svg>
-      <span>{{ 'common.loading' | transloco }}</span>
-    </div>
+    <app-admin-loading-state variant="grid" messageKey="common.loading" />
+  } @else if (loadError()) {
+    <app-admin-error-state
+      messageKey="customer.errorLoading"
+      [rawMessage]="errorMessage()"
+      (retry)="loadBookings()"
+    />
   } @else if (filteredBookings().length === 0) {
     <div class="empty-state">
       <div class="empty-icon-wrap">
@@ -175,7 +175,7 @@
       </div>
       <h3 class="empty-title">{{ 'customer.noBookings' | transloco }}</h3>
       <p class="empty-desc">{{ 'customer.subtitle' | transloco }}</p>
-      <a [routerLink]="['/' + currentLang]" fragment="services" class="btn-primary">
+      <a href="#" (click)="goToServices($event)" class="btn-primary">
         <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <line x1="12" y1="5" x2="12" y2="19"/>
           <line x1="5" y1="12" x2="19" y2="12"/>
@@ -264,7 +264,7 @@
               </svg>
               <div class="meta-texts">
                 <span class="meta-k">{{ 'customer.fare' | transloco }}</span>
-                <span class="meta-price">{{ booking.estimatedPrice ? (booking.estimatedPrice + ' SAR') : 'VIP Included' }}</span>
+                <span class="meta-price">{{ booking.estimatedPrice ? (booking.estimatedPrice + ' ' + currencyService.currency()) : 'VIP Included' }}</span>
               </div>
             </div>
           </div>
@@ -280,12 +280,6 @@
               <span>{{ 'customer.viewDetails' | transloco }}</span>
             </button>
 
-            @if (canRate(booking)) {
-              <button class="btn-action-rate" (click)="rateTrip(booking)">
-                <span class="gold-star-icon">★</span>
-                <span>{{ 'reviews.rateJourneyBtn' | transloco }}</span>
-              </button>
-            }
 
             @if (canCancel(booking)) {
               <button class="btn-action-cancel" (click)="openCancelModal(booking)">
@@ -397,7 +391,7 @@
               }
               <div class="detail-cell">
                 <span class="cell-label">{{ 'customer.fare' | transloco }}</span>
-                <span class="cell-value text-gold">{{ selectedBooking()!.estimatedPrice ? (selectedBooking()!.estimatedPrice + ' SAR') : 'VIP Inclusive' }}</span>
+                <span class="cell-value text-gold">{{ selectedBooking()!.estimatedPrice ? (selectedBooking()!.estimatedPrice + ' ' + currencyService.currency()) : 'VIP Inclusive' }}</span>
               </div>
             </div>
           </div>
@@ -452,12 +446,6 @@
           <button class="btn-secondary" (click)="closeDetails()">
             {{ 'common.close' | transloco }}
           </button>
-          @if (canRate(selectedBooking()!)) {
-            <button class="btn-action-rate" (click)="rateTrip(selectedBooking()!)">
-              <span class="gold-star-icon">★</span>
-              <span>{{ 'reviews.rateJourneyBtn' | transloco }}</span>
-            </button>
-          }
           @if (canCancel(selectedBooking()!)) {
             <button class="btn-danger" (click)="closeDetails(); openCancelModal(selectedBooking()!)">
               {{ 'customer.cancelBooking' | transloco }}

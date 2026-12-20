@@ -30,6 +30,9 @@ namespace Limousine.Infrastracture.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AvatarUrl")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -89,6 +92,9 @@ namespace Limousine.Infrastracture.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("CustomerConfirmedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("CustomerEmail")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -126,6 +132,10 @@ namespace Limousine.Infrastracture.Data.Migrations
                     b.Property<int>("NumberOfPassengers")
                         .HasColumnType("int");
 
+                    b.Property<string>("PackageNameSnapshot")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
                     b.Property<DateTime>("PickupDateTime")
                         .HasColumnType("datetime2");
 
@@ -133,6 +143,20 @@ namespace Limousine.Infrastracture.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("QuoteLanguage")
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<DateTime?>("QuoteSentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("QuoteTokenExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("QuoteTokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
 
                     b.Property<string>("RejectionReason")
                         .HasMaxLength(500)
@@ -150,6 +174,9 @@ namespace Limousine.Infrastracture.Data.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)")
                         .HasDefaultValue("");
+
+                    b.Property<int?>("ServicePackageId")
+                        .HasColumnType("int");
 
                     b.Property<string>("SpecialNotes")
                         .HasMaxLength(1000)
@@ -180,7 +207,13 @@ namespace Limousine.Infrastracture.Data.Migrations
 
                     b.HasIndex("CustomerId");
 
+                    b.HasIndex("QuoteTokenHash")
+                        .IsUnique()
+                        .HasFilter("[QuoteTokenHash] IS NOT NULL");
+
                     b.HasIndex("ServiceId");
+
+                    b.HasIndex("ServicePackageId");
 
                     b.HasIndex("VehicleId");
 
@@ -629,7 +662,9 @@ namespace Limousine.Infrastracture.Data.Migrations
 
                     b.HasIndex("BookingRequestId");
 
-                    b.HasIndex("ReviewInvitationId");
+                    b.HasIndex("ReviewInvitationId")
+                        .IsUnique()
+                        .HasFilter("[ReviewInvitationId] IS NOT NULL");
 
                     b.HasIndex("UserId");
 
@@ -711,6 +746,9 @@ namespace Limousine.Infrastracture.Data.Migrations
                         .HasColumnType("int")
                         .HasDefaultValue(0);
 
+                    b.Property<int?>("DurationHours")
+                        .HasColumnType("int");
+
                     b.Property<string>("FromLocation")
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
@@ -757,6 +795,75 @@ namespace Limousine.Infrastracture.Data.Migrations
                         .HasFilter("[Slug] IS NOT NULL");
 
                     b.ToTable("Services");
+                });
+
+            modelBuilder.Entity("Limousine.Core.Entities.ServicePackage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DurationHours")
+                        .HasColumnType("int");
+
+                    b.Property<string>("GalleryJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceId");
+
+                    b.ToTable("ServicePackages");
+                });
+
+            modelBuilder.Entity("Limousine.Core.Entities.ServicePackageTranslation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("LanguageCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("ServicePackageId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServicePackageId", "LanguageCode")
+                        .IsUnique();
+
+                    b.ToTable("ServicePackageTranslations");
                 });
 
             modelBuilder.Entity("Limousine.Core.Entities.ServiceTranslation", b =>
@@ -966,6 +1073,11 @@ namespace Limousine.Infrastracture.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Limousine.Core.Entities.ServicePackage", "ServicePackage")
+                        .WithMany()
+                        .HasForeignKey("ServicePackageId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Limousine.Core.Entities.Vehicle", "Vehicle")
                         .WithMany("BookingRequests")
                         .HasForeignKey("VehicleId")
@@ -975,6 +1087,8 @@ namespace Limousine.Infrastracture.Data.Migrations
                     b.Navigation("Customer");
 
                     b.Navigation("Service");
+
+                    b.Navigation("ServicePackage");
 
                     b.Navigation("Vehicle");
                 });
@@ -1073,6 +1187,28 @@ namespace Limousine.Infrastracture.Data.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("Limousine.Core.Entities.ServicePackage", b =>
+                {
+                    b.HasOne("Limousine.Core.Entities.Service", "Service")
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Service");
+                });
+
+            modelBuilder.Entity("Limousine.Core.Entities.ServicePackageTranslation", b =>
+                {
+                    b.HasOne("Limousine.Core.Entities.ServicePackage", "ServicePackage")
+                        .WithMany("Translations")
+                        .HasForeignKey("ServicePackageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ServicePackage");
+                });
+
             modelBuilder.Entity("Limousine.Core.Entities.ServiceTranslation", b =>
                 {
                     b.HasOne("Limousine.Core.Entities.Service", "Service")
@@ -1128,6 +1264,11 @@ namespace Limousine.Infrastracture.Data.Migrations
                 {
                     b.Navigation("BookingRequests");
 
+                    b.Navigation("Translations");
+                });
+
+            modelBuilder.Entity("Limousine.Core.Entities.ServicePackage", b =>
+                {
                     b.Navigation("Translations");
                 });
 

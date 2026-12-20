@@ -33,6 +33,8 @@ namespace Limousine.Infrastracture.Data
         public DbSet<ReviewInvitation> ReviewInvitations { get; set; }
         public DbSet<ChatConversation> ChatConversations { get; set; }
         public DbSet<ChatMessage> ChatMessages { get; set; }
+        public DbSet<ServicePackage> ServicePackages { get; set; }
+        public DbSet<ServicePackageTranslation> ServicePackageTranslations { get; set; }
         #endregion
     }
 }

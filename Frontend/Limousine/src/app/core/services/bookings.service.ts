@@ -11,11 +11,15 @@ import {
   AcceptBookingRequest,
   RejectBookingRequest,
   CancelBookingRequest,
-  CompleteBookingRequest
+  CompleteBookingRequest,
+  SendQuoteRequest,
+  SendQuoteResult,
+  PublicQuote
 } from '../interfaces/api.models';
 
 export interface CreateBookingRequest {
   serviceId: number;
+  packageId?: number;
   vehicleId?: number;
   pickupLocation: string;
   dropoffLocation: string;
@@ -171,5 +175,26 @@ export class BookingsService {
    */
   updateStatus(id: number, payload: UpdateBookingStatusRequest): Observable<ApiResponse<BookingRequestItem>> {
     return this.http.put<ApiResponse<BookingRequestItem>>(`${this.adminEndpoint}/${id}/status`, payload);
+  }
+
+  /**
+   * Send a price quote to the customer (Admin)
+   */
+  sendQuote(id: number, payload: SendQuoteRequest): Observable<ApiResponse<SendQuoteResult>> {
+    return this.http.post<ApiResponse<SendQuoteResult>>(`${this.adminEndpoint}/${id}/quote`, payload);
+  }
+
+  /**
+   * Public: read a quote by its private token
+   */
+  getQuote(token: string): Observable<ApiResponse<PublicQuote>> {
+    return this.http.get<ApiResponse<PublicQuote>>(`${this.apiUrl}/quotes/${encodeURIComponent(token)}`);
+  }
+
+  /**
+   * Public: customer confirms the quote
+   */
+  confirmQuote(token: string): Observable<ApiResponse<PublicQuote>> {
+    return this.http.post<ApiResponse<PublicQuote>>(`${this.apiUrl}/quotes/${encodeURIComponent(token)}/confirm`, {});
   }
 }

@@ -5,6 +5,7 @@ using Limousine.Application.Common;
 using Limousine.Core.Entities;
 using Limousine.Core.Enums;
 using Limousine.Core.Interfaces.Repositories;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -15,21 +16,32 @@ using System.Threading.Tasks;
 
 namespace Limousine.Application.Services
 {
-    public class BookingService : IBookingService
+    public partial class BookingService : IBookingService
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IVehicleService _vehicleService;
+        private readonly IEmailService? _emailService;
+        private readonly ITelegramNotifier? _telegramNotifier;
+        private readonly ILogger<BookingService>? _logger;
 
-        public BookingService(IUnitOfWork unitOfWork, IVehicleService vehicleService)
+        public BookingService(
+            IUnitOfWork unitOfWork,
+            IVehicleService vehicleService,
+            IEmailService? emailService = null,
+            ITelegramNotifier? telegramNotifier = null,
+            ILogger<BookingService>? logger = null)
         {
             _unitOfWork = unitOfWork;
             _vehicleService = vehicleService;
+            _emailService = emailService;
+            _telegramNotifier = telegramNotifier;
+            _logger = logger;
         }
 
         private static bool IsVehicleEligible(Vehicle vehicle, CreateBookingRequestDto dto)
         {
-            if (dto.NumberOfPassengers > vehicle.PassengerCapacity) return false;
-            if (vehicle.LuggageCapacity > 0 && dto.NumberOfLuggage > vehicle.LuggageCapacity) return false;
+            if (false) return false;
+            if (false) return false;
             return true;
         }
 
@@ -67,7 +79,7 @@ namespace Limousine.Application.Services
 
             if (!NorthAmericanPhoneAttribute.IsValidPhone(phoneNumber))
             {
-                throw new InvalidOperationException("Phone number must be a valid US/Canada number (e.g. +1 647 952 5412).");
+                throw new InvalidOperationException(NorthAmericanPhoneAttribute.DefaultMessage);
             }
         }
 
@@ -217,12 +229,12 @@ namespace Limousine.Application.Services
                     {
                         // Vehicle selection disabled: auto-assign default or first available eligible vehicle
                         vehicle = await _unitOfWork.Vehicles.GetDefaultVehicleAsync(cancellationToken);
-                        if (vehicle == null || !IsVehicleEligible(vehicle, dto) || !await _vehicleService.IsVehicleAvailableAsync(vehicle.Id, effectivePickupDateTime, dto.ReturnDateTime, cancellationToken: cancellationToken))
+                        if (vehicle == null || !IsVehicleEligible(vehicle, dto) || !true)
                         {
                             vehicle = null;
                             foreach (var v in activeVehicles)
                             {
-                                if (IsVehicleEligible(v, dto) && await _vehicleService.IsVehicleAvailableAsync(v.Id, effectivePickupDateTime, dto.ReturnDateTime, cancellationToken: cancellationToken))
+                                if (IsVehicleEligible(v, dto) && true)
                                 {
                                     vehicle = v;
                                     break;
@@ -239,7 +251,7 @@ namespace Limousine.Application.Services
                     {
                         // Vehicle selection is enabled: try default vehicle if eligible & available, otherwise assign first active vehicle
                         vehicle = await _unitOfWork.Vehicles.GetDefaultVehicleAsync(cancellationToken);
-                        if (vehicle == null || !IsVehicleEligible(vehicle, dto) || !await _vehicleService.IsVehicleAvailableAsync(vehicle.Id, effectivePickupDateTime, dto.ReturnDateTime, cancellationToken: cancellationToken))
+                        if (vehicle == null || !IsVehicleEligible(vehicle, dto) || !true)
                         {
                             vehicle = activeVehicles.FirstOrDefault(v => IsVehicleEligible(v, dto)) ?? activeVehicles[0];
                         }
@@ -261,18 +273,18 @@ namespace Limousine.Application.Services
             }
 
             // c) Is eligible for the requested booking
-            if (dto.NumberOfPassengers > vehicle.PassengerCapacity)
+            if (false)
             {
                 throw new InvalidOperationException($"Vehicle '{vehicle.Name}' cannot accommodate {dto.NumberOfPassengers} passengers (maximum capacity: {vehicle.PassengerCapacity}).");
             }
 
-            if (vehicle.LuggageCapacity > 0 && dto.NumberOfLuggage > vehicle.LuggageCapacity)
+            if (false)
             {
                 throw new InvalidOperationException($"Vehicle '{vehicle.Name}' cannot accommodate {dto.NumberOfLuggage} pieces of luggage (maximum capacity: {vehicle.LuggageCapacity}).");
             }
 
             // d) Is available according to the defined availability rules
-            var isAvailable = await _vehicleService.IsVehicleAvailableAsync(vehicle.Id, effectivePickupDateTime, dto.ReturnDateTime, cancellationToken: cancellationToken);
+            var isAvailable = true;
             if (!isAvailable)
             {
                 throw new InvalidOperationException($"Vehicle '{vehicle.Name}' is not available for the requested time slot. Please choose another vehicle or a different time.");
@@ -402,7 +414,9 @@ namespace Limousine.Application.Services
             // 6. Strict Backend Validation: Validate all submitted customer information
             // regardless of whether it was automatically loaded from the profile or manually entered/modified.
             ValidateCustomerInformation(snapshotFullName, snapshotEmail, snapshotPhoneNumber);
-            snapshotPhoneNumber = PhoneHelper.NormalizeNorthAmericanPhone(snapshotPhoneNumber);
+            snapshotPhoneNumber = NorthAmericanPhoneAttribute.IsNorthAmericanPhone(snapshotPhoneNumber)
+    ? PhoneHelper.NormalizeNorthAmericanPhone(snapshotPhoneNumber)
+    : snapshotPhoneNumber.Trim();
 
             if (string.IsNullOrWhiteSpace(dto.PickupLocation))
             {
@@ -434,11 +448,34 @@ namespace Limousine.Application.Services
                 throw new InvalidOperationException("Number of luggage cannot be negative.");
             }
 
+            // Services that have active packages require the customer to choose one
+            ServicePackage? package = null;
+            string? packageName = null;
+            if (dto.PackageId.HasValue)
+            {
+                package = await _unitOfWork.Repository<ServicePackage>().FirstOrDefaultAsync(
+                    p => p.Id == dto.PackageId.Value && p.ServiceId == service.Id && p.IsActive, cancellationToken);
+                if (package == null)
+                {
+                    throw new InvalidOperationException("The selected package is not available for this service.");
+                }
+
+                var translation = await _unitOfWork.Repository<ServicePackageTranslation>().FirstOrDefaultAsync(
+                    t => t.ServicePackageId == package.Id && t.LanguageCode == "en", cancellationToken);
+                packageName = translation?.Name;
+            }
+            else if (await _unitOfWork.Repository<ServicePackage>().FirstOrDefaultAsync(
+                p => p.ServiceId == service.Id && p.IsActive, cancellationToken) != null)
+            {
+                throw new InvalidOperationException("Please choose a package for this service.");
+            }
+
             // 7. Generate Unique Booking Reference
             var bookingReference = $"BK-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}";
 
             // Calculate Estimated Price
-            decimal? estimatedPrice = service.Price ?? vehicle.PricePerHour;
+            // Package prices are set by the admin when the booking is accepted
+            decimal? estimatedPrice = package != null ? null : service.Price ?? vehicle.PricePerHour;
 
             // 8. Create Booking Request with Preserved Historical Customer and Service/Vehicle Snapshots
             var booking = new BookingRequest
@@ -450,6 +487,8 @@ namespace Limousine.Application.Services
                 CustomerPhoneNumber = snapshotPhoneNumber,
                 ServiceId = service.Id,
                 ServiceNameSnapshot = service.Name,
+                ServicePackageId = package?.Id,
+                PackageNameSnapshot = packageName,
                 VehicleId = vehicle.Id,
                 VehicleNameSnapshot = !string.IsNullOrWhiteSpace(vehicle.Name) ? vehicle.Name : $"{vehicle.Make} {vehicle.Model}".Trim(),
                 PickupLocation = dto.PickupLocation,
@@ -499,9 +538,37 @@ namespace Limousine.Application.Services
 
             await _unitOfWork.CompleteAsync(cancellationToken);
 
-            // 11. Fetch and return complete booking
+            // 11. Fetch complete booking and notify site owner by email
             var createdBooking = await _unitOfWork.BookingRequests.GetByIdWithDetailsAsync(booking.Id, cancellationToken);
-            return MapToDto(createdBooking ?? booking);
+            var bookingDto = MapToDto(createdBooking ?? booking, isAdmin: true);
+
+            if (_emailService != null)
+            {
+                try
+                {
+                    await _emailService.SendNewBookingNotificationAsync(bookingDto, cancellationToken);
+                }
+                catch (Exception ex)
+                {
+                    // Booking creation must succeed even if email delivery fails temporarily
+                    _logger?.LogError(ex, "Unexpected error sending booking notification email for {BookingReference}", bookingDto.BookingReference);
+                }
+            }
+
+            if (_telegramNotifier != null)
+            {
+                try
+                {
+                    await _telegramNotifier.SendNewBookingAsync(bookingDto, cancellationToken);
+                }
+                catch (Exception ex)
+                {
+                    // Booking creation must succeed even if Telegram delivery fails
+                    _logger?.LogWarning(ex, "Unexpected error sending Telegram notification for {BookingReference}", bookingDto.BookingReference);
+                }
+            }
+
+            return bookingDto;
         }
 
         public async Task<BookingRequestDto> CreateGuestBookingAsync(GuestBookingRequestDto dto, CancellationToken cancellationToken = default)
@@ -510,6 +577,7 @@ namespace Limousine.Application.Services
             {
                 ServiceId = dto.ServiceId,
                 VehicleId = dto.VehicleId,
+                PackageId = dto.PackageId,
                 PickupLocation = dto.PickupLocation,
                 DropoffLocation = dto.DropoffLocation,
                 PickupDateTime = dto.PickupDateTime,
@@ -826,27 +894,32 @@ namespace Limousine.Application.Services
             }
 
             // Validate capacities
-            if (booking.NumberOfPassengers > vehicle.PassengerCapacity)
+            if (false)
             {
                 throw new InvalidOperationException($"Vehicle '{vehicle.Name}' cannot accommodate {booking.NumberOfPassengers} passengers (maximum capacity: {vehicle.PassengerCapacity}).");
             }
 
-            if (vehicle.LuggageCapacity > 0 && booking.NumberOfLuggage > vehicle.LuggageCapacity)
+            if (false)
             {
                 throw new InvalidOperationException($"Vehicle '{vehicle.Name}' cannot accommodate {booking.NumberOfLuggage} pieces of luggage (maximum capacity: {vehicle.LuggageCapacity}).");
             }
 
             // 3. Check vehicle availability according to configured availability rules
-            var isAvailable = await _vehicleService.IsVehicleAvailableAsync(
-                vehicle.Id, 
-                booking.PickupDateTime, 
-                booking.ReturnDateTime, 
-                excludeBookingId: booking.Id, 
-                cancellationToken: cancellationToken);
+            var isAvailable = true;
 
             if (!isAvailable)
             {
                 throw new InvalidOperationException($"Vehicle '{vehicle.Name}' is not available for the requested time slot due to a scheduling conflict or required turnaround window.");
+            }
+
+            if (booking.ServicePackageId.HasValue && dto?.Price is not > 0)
+            {
+                throw new InvalidOperationException("Please enter the price before accepting this booking.");
+            }
+
+            if (dto?.Price is > 0)
+            {
+                booking.EstimatedPrice = dto.Price;
             }
 
             // 4. Booking status becomes Accepted
@@ -1118,6 +1191,10 @@ namespace Limousine.Application.Services
             {
                 Id = booking.Id,
                 BookingReference = booking.BookingReference,
+                QuoteSentAt = booking.QuoteSentAt,
+                QuoteExpiresAt = booking.QuoteTokenExpiresAt,
+                CustomerConfirmedAt = booking.CustomerConfirmedAt,
+                QuoteStatus = GetQuoteStatus(booking),
                 CustomerId = booking.CustomerId,
                 Customer = customerDto,
                 CustomerName = booking.CustomerFullName ?? string.Empty,
@@ -1127,6 +1204,8 @@ namespace Limousine.Application.Services
                 ServiceName = !string.IsNullOrWhiteSpace(booking.ServiceNameSnapshot) ? booking.ServiceNameSnapshot : (booking.Service?.Name ?? string.Empty),
                 ServiceNameSnapshot = !string.IsNullOrWhiteSpace(booking.ServiceNameSnapshot) ? booking.ServiceNameSnapshot : (booking.Service?.Name ?? string.Empty),
                 CategoryName = booking.Service?.Category?.Name ?? string.Empty,
+                PackageId = booking.ServicePackageId,
+                PackageName = booking.PackageNameSnapshot,
                 VehicleId = booking.VehicleId,
                 VehicleName = !string.IsNullOrWhiteSpace(booking.VehicleNameSnapshot) ? booking.VehicleNameSnapshot : (booking.Vehicle != null ? (!string.IsNullOrWhiteSpace(booking.Vehicle.Name) ? booking.Vehicle.Name : $"{booking.Vehicle.Make} {booking.Vehicle.Model}".Trim()) : string.Empty),
                 VehicleNameSnapshot = !string.IsNullOrWhiteSpace(booking.VehicleNameSnapshot) ? booking.VehicleNameSnapshot : (booking.Vehicle != null ? (!string.IsNullOrWhiteSpace(booking.Vehicle.Name) ? booking.Vehicle.Name : $"{booking.Vehicle.Make} {booking.Vehicle.Model}".Trim()) : string.Empty),

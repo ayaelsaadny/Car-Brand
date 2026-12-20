@@ -73,6 +73,12 @@
               <span class="detail-label">{{ 'bookingsPage.serviceType' | transloco }}:</span>
               <span class="detail-val">{{ b.serviceName }}</span>
             </div>
+            @if (b.packageName) {
+              <div class="detail-row">
+                <span class="detail-label">Package:</span>
+                <span class="detail-val">{{ b.packageName }}</span>
+              </div>
+            }
             @if (b.vehicleName) {
               <div class="detail-row">
                 <span class="detail-label">{{ 'bookingsPage.vehicle' | transloco }}:</span>
@@ -117,7 +123,7 @@
             @if (b.estimatedPrice) {
               <div class="detail-row">
                 <span class="detail-label">{{ 'bookingsPage.price' | transloco }}:</span>
-                <span class="detail-val gold">{{ b.estimatedPrice }} SAR</span>
+                <span class="detail-val gold">{{ b.estimatedPrice }} {{ currencyService.currency() }}</span>
               </div>
             }
           </div>

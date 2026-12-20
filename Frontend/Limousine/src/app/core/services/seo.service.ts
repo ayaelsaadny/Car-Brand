@@ -7,7 +7,11 @@ import { ViewName, slugFor } from '../routing/page-routes';
 // Change it to the real site domain (used on the server when window is not available)
 const SITE_URL = 'https://limousine.example.com';
 
-type PageMeta = Record<SupportedLanguage, { title: string; description: string }>;
+type PageMeta = {
+  en: { title: string; description: string };
+  fr: { title: string; description: string };
+  ar?: { title: string; description: string };
+};
 
 const PAGE_META: Record<ViewName, PageMeta> = {
   home: {
@@ -83,22 +87,6 @@ cityOther: {
     en: { title: "Chauffeur by the Hour for Business | Oudy", description: "A private chauffeur at your disposal by the hour for meetings and full business days." },
     fr: { title: "Chauffeur à l'heure pour affaires | Oudy", description: "Un chauffeur privé à votre disposition à l'heure pour réunions et journées d'affaires complètes." }
   },
-  bizOverview: {
-    en: { title: "Chauffeur Services for Business | Oudy", description: "Premium chauffeur solutions for corporations, agencies and partners." },
-    fr: { title: "Services de chauffeur pour entreprises | Oudy", description: "Solutions de chauffeur haut de gamme pour sociétés, agences et partenaires." }
-  },
-  bizCorporations: {
-    en: { title: "Corporate Chauffeur Services | Oudy", description: "Reliable executive transportation for corporate travel, clients and teams." },
-    fr: { title: "Chauffeur pour sociétés | Oudy", description: "Transport exécutif fiable pour les déplacements professionnels, clients et équipes." }
-  },
-  bizAgencies: {
-    en: { title: "Chauffeur Services for Travel Agencies | Oudy", description: "Dependable ground transportation for travel and event agencies and their guests." },
-    fr: { title: "Chauffeur pour agences de voyage | Oudy", description: "Transport terrestre fiable pour les agences de voyage et d'événements et leurs invités." }
-  },
-  bizPartners: {
-    en: { title: "Partnerships | Oudy", description: "Partner with Oudy to offer premium chauffeur services to your customers." },
-    fr: { title: "Partenariats | Oudy", description: "Devenez partenaire d'Oudy pour offrir des services de chauffeur haut de gamme à vos clients." }
-  },
   help: {
   en: { title: "Help Center | Oudy", description: "Answers about booking, airport transfers, pricing and our chauffeur services." },
   fr: { title: "Centre d'aide | Oudy", description: "Réponses sur la réservation, les transferts aéroport, les tarifs et nos services de chauffeur." }
@@ -106,6 +94,10 @@ cityOther: {
 billing: {
    en: { title: "Billing & Payments | Oudy", description: "Book now, pay later. Payment methods, cancellation policy and monthly invoicing." },
    fr: { title: "Facturation et paiements | Oudy", description: "Réservez maintenant, payez ensuite. Modes de paiement, politique d’annulation et facturation mensuelle." }
+  },
+  terms: {
+    en: { title: "Terms & Conditions | Oudy", description: "Terms and conditions for OUDY Limousine services: booking, cancellation, waiting time and payment." },
+    fr: { title: "Conditions générales | Oudy", description: "Conditions générales des services OUDY Limousine : réservation, annulation, temps d’attente et paiement." }
   }
 };
 
@@ -120,13 +112,15 @@ export class SeoService {
 
   /** Title + description + canonical + hreflang for one page in one language */
   updateSeo(lang: SupportedLanguage, view: ViewName): void {
-    const meta = (PAGE_META[view] ?? PAGE_META.home)[lang];
+    const entry = PAGE_META[view] ?? PAGE_META.home;
+    const meta = entry[lang] ?? entry.en;
 
     this.titleService.setTitle(meta.title);
     this.metaService.updateTag({ name: 'description', content: meta.description });
     this.metaService.updateTag({ property: 'og:title', content: meta.title });
     this.metaService.updateTag({ property: 'og:description', content: meta.description });
-    this.metaService.updateTag({ property: 'og:locale', content: lang === 'fr' ? 'fr_CA' : 'en_CA' });
+    const ogLocale = lang === 'fr' ? 'fr_CA' : 'en_CA';
+    this.metaService.updateTag({ property: 'og:locale', content: ogLocale });
 
     this.updateLinkTags(lang, view);
   }

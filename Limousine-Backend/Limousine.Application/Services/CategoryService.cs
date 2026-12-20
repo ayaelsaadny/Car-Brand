@@ -44,12 +44,12 @@ namespace Limousine.Application.Services
             {
                 if (catTransLookup.TryGetValue(c.Id, out var transList))
                 {
-                    if (currentLang == "fr")
+                    if (currentLang == "fr" || currentLang == "ar")
                     {
-                        var fr = transList.FirstOrDefault(t => t.LanguageCode == "fr");
-                        if (fr != null && !string.IsNullOrWhiteSpace(fr.Name))
+                        var localized = transList.FirstOrDefault(t => t.LanguageCode == currentLang);
+                        if (localized != null && !string.IsNullOrWhiteSpace(localized.Name))
                         {
-                            return (fr.Name, fr.Description ?? c.Description);
+                            return (localized.Name, localized.Description ?? c.Description);
                         }
                     }
                     var en = transList.FirstOrDefault(t => t.LanguageCode == "en");
@@ -112,6 +112,16 @@ namespace Limousine.Application.Services
             return sorted.Select(c =>
             {
                 var (catName, catDesc) = ResolveCategoryText(c);
+                var translationsDict = catTransLookup.TryGetValue(c.Id, out var cTrans)
+                    ? cTrans
+                        .GroupBy(t => t.LanguageCode)
+                        .ToDictionary(g => g.Key, g => new EntityTranslationDto
+                        {
+                            Name = g.First().Name,
+                            Description = g.First().Description
+                        })
+                    : null;
+
                 return new CategoryDto
                 {
                     Id = c.Id,
@@ -125,7 +135,8 @@ namespace Limousine.Application.Services
                     ServicesCount = serviceCountsByCategoryId.TryGetValue(c.Id, out var count) ? count : 0,
                     Services = includeServices && servicesByCategoryLookup != null 
                         ? servicesByCategoryLookup[c.Id].ToList() 
-                        : null
+                        : null,
+                    Translations = translationsDict
                 };
             }).ToList();
         }
@@ -147,13 +158,22 @@ namespace Limousine.Application.Services
             string catName = category.Name;
             string? catDesc = category.Description;
 
-            if (currentLang == "fr")
+            if (currentLang == "fr" || currentLang == "ar")
             {
-                var fr = catTranslations.FirstOrDefault(t => t.LanguageCode == "fr");
-                if (fr != null && !string.IsNullOrWhiteSpace(fr.Name))
+                var localized = catTranslations.FirstOrDefault(t => t.LanguageCode == currentLang);
+                if (localized != null && !string.IsNullOrWhiteSpace(localized.Name))
                 {
-                    catName = fr.Name;
-                    catDesc = fr.Description ?? category.Description;
+                    catName = localized.Name;
+                    catDesc = localized.Description ?? category.Description;
+                }
+                else
+                {
+                    var en = catTranslations.FirstOrDefault(t => t.LanguageCode == "en");
+                    if (en != null && !string.IsNullOrWhiteSpace(en.Name))
+                    {
+                        catName = en.Name;
+                        catDesc = en.Description ?? category.Description;
+                    }
                 }
             }
             else
@@ -194,6 +214,14 @@ namespace Limousine.Application.Services
                     UpdatedAt = s.UpdatedAt
                 }).ToList();
 
+            var translationsDict = catTranslations
+                .GroupBy(t => t.LanguageCode)
+                .ToDictionary(g => g.Key, g => new EntityTranslationDto
+                {
+                    Name = g.First().Name,
+                    Description = g.First().Description
+                });
+
             return new CategoryDto
             {
                 Id = category.Id,
@@ -205,7 +233,8 @@ namespace Limousine.Application.Services
                 CreatedAt = category.CreatedAt,
                 UpdatedAt = category.UpdatedAt,
                 ServicesCount = sortedServices.Count,
-                Services = includeServices ? sortedServices : null
+                Services = includeServices ? sortedServices : null,
+                Translations = translationsDict
             };
         }
 
@@ -224,10 +253,18 @@ namespace Limousine.Application.Services
                 .FindAsync(t => t.CategoryId == category.Id, cancellationToken);
 
             string catName = category.Name;
-            if (currentLang == "fr")
+            if (currentLang == "fr" || currentLang == "ar")
             {
-                var fr = catTranslations.FirstOrDefault(t => t.LanguageCode == "fr");
-                if (fr != null && !string.IsNullOrWhiteSpace(fr.Name)) catName = fr.Name;
+                var localized = catTranslations.FirstOrDefault(t => t.LanguageCode == currentLang);
+                if (localized != null && !string.IsNullOrWhiteSpace(localized.Name))
+                {
+                    catName = localized.Name;
+                }
+                else
+                {
+                    var en = catTranslations.FirstOrDefault(t => t.LanguageCode == "en");
+                    if (en != null && !string.IsNullOrWhiteSpace(en.Name)) catName = en.Name;
+                }
             }
             else
             {

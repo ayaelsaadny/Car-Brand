@@ -1,13 +1,8 @@
-@if (isOpen()) {
+﻿@if (isOpen()) {
   <div class="modal-backdrop" (click)="onClose()">
     <div class="modal-card" (click)="$event.stopPropagation()">
       <div class="modal-header">
         <div class="header-title-group">
-          <div class="crest-icon">
-            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-            </svg>
-          </div>
           <h3 class="modal-title">
             {{ (service() ? 'servicesPage.editService' : 'servicesPage.addService') | transloco }}
           </h3>
@@ -32,101 +27,65 @@
       }
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()" class="modal-form">
-        <!-- Language Switch Tabs -->
-        <div class="lang-tabs">
-          <button
-            type="button"
-            class="lang-tab"
-            [class.active]="activeTab() === 'en'"
-            (click)="activeTab.set('en')"
-          >
-            <span class="lang-code">EN</span>
-            <span>English (Default)</span>
-          </button>
-          <button
-            type="button"
-            class="lang-tab"
-            [class.active]="activeTab() === 'fr'"
-            (click)="activeTab.set('fr')"
-          >
-            <span class="lang-code">FR</span>
-            <span>Français</span>
-          </button>
-        </div>
-
         <div class="form-body">
-          @if (activeTab() === 'en') {
-            <!-- English fields -->
-            <div class="form-group">
-              <label class="form-label" for="srvName">
-                <span>{{ 'servicesPage.name' | transloco }} (EN)</span>
-                <span class="required-star">*</span>
-              </label>
-              <input
-                id="srvName"
-                type="text"
-                class="form-control"
-                formControlName="name"
-                [placeholder]="'servicesPage.namePlaceholder' | transloco"
-              />
-              @if (form.get('name')?.touched && form.get('name')?.invalid) {
-                <span class="form-error">Service name is required.</span>
-              }
+          <h4 class="section-title">1. Basics</h4>
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label class="form-label" for="srvCategory"><span>{{ 'servicesPage.category' | transloco }}</span><span class="required-star">*</span></label>
+              <select id="srvCategory" class="form-control" formControlName="categoryId">
+                @for (cat of categories(); track cat.id) {
+                  <option [value]="cat.id">{{ cat.name }}</option>
+                }
+              </select>
             </div>
+            <div class="form-group flex-1">
+              <label class="form-label" for="srvOrder"><span>{{ 'servicesPage.displayOrder' | transloco }}</span><span class="required-star">*</span></label>
+              <input id="srvOrder" type="number" min="0" class="form-control" formControlName="displayOrder" />
+            </div>
+            <div class="form-group flex-1">
+              <label class="form-label" for="srvDuration"><span>Duration (hours)</span></label>
+              <input id="srvDuration" type="number" min="1" max="24" class="form-control" formControlName="durationHours" placeholder="2 / 4 / 8" />
+              <span class="upload-txt">Montreal tours only. Leave empty otherwise.</span>
+            </div>
+          </div>
+          <div class="form-group check-group">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="allowVehicleSelection" class="custom-checkbox" />
+              <span class="checkbox-text">{{ 'servicesPage.vehicleSelection' | transloco }}</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="isActive" class="custom-checkbox" />
+              <span class="checkbox-text">{{ 'servicesPage.active' | transloco }}</span>
+            </label>
+          </div>
 
-            <div class="form-group">
-              <label class="form-label" for="srvDesc">
-                <span>{{ 'categoriesPage.description' | transloco }} (EN)</span>
-              </label>
-              <textarea
-                id="srvDesc"
-                rows="3"
-                class="form-control"
-                formControlName="description"
-                [placeholder]="'servicesPage.descPlaceholder' | transloco"
-              ></textarea>
-            </div>
-          } @else {
-            <!-- French fields -->
-            <div class="form-group">
-              <label class="form-label" for="srvNameFr">
-                <span>Nom du Service (FR)</span>
-              </label>
-              <input
-                id="srvNameFr"
-                type="text"
-                class="form-control"
-                formControlName="nameFr"
-                placeholder="Ex. Transfert VIP Aéroport"
-              />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="srvDescFr">
-                <span>Description (FR)</span>
-              </label>
-              <textarea
-                id="srvDescFr"
-                rows="3"
-                class="form-control"
-                formControlName="descriptionFr"
-                placeholder="Description du service en français..."
-              ></textarea>
-            </div>
-          }
-
-          <div class="form-group">
-            <label class="form-label" for="srvSlug"><span>Slug (URL)</span></label>
-            <input id="srvSlug" type="text" dir="ltr" class="form-control" formControlName="slug" placeholder="montreal-to-ottawa" />
-            <span class="upload-txt">Lowercase letters, numbers and dashes only. The page link will be /service/your-slug</span>
-            @if (form.get('slug')?.touched && form.get('slug')?.invalid) {
-              <span class="form-error">Use lowercase letters, numbers and single dashes only (max 150).</span>
-            }
+          <h4 class="section-title">2. Content</h4>
+          <div class="lang-tabs">
+            <button type="button" class="lang-tab" [class.active]="activeTab() === 'en'" (click)="activeTab.set('en')"><span class="lang-code">EN</span><span>English (Default)</span></button>
+            <button type="button" class="lang-tab" [class.active]="activeTab() === 'fr'" (click)="activeTab.set('fr')"><span class="lang-code">FR</span><span>Français</span></button>
           </div>
 
           @if (activeTab() === 'en') {
             <div class="form-group">
-              <label class="form-label" for="srvPage"><span>Page Content (EN)</span></label>
+              <label class="form-label" for="srvName"><span>Name (EN)</span><span class="required-star">*</span></label>
+              <input id="srvName" type="text" class="form-control" formControlName="name" />
+              @if (form.get('name')?.touched && form.get('name')?.invalid) {
+                <span class="form-error">Service name is required.</span>
+              }
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="srvSlug"><span>Page link: /service/...</span></label>
+              <input id="srvSlug" type="text" dir="ltr" class="form-control" formControlName="slug" placeholder="filled from the English name" />
+              @if (form.get('slug')?.invalid) {
+                <span class="form-error">Use lowercase letters, numbers and single dashes only.</span>
+              }
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="srvDesc"><span>Short Description (EN) - shown on the card</span></label>
+              <textarea id="srvDesc" rows="3" class="form-control" formControlName="description"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="srvPage"><span>Full Description (EN) - inside the service page</span></label>
               <textarea id="srvPage" rows="6" class="form-control" formControlName="pageContent"></textarea>
             </div>
             <div class="form-group">
@@ -135,7 +94,15 @@
             </div>
           } @else {
             <div class="form-group">
-              <label class="form-label" for="srvPageFr"><span>Contenu de la page (FR)</span></label>
+              <label class="form-label" for="srvNameFr"><span>Nom (FR)</span></label>
+              <input id="srvNameFr" type="text" class="form-control" formControlName="nameFr" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="srvDescFr"><span>Description courte (FR)</span></label>
+              <textarea id="srvDescFr" rows="3" class="form-control" formControlName="descriptionFr"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="srvPageFr"><span>Description complète (FR)</span></label>
               <textarea id="srvPageFr" rows="6" class="form-control" formControlName="pageContentFr"></textarea>
             </div>
             <div class="form-group">
@@ -144,110 +111,17 @@
             </div>
           }
 
-          <!-- Category & Price -->
-          <div class="form-row">
-            <div class="form-group flex-1">
-              <label class="form-label" for="srvCategory">
-                <span>{{ 'servicesPage.category' | transloco }}</span>
-                <span class="required-star">*</span>
-              </label>
-              <select id="srvCategory" class="form-control" formControlName="categoryId">
-                @for (cat of categories(); track cat.id) {
-                  <option [value]="cat.id">{{ cat.name }}</option>
-                }
-              </select>
-            </div>
-
-            <div class="form-group flex-1">
-              <label class="form-label" for="srvPrice">
-                <span>{{ 'servicesPage.price' | transloco }} (SAR)</span>
-              </label>
-              <input
-                id="srvPrice"
-                type="number"
-                min="0"
-                class="form-control"
-                formControlName="price"
-                [placeholder]="'servicesPage.pricePlaceholder' | transloco"
-              />
-            </div>
-          </div>
-
-          <!-- Route: From & To Location -->
-          <div class="form-row">
-            <div class="form-group flex-1">
-              <label class="form-label" for="fromLoc">
-                <span>Pickup Origin</span>
-              </label>
-              <input
-                id="fromLoc"
-                type="text"
-                class="form-control"
-                formControlName="fromLocation"
-                [placeholder]="'servicesPage.fromPlaceholder' | transloco"
-              />
-            </div>
-
-            <div class="form-group flex-1">
-              <label class="form-label" for="toLoc">
-                <span>Destination</span>
-              </label>
-              <input
-                id="toLoc"
-                type="text"
-                class="form-control"
-                formControlName="toLocation"
-                [placeholder]="'servicesPage.toPlaceholder' | transloco"
-              />
-            </div>
-          </div>
-
-          <!-- Display Order & Checkboxes -->
-          <div class="form-row align-center">
-            <div class="form-group flex-1">
-              <label class="form-label" for="srvOrder">
-                <span>{{ 'servicesPage.displayOrder' | transloco }}</span>
-                <span class="required-star">*</span>
-              </label>
-              <input
-                id="srvOrder"
-                type="number"
-                min="0"
-                class="form-control"
-                formControlName="displayOrder"
-                [placeholder]="'servicesPage.orderPlaceholder' | transloco"
-              />
-            </div>
-
-            <div class="form-group flex-1 check-group">
-              <label class="checkbox-label">
-                <input type="checkbox" formControlName="allowVehicleSelection" class="custom-checkbox" />
-                <span class="checkbox-text">{{ 'servicesPage.vehicleSelection' | transloco }}</span>
-              </label>
-              <label class="checkbox-label">
-                <input type="checkbox" formControlName="isActive" class="custom-checkbox" />
-                <span class="checkbox-text">{{ 'servicesPage.active' | transloco }}</span>
-              </label>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="srvGallery"><span>Gallery images (one path per line)</span></label>
-            <textarea id="srvGallery" rows="4" dir="ltr" class="form-control" formControlName="gallery" placeholder="assets/menu/Ottawa-1.jpg"></textarea>
-            <input type="file" multiple accept="image/*" (change)="onGallerySelected($event)" [disabled]="galleryBusy()" />
-            <span class="upload-txt">{{ galleryBusy() ? 'Uploading...' : 'Choose several photos to add them. Put the main photo first. The slider shows from 2 photos.' }}</span>
-          </div>
-
-          <!-- Image Upload / Preview -->
+          <h4 class="section-title">3. Images</h4>
+<!-- Image Upload / Preview -->
           <div class="form-group">
             <label class="form-label">
-              <span>Service Banner / Image</span>
+              <span>Main Image</span>
               <span class="required-star">*</span>
             </label>
             <div class="image-upload-box">
               @if (previewUrl()) {
                 <div class="preview-wrap">
-                  <img [src]="previewUrl()" alt="Service Preview" class="img-preview" />
+                  <img [src]="previewUrl()" alt="Service Preview" class="img-preview" (error)="previewUrl.set(null)" />
                   <button type="button" class="btn-remove-img" (click)="previewUrl.set(null); selectedFile.set(null); form.patchValue({ imageUrl: '' })">
                     <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <line x1="18" y1="6" x2="6" y2="18"/>
@@ -267,6 +141,204 @@
                 </label>
               }
             </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              <span>Gallery (inside the service page)</span>
+              @if (galleryUrls().length) { <span class="gal-count">{{ galleryUrls().length }} {{ galleryUrls().length === 1 ? 'photo' : 'photos' }}</span> }
+            </label>
+            <label class="upload-dropzone" [class.busy]="galleryBusy()">
+              <svg class="icon-md text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+              <span class="upload-txt">{{ galleryBusy() ? ('Uploading ' + galleryProgress() + '...') : 'Click to choose one or many photos at once (you can add more later)' }}</span>
+              <input type="file" multiple accept="image/*" class="file-input" (change)="onGallerySelected($event)" [disabled]="galleryBusy()" />
+            </label>
+            @if (galleryUrls().length) {
+              <div class="gal-grid">
+                @for (u of galleryUrls(); track u + $index) {
+                  <div class="gal-item">
+                    <img [src]="mediaUrl(u)" [alt]="'Photo ' + ($index + 1)" />
+                    <span class="gal-num">{{ $index + 1 }}</span>
+                    <div class="gal-actions">
+                      <button type="button" (click)="moveGalleryPhoto($index, -1)" [disabled]="$index === 0" aria-label="Move earlier">‹</button>
+                      <button type="button" (click)="moveGalleryPhoto($index, 1)" [disabled]="$index === galleryUrls().length - 1" aria-label="Move later">›</button>
+                      <button type="button" class="gal-del" (click)="removeGalleryPhoto($index)" aria-label="Remove photo">✕</button>
+                    </div>
+                  </div>
+                }
+              </div>
+              <div class="gal-foot">
+                <span class="upload-txt">The slider shows from 2 photos. The order here is the order on the site.</span>
+                <button type="button" class="gal-clear" (click)="clearGallery()">Remove all</button>
+              </div>
+            }
+          </div>
+
+          <h4 class="section-title">4. Packages (trips)</h4>
+          @if (!service()) {
+            <p class="upload-txt">Save the service first, then edit it to add packages (for example 2h, 4h and 8h trips).</p>
+          } @else {
+            @if (packageError()) {
+              <div class="alert alert-danger"><span>{{ packageError() }}</span></div>
+            }
+            @if (packagesLoading()) {
+              <p class="upload-txt">Loading packages...</p>
+            } @else if (packages().length === 0 && !pkgEditorOpen()) {
+              <p class="upload-txt">No packages yet. When a service has active packages, the customer must choose one while booking.</p>
+            }
+            @for (p of packages(); track p.id) {
+              <div class="pkg-row" [class.pkg-hidden]="!p.isActive">
+                <div class="pkg-info">
+                  <strong>{{ p.name }}</strong>
+                  <span class="upload-txt">{{ p.durationHours }} h | order {{ p.displayOrder }}{{ p.isActive ? '' : ' | hidden' }}</span>
+                </div>
+                <div class="pkg-actions">
+                  <button type="button" class="btn-cancel" (click)="openPackageEditor(p)">Edit</button>
+                  <button type="button" class="btn-cancel" (click)="togglePackageActive(p)">{{ p.isActive ? 'Hide' : 'Show' }}</button>
+                </div>
+              </div>
+            }
+            @if (pkgEditorOpen()) {
+              <div class="pkg-editor" [formGroup]="pkgForm">
+                <div class="form-row">
+                  <div class="form-group flex-1">
+                    <label class="form-label" for="pkgDuration"><span>Duration (hours)</span><span class="required-star">*</span></label>
+                    <input id="pkgDuration" type="number" min="1" max="24" class="form-control" formControlName="durationHours" (keydown.enter)="$event.preventDefault()" />
+                  </div>
+                  <div class="form-group flex-1">
+                    <label class="form-label" for="pkgOrder"><span>Display order</span></label>
+                    <input id="pkgOrder" type="number" min="0" class="form-control" formControlName="displayOrder" (keydown.enter)="$event.preventDefault()" />
+                  </div>
+                </div>
+                <div class="form-group check-group">
+                  <label class="checkbox-label">
+                    <input type="checkbox" formControlName="isActive" class="custom-checkbox" />
+                    <span class="checkbox-text">Active (shown to customers)</span>
+                  </label>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pkgImage"><span>Main photo</span></label>
+                  @if (pkgImage()) {
+                    <img [src]="pkgImage()" alt="" style="display:block;max-width:220px;border-radius:8px;margin-bottom:8px" />
+                  }
+                  <input id="pkgImage" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" (change)="onPackageImageSelected($event)" />
+                  <span class="upload-txt">JPG, PNG or WEBP, up to 5MB. Uploaded when you save the package.</span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">
+                    <span>Package gallery (slider of the package page)</span>
+                    @if (pkgGallery().length) { <span class="gal-count">{{ pkgGallery().length }} {{ pkgGallery().length === 1 ? 'photo' : 'photos' }}</span> }
+                  </label>
+                  <label class="upload-dropzone" [class.busy]="pkgGalleryBusy()">
+                    <svg class="icon-md text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                      <circle cx="8.5" cy="8.5" r="1.5"/>
+                      <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    <span class="upload-txt">{{ pkgGalleryBusy() ? ('Uploading ' + pkgGalleryProgress() + '...') : 'Click to choose one or many photos at once (you can add more later)' }}</span>
+                    <input type="file" multiple accept=".jpg,.jpeg,.png,.webp" class="file-input" (change)="onPackageGallerySelected($event)" [disabled]="pkgGalleryBusy()" />
+                  </label>
+                  @if (pkgGallery().length) {
+                    <div class="gal-grid">
+                      @for (u of pkgGallery(); track u + $index) {
+                        <div class="gal-item">
+                          <img [src]="mediaUrl(u)" [alt]="'Photo ' + ($index + 1)" />
+                          <span class="gal-num">{{ $index + 1 }}</span>
+                          <div class="gal-actions">
+                            <button type="button" (click)="movePkgPhoto($index, -1)" [disabled]="$index === 0" aria-label="Move earlier">‹</button>
+                            <button type="button" (click)="movePkgPhoto($index, 1)" [disabled]="$index === pkgGallery().length - 1" aria-label="Move later">›</button>
+                            <button type="button" class="gal-del" (click)="removePkgPhoto($index)" aria-label="Remove photo">✕</button>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                    <div class="gal-foot">
+                      <span class="upload-txt">Photos are saved when you save the package. Empty = the photos of the service are used.</span>
+                      <button type="button" class="gal-clear" (click)="clearPkgGallery()">Remove all</button>
+                    </div>
+                  } @else {
+                    <span class="upload-txt">No photos here: the package page uses the gallery of the service.</span>
+                  }
+                </div>
+                <div class="lang-tabs">
+                  <button type="button" class="lang-tab" [class.active]="pkgTab() === 'en'" (click)="pkgTab.set('en')"><span class="lang-code">EN</span><span>English</span></button>
+                  <button type="button" class="lang-tab" [class.active]="pkgTab() === 'fr'" (click)="pkgTab.set('fr')"><span class="lang-code">FR</span><span>Français</span></button>
+                </div>
+                @if (pkgTab() === 'en') {
+                  <div class="form-group">
+                    <label class="form-label" for="pkgName"><span>Name (EN)</span><span class="required-star">*</span></label>
+                    <input id="pkgName" type="text" class="form-control" formControlName="name" placeholder="e.g. City Highlights" (keydown.enter)="$event.preventDefault()" />
+                    @if (pkgForm.get('name')?.touched && pkgForm.get('name')?.invalid) {
+                      <span class="form-error">Package name is required.</span>
+                    }
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pkgDesc"><span>Short description (EN)</span></label>
+                    <textarea id="pkgDesc" rows="2" class="form-control" formControlName="description"></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pkgContent"><span>Stops and what is included (EN)</span></label>
+                    <textarea id="pkgContent" rows="8" class="form-control" formControlName="content"></textarea>
+                    <span class="upload-txt">One item per line. Start a line with ## to make it a group title (for example ## Included).</span>
+                  </div>
+                } @else {
+                  <div class="form-group">
+                    <label class="form-label" for="pkgNameFr"><span>Nom (FR)</span></label>
+                    <input id="pkgNameFr" type="text" class="form-control" formControlName="nameFr" (keydown.enter)="$event.preventDefault()" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pkgDescFr"><span>Description courte (FR)</span></label>
+                    <textarea id="pkgDescFr" rows="2" class="form-control" formControlName="descriptionFr"></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pkgContentFr"><span>Arrêts et inclus (FR)</span></label>
+                    <textarea id="pkgContentFr" rows="8" class="form-control" formControlName="contentFr"></textarea>
+                    <span class="upload-txt">Un élément par ligne. Commencez une ligne par ## pour un titre de groupe.</span>
+                  </div>
+                }
+                <div class="pkg-editor-actions">
+                  <button type="button" class="btn-cancel" (click)="closePackageEditor()" [disabled]="pkgSaving()">Cancel</button>
+                  <button type="button" class="btn-submit" (click)="savePackage()" [disabled]="pkgSaving()">Save package</button>
+                </div>
+              </div>
+            } @else {
+              <button type="button" class="btn-cancel" (click)="openPackageEditor()">+ Add package</button>
+            }
+          }
+
+          <!-- Quick Live Card Preview Toggle & Box -->
+          <div class="live-preview-section">
+            <button type="button" class="btn-preview-toggle" (click)="showPreview.set(!showPreview())">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+              <span>{{ (showPreview() ? 'servicesPage.hidePreview' : 'servicesPage.quickPreview') | transloco }}</span>
+            </button>
+
+            @if (showPreview()) {
+              <div class="preview-card-mock">
+                <div class="pcm-image-wrap">
+                  @if (previewUrl()) {
+                    <img [src]="previewUrl()" [alt]="previewTitle" class="pcm-img" />
+                  } @else {
+                    <div class="pcm-placeholder">OUDY</div>
+                  }
+                  <span class="pcm-cat-badge">{{ previewCategoryName }}</span>
+                </div>
+                <div class="pcm-body">
+                  <div class="pcm-row">
+                    <strong>{{ previewTitle }}</strong>
+                    </div>
+                  @if (previewDescription) {
+                    <p class="pcm-desc">{{ previewDescription }}</p>
+                  }
+                  </div>
+              </div>
+            }
           </div>
         </div>
 

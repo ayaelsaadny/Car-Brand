@@ -16,6 +16,7 @@ namespace Limousine.Core.Entities
         public bool IsActive { get; set; } = true;
         public bool AllowVehicleSelection { get; set; } = true;
         public int DisplayOrder { get; set; } = 0;
+        public int? DurationHours { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
 

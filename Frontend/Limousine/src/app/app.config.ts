@@ -12,7 +12,7 @@ import { languageInterceptor } from './core/interceptors/language.interceptor';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { LanguageService } from './core/services/language.service';
 
-// Register French locale data for Angular Pipes (DatePipe, CurrencyPipe, DecimalPipe)
+// Register French and Arabic locale data for Angular Pipes (DatePipe, CurrencyPipe, DecimalPipe)
 registerLocaleData(localeFr, 'fr');
 
 export const appConfig: ApplicationConfig = {

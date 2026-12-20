@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Limousine.API.Errors;
 using Limousine.API.Extensions;
 using Limousine.Application.DTOs;
@@ -17,10 +18,30 @@ namespace Limousine.API.Controllers.Admin
     public class AdminBookingsController : BaseApiController
     {
         private readonly IBookingService _bookingService;
+        private readonly IConfiguration _configuration;
 
-        public AdminBookingsController(IBookingService bookingService)
+        public AdminBookingsController(IBookingService bookingService, IConfiguration configuration)
         {
+            _configuration = configuration;
             _bookingService = bookingService;
+        }
+
+        [HttpPost("{id}/quote")]
+        [ProducesResponseType(typeof(ApiResponse<SendQuoteResultDto>), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse<SendQuoteResultDto>>> SendQuote(
+            int id, [FromBody] SendQuoteDto dto, CancellationToken cancellationToken)
+        {
+            if (id <= 0) return BadRequest(new ApiResponse(400, "Invalid booking ID."));
+
+            var changedBy = User.GetUserEmail() ?? "Admin";
+            var baseUrl = _configuration["EmailSettings:AdminPortalBaseUrl"];
+            if (string.IsNullOrWhiteSpace(baseUrl)) baseUrl = Request.Headers["Origin"].ToString();
+            if (string.IsNullOrWhiteSpace(baseUrl)) baseUrl = "http://localhost:4200";
+
+            var result = await _bookingService.SendQuoteAsync(id, dto, changedBy, baseUrl.TrimEnd('/'), cancellationToken);
+            return HandleResult(result, "Quote sent successfully");
         }
 
         [HttpGet]

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace Limousine.Application.DTOs
@@ -18,6 +19,7 @@ namespace Limousine.Application.DTOs
         public bool IsActive { get; set; }
         public bool AllowVehicleSelection { get; set; } = true;
         public int DisplayOrder { get; set; }
+        public int? DurationHours { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
         public int TotalBookings { get; set; }
@@ -67,6 +69,8 @@ namespace Limousine.Application.DTOs
 
         [Range(0, 100000, ErrorMessage = "Display order must be a non-negative number")]
         public int DisplayOrder { get; set; } = 0;
+        [Range(1, 24, ErrorMessage = "Duration must be between 1 and 24 hours")]
+        public int? DurationHours { get; set; }
         
         [StringLength(150)]
         public string? Slug { get; set; }
@@ -104,6 +108,8 @@ namespace Limousine.Application.DTOs
 
         [Range(0, 100000, ErrorMessage = "Display order must be a non-negative number")]
         public int DisplayOrder { get; set; } = 0;
+        [Range(1, 24, ErrorMessage = "Duration must be between 1 and 24 hours")]
+        public int? DurationHours { get; set; }
         
         [StringLength(150)]
         public string? Slug { get; set; }

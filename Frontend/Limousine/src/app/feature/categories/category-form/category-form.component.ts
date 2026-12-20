@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminCategoriesService } from '../../../core/services/admin-categories.service';
 import { Category, CreateCategoryRequest, UpdateCategoryRequest } from '../../../core/interfaces/api.models';
+import { resolveMediaUrl } from '../../../core/utils/media.utils';
 
 @Component({
   selector: 'app-category-form',
@@ -30,15 +31,32 @@ export class CategoryFormComponent {
 
   readonly saving = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
-  readonly activeTab = signal<'en' | 'fr'>('en');
+  readonly activeTab = signal<'en' | 'fr' | 'ar'>('en');
+  readonly showPreview = signal<boolean>(false);
   readonly selectedFile = signal<File | null>(null);
   readonly previewUrl = signal<string | null>(null);
+
+  get previewTitle(): string {
+    const v = this.form.value;
+    if (this.activeTab() === 'fr') return v.nameFr || v.name || 'Category Preview';
+    if (this.activeTab() === 'ar') return v.nameAr || v.name || 'معاينة التصنيف';
+    return v.name || 'Category Preview';
+  }
+
+  get previewDescription(): string {
+    const v = this.form.value;
+    if (this.activeTab() === 'fr') return v.descriptionFr || v.description || '';
+    if (this.activeTab() === 'ar') return v.descriptionAr || v.description || '';
+    return v.description || '';
+  }
 
   readonly form: FormGroup = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
     description: ['', [Validators.maxLength(500)]],
     nameFr: ['', [Validators.maxLength(100)]],
     descriptionFr: ['', [Validators.maxLength(500)]],
+    nameAr: ['', [Validators.maxLength(100)]],
+    descriptionAr: ['', [Validators.maxLength(500)]],
     displayOrder: [0, [Validators.required, Validators.min(0)]],
     imageUrl: ['', [Validators.required]],
     isActive: [true]
@@ -51,22 +69,29 @@ export class CategoryFormComponent {
 
       const cat = this.category();
       if (cat) {
+        const transEn = cat.translations?.['en'];
+        const transFr = cat.translations?.['fr'];
+        const transAr = cat.translations?.['ar'];
         this.form.patchValue({
-          name: cat.name,
-          description: cat.description || '',
-          nameFr: '',
-          descriptionFr: '',
+          name: transEn?.name || cat.name,
+          description: transEn?.description ?? cat.description ?? '',
+          nameFr: transFr?.name || '',
+          descriptionFr: transFr?.description || '',
+          nameAr: transAr?.name || '',
+          descriptionAr: transAr?.description || '',
           displayOrder: cat.displayOrder,
           imageUrl: cat.imageUrl || cat.image || '',
           isActive: cat.isActive
         });
-        this.previewUrl.set(cat.imageUrl || cat.image || null);
+        this.previewUrl.set(resolveMediaUrl(cat.imageUrl || cat.image));
       } else {
         this.form.reset({
           name: '',
           description: '',
           nameFr: '',
           descriptionFr: '',
+          nameAr: '',
+          descriptionAr: '',
           displayOrder: 0,
           imageUrl: '',
           isActive: true
@@ -112,6 +137,9 @@ export class CategoryFormComponent {
     }
     if (val.nameFr) {
       translations['fr'] = { name: val.nameFr, description: val.descriptionFr || undefined };
+    }
+    if (val.nameAr) {
+      translations['ar'] = { name: val.nameAr, description: val.descriptionAr || undefined };
     }
 
     if (cat) {

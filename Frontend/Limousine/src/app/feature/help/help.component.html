@@ -1,7 +1,7 @@
 <!-- Hero: navy band with the search box -->
 <section class="help-hero">
   <div class="help-container">
-    <span class="help-eyebrow">{{ 'nav.help' | transloco }}</span>
+    
     <h1>{{ 'help.title' | transloco }}</h1>
     <p class="help-sub">{{ 'help.subtitle' | transloco }}</p>
 
@@ -195,6 +195,10 @@
         }
       }
     </div>
+
+    <p class="help-terms">
+      <a [routerLink]="link('terms')">{{ 'help.termsLink' | transloco }}</a>
+    </p>
 
     <!-- Still need help? -->
     <aside class="help-cta">

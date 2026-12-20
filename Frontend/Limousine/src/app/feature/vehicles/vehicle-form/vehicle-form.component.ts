@@ -2,6 +2,7 @@ import { Component, ChangeDetectionStrategy, inject, input, output, effect } fro
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { CurrencyService } from '../../../core/services/currency.service';
 import { Vehicle, CreateVehicleRequest, UpdateVehicleRequest } from '../../../core/interfaces/api.models';
 
 @Component({
@@ -18,6 +19,7 @@ import { Vehicle, CreateVehicleRequest, UpdateVehicleRequest } from '../../../co
 })
 export class VehicleFormComponent {
   private readonly fb = inject(FormBuilder);
+  readonly currencyService = inject(CurrencyService);
 
   vehicle = input<Vehicle | null>(null);
   isOpen = input<boolean>(false);

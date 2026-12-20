@@ -386,3 +386,8 @@
   .help-trust { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) { .qk, .faq-cta { transition: none; } .qk:hover { transform: none; } }
+
+/* Terms link */
+.help-terms { text-align: center; margin: 28px 0 0; }
+.help-terms a { color: var(--c-navy); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.help-terms a:hover { color: var(--c-red); }

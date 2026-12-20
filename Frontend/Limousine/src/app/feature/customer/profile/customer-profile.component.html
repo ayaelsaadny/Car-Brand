@@ -68,18 +68,24 @@
       <!-- Profile Card -->
       <div class="profile-overview-card">
         <div class="avatar-wrap">
-          <div class="avatar-circle">
-            <svg class="icon-xl text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-              <circle cx="12" cy="7" r="4"/>
-            </svg>
-          </div>
+          <label class="avatar-circle avatar-clickable" [title]="(avatarPreviewUrl ? 'account.changePhoto' : 'account.uploadPhoto') | transloco">
+            @if (uploadingAvatar()) {
+              <span>{{ 'common.loading' | transloco }}</span>
+            } @else if (avatarPreviewUrl) {
+              <img [src]="avatarPreviewUrl" [alt]="profile()?.fullName || 'Avatar'" class="avatar-img" />
+            } @else {
+              <svg class="icon-xl text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            }
+            <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onAvatarSelected($event)" [disabled]="uploadingAvatar()" hidden />
+          </label>
           <span class="vip-crest-badge">VIP</span>
         </div>
 
         <h3 class="overview-name">{{ profile()?.fullName }}</h3>
         <span class="overview-email">{{ profile()?.email }}</span>
-        <span class="role-pill">{{ profile()?.role || 'Customer' }}</span>
 
         <div class="overview-stats">
           <div class="stat-block">
@@ -139,11 +145,9 @@
             <input
               id="email"
               type="email"
-              class="form-control readonly-input"
-              [value]="profile()?.email"
-              readonly
+              class="form-control"
+              formControlName="email"
             />
-            <span class="form-hint">{{ 'account.emailCannotBeChanged' | transloco }}</span>
           </div>
 
           <div class="form-group">

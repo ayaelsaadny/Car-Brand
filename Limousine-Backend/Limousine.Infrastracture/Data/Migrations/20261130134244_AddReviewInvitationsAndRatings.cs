@@ -11,6 +11,20 @@ namespace Limousine.Infrastracture.Data.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql(@"
+IF OBJECT_ID(N'[Reviews]') IS NULL
+    CREATE TABLE [Reviews] (
+        [Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_Reviews] PRIMARY KEY,
+        [UserId] int NULL,
+        [AuthorName] nvarchar(max) NOT NULL,
+        [AuthorEmail] nvarchar(max) NULL,
+        [City] nvarchar(max) NULL,
+        [Rating] int NOT NULL,
+        [Comment] nvarchar(max) NULL,
+        [IsApproved] bit NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [ReviewedAt] datetime2 NULL
+    );");
             migrationBuilder.CreateTable(
                 name: "ReviewInvitations",
                 columns: table => new
@@ -76,3 +90,4 @@ IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name='FK_Reviews_Application
         }
     }
 }
+

@@ -29,7 +29,7 @@ export const routes: Routes = [
     path: ':lang',
     canActivate: [langGuard],
     children: [
-      // Landing page + all public sub pages (airport-transfers, vip-chauffeur, montreal, business/...)
+      // Landing page + all public sub pages (airport-transfers, vip-chauffeur, montreal...)
       // One route => HomeComponent is reused (navbar, slider, animations are not rebuilt).
       // The page is read from the URL by HomeComponent (see core/routing/page-routes.ts).
       {
@@ -43,6 +43,12 @@ export const routes: Routes = [
       {
         path: 'review',
         loadComponent: () => import('./feature/review-submit/review-submit.component').then(m => m.ReviewSubmitComponent)
+      },
+
+      // Customer quote confirmation (private link)
+      {
+        path: 'quote',
+        loadComponent: () => import('./feature/quote/quote-page.component').then(m => m.QuotePageComponent)
       },
 
       // Auth routes (Dedicated public auth pages)
