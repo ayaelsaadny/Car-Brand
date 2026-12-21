@@ -129,23 +129,7 @@
         </div>
 
         <!-- Rates & Capacities -->
-        <div class="form-row form-row-3">
-          <div class="form-group flex-1">
-            <label class="form-label" for="vehPrice">
-              <span>{{ 'vehiclesPage.priceHour' | transloco }} ({{ currencyService.currency() }})</span>
-              <span class="required-star">*</span>
-            </label>
-            <input
-              id="vehPrice"
-              type="number"
-              min="0.01"
-              step="0.01"
-              formControlName="pricePerHour"
-              class="form-control"
-              placeholder="250.00"
-              [class.is-invalid]="form.get('pricePerHour')?.invalid && form.get('pricePerHour')?.touched"
-            />
-          </div>
+        <div class="form-row">
 
           <div class="form-group flex-1">
             <label class="form-label" for="vehPass">
@@ -215,6 +199,10 @@
             <span class="checkbox-text">Showcase as Default Fleet Vehicle</span>
           </label>
         </div>
+
+        @if (form.invalid) {
+          <div class="form-error" style="padding: 0.5rem 0;">Cannot save yet. Please check: {{ invalidFields().join(', ') }}.</div>
+        }
 
         <!-- Footer -->
         <div class="modal-footer">

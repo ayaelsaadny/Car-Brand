@@ -70,7 +70,7 @@ namespace Limousine.Application.DTOs
         [Range(0, 100, ErrorMessage = "Luggage capacity cannot be negative")]
         public int LuggageCapacity { get; set; } = 3;
 
-        [Range(0.01, 100000, ErrorMessage = "Price per hour must be greater than zero")]
+        [Range(0, 100000, ErrorMessage = "Price per hour cannot be negative")]
         public decimal PricePerHour { get; set; }
 
         [Range(0, 100000, ErrorMessage = "Price per km must be greater than or equal to zero")]
@@ -118,7 +118,7 @@ namespace Limousine.Application.DTOs
         [Range(0, 100, ErrorMessage = "Luggage capacity cannot be negative")]
         public int LuggageCapacity { get; set; } = 3;
 
-        [Range(0.01, 100000, ErrorMessage = "Price per hour must be greater than zero")]
+        [Range(0, 100000, ErrorMessage = "Price per hour cannot be negative")]
         public decimal PricePerHour { get; set; }
 
         [Range(0, 100000, ErrorMessage = "Price per km must be greater than or equal to zero")]

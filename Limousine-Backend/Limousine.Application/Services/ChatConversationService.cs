@@ -20,6 +20,7 @@ namespace Limousine.Application.Services
         private readonly IChatNotifier _notifier;
         private readonly ISettingService _settings;
         private readonly ChatOptions _options;
+        private bool _showContact; // true when this reply carries the driver contact details (the widget then shows Call / Email buttons)
 
         public ChatConversationService(
             IChatRepository repo,
@@ -139,6 +140,7 @@ namespace Limousine.Application.Services
             var botText = reply.Reply;
             if (reply.HandOff)
             {
+                _showContact = true;
                 // The model did not know (or was unavailable). The reply already carries the driver's contact details.
                 conversation.UnknownCount++;
                 
@@ -315,6 +317,7 @@ namespace Limousine.Application.Services
         {
             // No hand-off any more: only share the driver's contact details as a normal bot message.
             // The conversation stays with the bot, so the customer's next question is answered normally.
+            _showContact = true;
             var contact = await LoadContactAsync(ct);
             await AddAsync(conversation, ChatSender.Bot,
                 ChatLiveTexts.ContactDetails(conversation.Language, contact.Phone, contact.Email, contact.WhatsAppUrl), added, ct);
@@ -333,7 +336,7 @@ namespace Limousine.Application.Services
         {
             // The driver's contact details are returned whenever a human is expected, so the widget can show buttons.
             ChatContactDto? contact = null;
-            if (conversation.Status != ChatConversationStatus.Bot)
+            if (conversation.Status != ChatConversationStatus.Bot || _showContact)
                 contact = await LoadContactAsync(ct);
 
             return new CustomerChatStateDto

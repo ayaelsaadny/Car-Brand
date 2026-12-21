@@ -37,7 +37,6 @@ export class VehicleFormComponent {
     color: ['', [Validators.maxLength(50)]],
     passengerCapacity: [4, [Validators.required, Validators.min(1), Validators.max(100)]],
     luggageCapacity: [3, [Validators.required, Validators.min(0), Validators.max(100)]],
-    pricePerHour: [100, [Validators.required, Validators.min(0.01)]],
     pricePerKm: [null, [Validators.min(0)]],
     description: ['', [Validators.maxLength(1000)]],
     features: ['', [Validators.maxLength(1000)]],
@@ -61,7 +60,6 @@ export class VehicleFormComponent {
           color: v.color || '',
           passengerCapacity: v.passengerCapacity,
           luggageCapacity: v.luggageCapacity,
-          pricePerHour: v.pricePerHour,
           pricePerKm: v.pricePerKm ?? null,
           description: v.description || '',
           features: v.features || '',
@@ -78,7 +76,6 @@ export class VehicleFormComponent {
           color: '',
           passengerCapacity: 4,
           luggageCapacity: 3,
-          pricePerHour: 100,
           pricePerKm: null,
           description: '',
           features: '',
@@ -87,6 +84,18 @@ export class VehicleFormComponent {
         });
       }
     });
+  }
+  /** Names of the fields that block saving (shown next to the Save button). */
+  invalidFields(): string[] {
+    const labels: Record<string, string> = {
+      name: 'Name', make: 'Make', model: 'Model', year: 'Year (1900-2100)', licensePlate: 'License plate',
+      color: 'Color (max 50 characters)', passengerCapacity: 'Passengers (1-100)', luggageCapacity: 'Luggage (0-100)',
+      pricePerHour: 'Price per hour (more than 0)', pricePerKm: 'Price per km (0 or more)',
+      description: 'Description (max 1000 characters)', features: 'Features (max 1000 characters)'
+    };
+    return Object.keys(this.form.controls)
+      .filter(k => this.form.get(k)?.invalid)
+      .map(k => labels[k] ?? k);
   }
 
   isEditing(): boolean {
@@ -109,7 +118,7 @@ export class VehicleFormComponent {
       color: val.color || undefined,
       passengerCapacity: Number(val.passengerCapacity),
       luggageCapacity: Number(val.luggageCapacity),
-      pricePerHour: Number(val.pricePerHour),
+      pricePerHour: 0, // hourly price is no longer used
       pricePerKm: val.pricePerKm !== null && val.pricePerKm !== '' ? Number(val.pricePerKm) : undefined,
       description: val.description || undefined,
       features: val.features || undefined,
