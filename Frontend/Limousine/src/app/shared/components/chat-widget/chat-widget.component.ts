@@ -74,10 +74,10 @@ interface Part { text: string; url?: string }
               <div class="cw-row cw-bot"><span class="cw-bubble cw-typing">{{ t().typing }}</span></div>
             }
 
-            @if (chat.status() !== 'bot' && chat.contact(); as c) {
+            @if (chat.contact(); as c) {
               <div class="cw-contact">
-                @if (c.phone) { <a [href]="'tel:' + c.phone">{{ t().call }}</a> }
-                @if (c.whatsAppUrl) { <a [href]="c.whatsAppUrl" target="_blank" rel="noopener">{{ t().whatsapp }}</a> }
+                
+                <a [href]="c.whatsAppUrl || whatsappFallback" target="_blank" rel="noopener">{{ t().whatsapp }}</a>
                 @if (c.email) { <a [href]="'mailto:' + c.email">{{ t().email }}</a> }
               </div>
             }
@@ -164,8 +164,9 @@ export class ChatWidgetComponent implements OnInit, AfterViewChecked {
   private readonly languageService = inject(LanguageService);
 
   @ViewChild('scroller') scroller?: ElementRef<HTMLDivElement>;
-
   draft = '';
+  /** Same WhatsApp number as the site's WhatsApp button (used when no number is saved in the settings). */
+  readonly whatsappFallback = 'https://wa.me/14389891189';
   private lastCount = 0;
 
   readonly url = signal(this.router.url);

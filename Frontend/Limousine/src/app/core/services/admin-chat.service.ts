@@ -43,6 +43,7 @@ export class AdminChatService {
   readonly waitingCount = computed(() => this.conversations().filter(c => c.status === 'waiting_human').length);
 
   private connection: any = null;
+  private listLoaded = false;
   private connecting = false;
   private audio: AudioContext | null = null;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
@@ -72,7 +73,15 @@ export class AdminChatService {
         .build();
 
       connection.on('messageAdded', (p: { conversationId: number; message: ChatMsg }) => this.onMessage(p));
-      connection.on('conversationChanged', (c: AdminChatConversation) => this.upsert(c));
+      connection.on('conversationChanged', (c: AdminChatConversation) => {
+        // A conversation we have never seen = a customer just started a new chat.
+        const isNew = this.listLoaded && !this.conversations().some(x => x.id === c.id);
+        this.upsert(c);
+        if (isNew) {
+          this.beep();
+          this.showToast('New chat started');
+        }
+      });
       connection.on('attentionNeeded', (p: { conversationId: number; reason: string }) => this.onAttention(p));
 
       connection.onreconnected(async () => {
@@ -111,6 +120,7 @@ export class AdminChatService {
         this.http.get<ApiResponse<AdminChatConversation[]>>(`${this.endpoint}/conversations`)
       );
       this.conversations.set(res.data);
+      this.listLoaded = true;
     } catch { /* keep the old list */ }
   }
 

@@ -89,6 +89,7 @@ export class ChatService {
     if (!text || this.sending() || !this.isBrowser) return;
 
     this.error.set(null);
+    this.contact.set(null);
     this.sending.set(true);
     try {
       if (!this.conversationId) await this.start(lang);
@@ -166,7 +167,15 @@ export class ChatService {
     const fresh = incoming.filter(m => !known.has(m.id));
     if (fresh.length === 0) return;
 
-    const merged = [...current, ...fresh].sort((a, b) =>
+    // The real copy of our own message arrived (SignalR): drop the temporary one so it is not shown twice.
+    let base = current;
+    for (const m of fresh) {
+      if (m.sender !== 'customer') continue;
+      const i = base.findIndex(x => x.id < 0 && x.content === m.content);
+      if (i >= 0) base = base.filter((_, idx) => idx !== i);
+    }
+
+    const merged = [...base, ...fresh].sort((a, b) =>
       a.id < 0 || b.id < 0 ? 0 : a.id - b.id
     );
     this.messages.set(merged);
