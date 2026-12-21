@@ -10,14 +10,14 @@ const HIDDEN_ON = ['dashboard', 'vehicles', 'bookings', 'services', 'categories'
 
 const T = {
   en: {
-    title: 'Chat with us', botName: 'Virtual assistant', placeholder: 'Type your message…', send: 'Send',
+    aiTip: 'AI Assistant', aiHint: 'Ask me about our services', title: 'Chat with us', botName: 'Virtual assistant', placeholder: 'Type your message…', send: 'Send',
     hello: 'Hello! Ask me about our services, vehicle or how to book. Type "agent" any time to talk to a person.',
     waiting: 'Waiting for a team member…', human: 'You are chatting with our team', closed: 'This conversation has ended.',
     newChat: 'Start a new chat', typing: 'Typing…', rate: 'Too many messages. Please wait a moment.',
     failed: 'Message not sent. Please try again.', call: 'Call', email: 'Email', whatsapp: 'WhatsApp', close: 'Close'
   },
   fr: {
-    title: 'Discutez avec nous', botName: 'Assistant virtuel', placeholder: 'Écrivez votre message…', send: 'Envoyer',
+    aiTip: 'Assistant IA', aiHint: 'Posez-moi vos questions', title: 'Discutez avec nous', botName: 'Assistant virtuel', placeholder: 'Écrivez votre message…', send: 'Envoyer',
     hello: 'Bonjour ! Posez-moi vos questions sur nos services, le véhicule ou la réservation. Écrivez « agent » pour parler à une personne.',
     waiting: 'En attente d\'un membre de l\'équipe…', human: 'Vous discutez avec notre équipe', closed: 'Cette conversation est terminée.',
     newChat: 'Nouvelle conversation', typing: 'En train d\'écrire…', rate: 'Trop de messages. Veuillez patienter un instant.',
@@ -34,10 +34,13 @@ interface Part { text: string; url?: string }
   template: `
     @if (visible()) {
       @if (!chat.open()) {
-        <button class="cw-fab" type="button" (click)="toggle()" [attr.aria-label]="t().title">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8">
+        <button class="cw-fab" type="button" (click)="toggle()" [attr.aria-label]="t().aiTip + ' - ' + t().title">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            <path d="M12 6.2l1.1 2.7 2.7 1.1-2.7 1.1L12 13.8l-1.1-2.7L8.2 10l2.7-1.1z" fill="currentColor" stroke="none"/>
+            <path d="M17 5.6l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z" fill="currentColor" stroke="none"/>
           </svg>
+          <span class="cw-tip"><strong>{{ t().aiTip }}</strong><small>{{ t().aiHint }}</small></span>
           @if (chat.unread() > 0) { <span class="cw-dot">{{ chat.unread() }}</span> }
         </button>
       } @else {
@@ -100,12 +103,22 @@ interface Part { text: string; url?: string }
   `,
   styles: [`
     :host { --cw-accent: #b8923c; --cw-dark: #14110d; }
-    .cw-fab { position: fixed; right: 20px; bottom: 20px; z-index: 1000; width: 56px; height: 56px; border-radius: 50%;
-      border: 0; background: var(--cw-dark); color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.3); cursor: pointer;
-      display: grid; place-items: center; }
-    .cw-fab:hover { background: var(--cw-accent); }
+    .cw-fab { position: fixed; right: 20px; bottom: 20px; z-index: 1000; width: 60px; height: 60px; border-radius: 50%;
+      border: 0; background: linear-gradient(135deg, #B0102F, #8D0C25); color: #fff; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(176, 16, 47, .45); display: grid; place-items: center;
+      transition: transform .2s ease, box-shadow .2s ease; }
+    .cw-fab:hover, .cw-fab:focus-visible { transform: translateY(-2px) scale(1.05); box-shadow: 0 10px 26px rgba(176, 16, 47, .55); outline: none; }
+    .cw-tip { position: absolute; right: 72px; top: 50%; transform: translate(6px, -50%); background: #0A1633; color: #fff;
+      padding: 8px 12px; border-radius: 10px; white-space: nowrap; text-align: left; opacity: 0; pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease; box-shadow: 0 6px 18px rgba(10, 22, 51, .35); }
+    .cw-tip strong { display: block; font-size: 13px; }
+    .cw-tip small { display: block; font-size: 11px; opacity: .8; }
+    .cw-tip::after { content: ''; position: absolute; right: -5px; top: 50%; width: 10px; height: 10px; background: #0A1633;
+      transform: translateY(-50%) rotate(45deg); }
+    .cw-fab:hover .cw-tip, .cw-fab:focus-visible .cw-tip { opacity: 1; transform: translate(0, -50%); }
+    @media (hover: none) { .cw-tip { display: none; } }
     .cw-dot { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
-      background: #d64545; color: #fff; font-size: 12px; display: grid; place-items: center; }
+      background: #0A1633; color: #fff; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,.3); font-size: 12px; display: grid; place-items: center; }
     .cw-panel { position: fixed; right: 20px; bottom: 20px; z-index: 1000; width: min(380px, calc(100vw - 24px));
       height: min(560px, calc(100vh - 24px)); display: flex; flex-direction: column; background: #fff; color: #222;
       border-radius: 16px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.3); font-size: 14px; }
@@ -129,6 +142,20 @@ interface Part { text: string; url?: string }
     .cw-form button, .cw-closed button { background: var(--cw-dark); color: #fff; border: 0; border-radius: 20px; padding: 9px 16px; cursor: pointer; font: inherit; }
     .cw-form button:disabled { opacity: .5; cursor: default; }
     .cw-closed { padding: 12px; display: flex; flex-direction: column; gap: 8px; align-items: center; background: #fff; border-top: 1px solid #eee; }
+    /* cw-wa-style: same look as the WhatsApp button, with a glowing pulse */
+    .cw-fab { right: 24px; bottom: 24px; width: 56px; height: 56px; border-radius: 14px; background: #b3122a;
+      box-shadow: 0 0 0 4px rgba(179, 18, 42, .28), 0 8px 24px rgba(179, 18, 42, .4);
+      animation: cw-glow 2.4s ease-out infinite; transition: transform .2s ease, background .2s ease; }
+    .cw-fab svg { width: 26px; height: 26px; stroke-width: 1.6; }
+    .cw-fab:hover, .cw-fab:focus-visible { background: #8f0e21; transform: translateY(-3px); animation: none;
+      box-shadow: 0 0 0 4px rgba(179, 18, 42, .35), 0 12px 28px rgba(179, 18, 42, .5); }
+    .cw-tip { right: 68px; }
+    @keyframes cw-glow {
+      0%   { box-shadow: 0 0 0 4px rgba(179, 18, 42, .28), 0 0 0 4px rgba(179, 18, 42, .45), 0 8px 24px rgba(179, 18, 42, .4); }
+      70%  { box-shadow: 0 0 0 4px rgba(179, 18, 42, .28), 0 0 0 20px rgba(179, 18, 42, 0), 0 8px 24px rgba(179, 18, 42, .4); }
+      100% { box-shadow: 0 0 0 4px rgba(179, 18, 42, .28), 0 0 0 4px rgba(179, 18, 42, 0), 0 8px 24px rgba(179, 18, 42, .4); }
+    }
+    @media (prefers-reduced-motion: reduce) { .cw-fab { animation: none; } }
   `]
 })
 export class ChatWidgetComponent implements OnInit, AfterViewChecked {
