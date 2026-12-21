@@ -17,5 +17,8 @@ namespace Limousine.Application.Interfaces
         Task<(ChatActionResult Result, ChatConversationDto? Conversation)> ReleaseAsync(int id, int adminId, bool isAdmin, CancellationToken ct = default);
         Task<(ChatActionResult Result, ChatConversationDto? Conversation)> CloseAsync(int id, int adminId, bool isAdmin, CancellationToken ct = default);
         Task<(ChatActionResult Result, ChatMessageViewDto? Message)> AdminReplyAsync(int id, int adminId, string content, CancellationToken ct = default);
+
+        // Background job: closes conversations the customer walked away from. Returns how many were closed.
+        Task<int> CloseIdleAsync(CancellationToken ct = default);
     }
 }

@@ -13,7 +13,7 @@ namespace Limousine.Application.Services
     /// </summary>
     public class ChatConversationService : IChatConversationService
     {
-        private const int AutoHandoffAfterUnknown = 2;
+        private const int AutoHandoffAfterUnknown = int.MaxValue;
 
         private readonly IChatRepository _repo;
         private readonly IChatService _bot;
@@ -141,8 +141,7 @@ namespace Limousine.Application.Services
             {
                 // The model did not know (or was unavailable). The reply already carries the driver's contact details.
                 conversation.UnknownCount++;
-                if (conversation.UnknownCount < AutoHandoffAfterUnknown)
-                    botText += "\n" + ChatLiveTexts.AgentHint(lang);
+                
             }
 
             await AddAsync(conversation, ChatSender.Bot, botText, added, ct);
@@ -254,6 +253,42 @@ namespace Limousine.Application.Services
             return (ChatActionResult.Ok, ToDto(conversation));
         }
 
+        /// <summary>Closes conversations nobody has written in for a while (the customer left).</summary>
+        public async Task<int> CloseIdleAsync(CancellationToken ct = default)
+        {
+            var now = DateTime.UtcNow;
+            var botCutoff = now.AddMinutes(-Math.Max(1, _options.BotIdleMinutes));
+            var humanCutoff = now.AddMinutes(-Math.Max(1, _options.HumanIdleMinutes));
+            var closed = 0;
+
+            foreach (var (status, cutoff) in new[]
+            {
+                (ChatConversationStatus.Bot, botCutoff),
+                (ChatConversationStatus.WaitingHuman, humanCutoff),
+                (ChatConversationStatus.Human, humanCutoff)
+            })
+            {
+                var list = await _repo.ListAsync(status, 1000, ct);
+                foreach (var item in list.Where(c => c.LastMessageAt < cutoff))
+                {
+                    // Load it again (tracked) and re-check: the customer may have written in the meantime.
+                    var conversation = await _repo.FindByIdAsync(item.Id, ct);
+                    if (conversation == null || conversation.Status == ChatConversationStatus.Closed || conversation.LastMessageAt >= cutoff)
+                        continue;
+
+                    conversation.Status = ChatConversationStatus.Closed;
+                    await _repo.SaveAsync(ct);
+
+                    var added = new List<ChatMessage>();
+                    await AddAsync(conversation, ChatSender.System, ChatLiveTexts.Closed(conversation.Language), added, ct);
+                    await _notifier.ConversationChangedAsync(conversation, ct);
+                    closed++;
+                }
+            }
+
+            return closed;
+        }
+
         public async Task<(ChatActionResult Result, ChatMessageViewDto? Message)> AdminReplyAsync(
             int id, int adminId, string content, CancellationToken ct = default)
         {
@@ -278,13 +313,11 @@ namespace Limousine.Application.Services
 
         private async Task HandOffAsync(ChatConversation conversation, string reason, List<ChatMessage> added, CancellationToken ct)
         {
-            conversation.Status = ChatConversationStatus.WaitingHuman;
-            conversation.HandoffReason = reason;
-            await _repo.SaveAsync(ct);
-
-            await AddAsync(conversation, ChatSender.System, ChatLiveTexts.ConnectingToTeam(conversation.Language), added, ct);
-            await _notifier.ConversationChangedAsync(conversation, ct);
-            await _notifier.AttentionNeededAsync(conversation, reason, ct);
+            // No hand-off any more: only share the driver's contact details as a normal bot message.
+            // The conversation stays with the bot, so the customer's next question is answered normally.
+            var contact = await LoadContactAsync(ct);
+            await AddAsync(conversation, ChatSender.Bot,
+                ChatLiveTexts.ContactDetails(conversation.Language, contact.Phone, contact.Email, contact.WhatsAppUrl), added, ct);
         }
 
         private async Task<ChatMessage> AddAsync(

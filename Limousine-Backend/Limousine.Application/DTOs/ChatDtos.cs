@@ -83,6 +83,12 @@ namespace Limousine.Application.DTOs
         public int TimeoutSeconds { get; set; } = 20;
         public int RequestsPerMinute { get; set; } = 10;
 
+        /// <summary>Minutes without any message before a bot-only conversation is closed (the customer left).</summary>
+        public int BotIdleMinutes { get; set; } = 20;
+
+        /// <summary>Same, for conversations waiting for a person or handled by one.</summary>
+        public int HumanIdleMinutes { get; set; } = 60;
+
         /// <summary>Booking page link. "{lang}" is replaced by "en" or "fr".</summary>
         public string BookingUrl { get; set; } = string.Empty;
 

@@ -11,14 +11,14 @@ const HIDDEN_ON = ['dashboard', 'vehicles', 'bookings', 'services', 'categories'
 const T = {
   en: {
     aiTip: 'AI Assistant', aiHint: 'Ask me about our services', title: 'Chat with us', botName: 'Virtual assistant', placeholder: 'Type your message…', send: 'Send',
-    hello: 'Hello! Ask me about our services, vehicle or how to book. Type "agent" any time to talk to a person.',
+    hello: 'Hello! Ask me about our services, vehicle or how to book.',
     waiting: 'Waiting for a team member…', human: 'You are chatting with our team', closed: 'This conversation has ended.',
     newChat: 'Start a new chat', typing: 'Typing…', rate: 'Too many messages. Please wait a moment.',
     failed: 'Message not sent. Please try again.', call: 'Call', email: 'Email', whatsapp: 'WhatsApp', close: 'Close'
   },
   fr: {
     aiTip: 'Assistant IA', aiHint: 'Posez-moi vos questions', title: 'Discutez avec nous', botName: 'Assistant virtuel', placeholder: 'Écrivez votre message…', send: 'Envoyer',
-    hello: 'Bonjour ! Posez-moi vos questions sur nos services, le véhicule ou la réservation. Écrivez « agent » pour parler à une personne.',
+    hello: 'Bonjour ! Posez-moi vos questions sur nos services, le véhicule ou la réservation.',
     waiting: 'En attente d\'un membre de l\'équipe…', human: 'Vous discutez avec notre équipe', closed: 'Cette conversation est terminée.',
     newChat: 'Nouvelle conversation', typing: 'En train d\'écrire…', rate: 'Trop de messages. Veuillez patienter un instant.',
     failed: 'Message non envoyé. Veuillez réessayer.', call: 'Appeler', email: 'Courriel', whatsapp: 'WhatsApp', close: 'Fermer'
