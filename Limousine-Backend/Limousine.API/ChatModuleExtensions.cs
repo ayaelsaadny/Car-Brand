@@ -37,6 +37,7 @@ namespace Limousine.API
             services.AddScoped<IChatConversationService, ChatConversationService>();
             services.AddScoped<IChatNotifier, SignalRChatNotifier>();
             services.AddSignalR();
+            services.AddHostedService<ChatIdleCloser>(); // closes chats the customer walked away from
 
             services.AddHttpClient<IChatLlmClient, OpenRouterChatClient>(client =>
             {
