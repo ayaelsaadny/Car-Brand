@@ -2876,3 +2876,26 @@
   .j-best { width: 136px; height: 136px; border-top-right-radius: 48px; }
   .j-best > span { top: 44px; right: -46px; width: 176px; font-size: 9px; }
 }
+
+/* new-oudy-logo */
+.brand-logo { height: 64px; width: auto; }
+.footer-logo { height: 110px; width: auto; }
+@media (min-width: 993px) {
+  .brand-logo { height: 82px; }
+  .public-navbar { height: 95px; margin-bottom: -95px; }
+  .nav-container { height: 94px; }
+}
+@media (max-width: 768px) {
+  .brand-logo { height: 56px; }
+}
+.public-navbar:not(.solid) {
+  background: linear-gradient(180deg, rgba(7, 22, 52, 0.45), rgba(7, 22, 52, 0.05));
+}
+.public-navbar .nav-link {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+.hero-slide .hero-subtitle {
+  color: #fff !important;
+  font-weight: 600 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6) !important;
+}
