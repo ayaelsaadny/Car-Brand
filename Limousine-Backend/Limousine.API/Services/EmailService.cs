@@ -252,7 +252,7 @@ namespace Limousine.API.Services
             }
             if (string.IsNullOrWhiteSpace(baseUrl))
             {
-                baseUrl = "http://localhost:4200";
+                baseUrl = "https://oudylimousine.com";
             }
 
             return $"{baseUrl.TrimEnd('/')}/en/bookings?search={Uri.EscapeDataString(bookingReference)}";

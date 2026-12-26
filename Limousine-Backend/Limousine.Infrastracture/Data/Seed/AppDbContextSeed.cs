@@ -269,7 +269,7 @@ await context.SaveChangesAsync();
                         new WebsiteSetting { Key = "CompanyName", Value = "OUDY Executive Fleet", Description = "Company business title", Group = "General" },
                         new WebsiteSetting { Key = "ContactEmail", Value = "info@oudylimousine.com", Description = "Primary support email address", Group = "Contact" },
                         new WebsiteSetting { Key = "BookingNotificationEmail", Value = "info@oudylimousine.com", Description = "Site owner email(s) notified on every new booking (comma-separated)", Group = "Contact" },
-                        new WebsiteSetting { Key = "AdminPortalBaseUrl", Value = "http://localhost:4200", Description = "Base URL of the Admin Portal used in booking notification email links", Group = "General" },
+                        new WebsiteSetting { Key = "AdminPortalBaseUrl", Value = "https://oudylimousine.com", Description = "Base URL of the Admin Portal used in booking notification email links", Group = "General" },
                         new WebsiteSetting { Key = "ContactPhone", Value = "+1 438 989 1189", Description = "24/7 Dispatch phone line", Group = "Contact" },
                         new WebsiteSetting { Key = "Currency", Value = "SAR", Description = "Base billing currency", Group = "Billing" },
                         new WebsiteSetting { Key = "DefaultVehicleId", Value = defaultVehicle?.Id.ToString() ?? "1", Description = "System default vehicle ID for single-vehicle operations", Group = "Booking" }
@@ -302,6 +302,12 @@ await context.SaveChangesAsync();
                             s.UpdatedAt = DateTime.UtcNow;
                             legacyUpdates = true;
                         }
+                        else if (s.Key == "AdminPortalBaseUrl" && string.Equals(s.Value?.TrimEnd('/'), "http://localhost:4200", StringComparison.OrdinalIgnoreCase))
+                        {
+                            s.Value = "https://oudylimousine.com";
+                            s.UpdatedAt = DateTime.UtcNow;
+                            legacyUpdates = true;
+                        }
                     }
                     if (legacyUpdates)
                     {
@@ -325,7 +331,7 @@ await context.SaveChangesAsync();
                         await context.WebsiteSettings.AddAsync(new WebsiteSetting
                         {
                             Key = "AdminPortalBaseUrl",
-                            Value = "http://localhost:4200",
+                            Value = "https://oudylimousine.com",
                             Description = "Base URL of the Admin Portal used in booking notification email links",
                             Group = "General"
                         });

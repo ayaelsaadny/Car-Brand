@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map, catchError, of } from 'rxjs';
-import { environment } from '../../../enviroment/enviroment';
+import { environment } from '../../../environments/environment';
 import { ApiResponse, Vehicle, ServiceItem, Category, WebsiteSetting, Review, CreateReviewRequest, ValidateReviewTokenResult, ServicePackage } from '../interfaces/api.models';
 
 @Injectable({

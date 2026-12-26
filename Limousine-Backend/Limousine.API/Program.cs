@@ -12,9 +12,15 @@ builder.Services.AddControllers();
 builder.Services.AddSwaggerDocumentation();
 
 // CORS: allowed origins come from configuration (Cors:AllowedOrigins).
-// In development, without any setting, only http://localhost:4200 is allowed.
+// Without any setting, both local development and production domains are allowed.
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
-                     ?? new[] { "http://localhost:4200" };
+                     ?? new[]
+                     {
+                         "http://localhost:4200",
+                         "https://localhost:4200",
+                         "https://oudylimousine.com",
+                         "https://www.oudylimousine.com"
+                     };
 
 builder.Services.AddCors(options =>
 {

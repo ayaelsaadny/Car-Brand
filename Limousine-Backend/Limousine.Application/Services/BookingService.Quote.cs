@@ -160,7 +160,7 @@ namespace Limousine.Application.Services
             var settings = await _unitOfWork.Repository<WebsiteSetting>().GetAllAsync(cancellationToken);
             var baseUrl = settings.FirstOrDefault(s => s.Key == "AdminPortalBaseUrl")?.Value;
             if (string.IsNullOrWhiteSpace(baseUrl)) baseUrl = fallbackBaseUrl;
-            if (string.IsNullOrWhiteSpace(baseUrl)) baseUrl = "http://localhost:4200";
+            if (string.IsNullOrWhiteSpace(baseUrl)) baseUrl = "https://oudylimousine.com";
             var currency = GetCurrency(settings);
             var quoteUrl = $"{baseUrl.TrimEnd('/')}/{language}/quote?token={Uri.EscapeDataString(token)}";
 

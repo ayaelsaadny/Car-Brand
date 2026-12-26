@@ -38,7 +38,7 @@ namespace Limousine.API.Controllers.Admin
             var changedBy = User.GetUserEmail() ?? "Admin";
             var baseUrl = _configuration["EmailSettings:AdminPortalBaseUrl"];
             if (string.IsNullOrWhiteSpace(baseUrl)) baseUrl = Request.Headers["Origin"].ToString();
-            if (string.IsNullOrWhiteSpace(baseUrl)) baseUrl = "http://localhost:4200";
+            if (string.IsNullOrWhiteSpace(baseUrl)) baseUrl = "https://oudylimousine.com";
 
             var result = await _bookingService.SendQuoteAsync(id, dto, changedBy, baseUrl.TrimEnd('/'), cancellationToken);
             return HandleResult(result, "Quote sent successfully");

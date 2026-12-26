@@ -553,7 +553,7 @@ namespace Limousine.Application.Services
 
         private static ReviewInvitationDto MapInvitation(ReviewInvitation i, string? bookingReference, string? baseUrl)
         {
-            string host = string.IsNullOrWhiteSpace(baseUrl) ? "http://localhost:4200" : baseUrl.TrimEnd('/');
+            string host = string.IsNullOrWhiteSpace(baseUrl) ? "https://oudylimousine.com" : baseUrl.TrimEnd('/');
 
             return new ReviewInvitationDto
             {
