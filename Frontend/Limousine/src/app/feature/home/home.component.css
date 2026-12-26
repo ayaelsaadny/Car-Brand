@@ -2899,3 +2899,10 @@
   font-weight: 600 !important;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6) !important;
 }
+
+/* logo-bigger */
+@media (min-width: 993px) {
+  .brand-logo { height: 110px; }
+  .public-navbar { height: 125px; margin-bottom: -125px; }
+  .nav-container { height: 124px; }
+}
