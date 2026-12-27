@@ -374,7 +374,7 @@ namespace Limousine.Application.Services
             }
 
             // 7. Generate Unique Booking Reference
-            var bookingReference = $"BK-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}";
+            var bookingReference = $"OUDY-BK-{DateTime.UtcNow:yyyyMMdd}-{System.Security.Cryptography.RandomNumberGenerator.GetString("23456789ABCDEFGHJKLMNPQRSTUVWXYZ", 4)}";
 
             // Calculate Estimated Price
             // Package prices are set by the admin when the booking is accepted
