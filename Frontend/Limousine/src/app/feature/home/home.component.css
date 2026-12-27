@@ -1054,11 +1054,13 @@
 
 .footer-links a:hover { color: #fff; text-decoration: underline; text-decoration-color: var(--c-red-light); }
 
-.footer-social { display: flex; gap: 12px; margin-top: 18px; }
+.footer-social { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+.footer-social a svg { width: 16px; height: 16px; stroke-width: 1.8; }
 
 .footer-social a {
 
-  width: 40px; height: 40px;
+  width: 34px; height: 34px;
 
   border-radius: 50%;
 

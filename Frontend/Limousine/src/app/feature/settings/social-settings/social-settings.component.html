@@ -1,0 +1,28 @@
+<section class="social-card">
+  <h2>{{ 'socialPage.title' | transloco }}</h2>
+  <p class="hint">{{ 'socialPage.hint' | transloco }}</p>
+
+  @if (loadError()) {
+    <p class="error">{{ 'socialPage.loadFailed' | transloco }} <button type="button" class="retry" (click)="load()">{{ 'socialPage.retry' | transloco }}</button></p>
+  }
+
+  @for (r of rows(); track r.key) {
+    <div class="social-line">
+      <span class="name">
+        <svg [attr.viewBox]="r.viewBox" width="18" height="18" fill="currentColor" aria-hidden="true"><path [attr.d]="r.path" /></svg>
+        {{ r.name }}
+      </span>
+      <input type="url" dir="ltr" [class.invalid]="isInvalid(r)" [value]="r.url" [placeholder]="r.example"
+             [attr.aria-label]="r.name" [disabled]="!ready()" (input)="setUrl(r.key, $any($event.target).value)" />
+      <label class="switch">
+        <input type="checkbox" [checked]="r.active" [disabled]="!ready()" (change)="setActive(r.key, $any($event.target).checked)" />
+        <span class="track"></span>
+        <span class="state">{{ (r.active ? 'socialPage.active' : 'socialPage.inactive') | transloco }}</span>
+      </label>
+    </div>
+  }
+
+  <button type="button" class="save" (click)="save()" [disabled]="!ready() || saving()">
+    {{ (saving() ? 'socialPage.saving' : 'socialPage.save') | transloco }}
+  </button>
+</section>

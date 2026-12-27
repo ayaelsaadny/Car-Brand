@@ -7,11 +7,12 @@ import { AuthService } from '../../../core/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { PublicService } from '../../../core/services/public.service';
 import { northAmericanPhoneValidator, formatNorthAmericanPhone } from '../../../core/utils/phone.utils';
+import { SocialLinksComponent } from '../../../shared/components/social-links/social-links.component';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [
+  imports: [SocialLinksComponent, 
     CommonModule,
     ReactiveFormsModule,
     RouterLink,

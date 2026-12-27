@@ -12,6 +12,7 @@ import { CurrencyService } from '../../core/services/currency.service';
 import { SeoService } from '../../core/services/seo.service';
 import { ViewName, linkFor, viewForPath, serviceViewFor, isServiceView, CategoryView, categoryViewFor, isCategoryView, isPackageView, packageViewFor } from '../../core/routing/page-routes';
 import { RevealDirective } from './reveal.directive';
+import { SocialLinksComponent } from '../../shared/components/social-links/social-links.component';
 import { PackagePageComponent } from './package-page/package-page.component';
 import { ImageSliderComponent } from '../../shared/components/image-slider/image-slider.component';
 import { Vehicle, ServiceItem, Category, Review, BookingRequestItem, ServicePackage } from '../../core/interfaces/api.models';
@@ -44,6 +45,7 @@ interface ChooseCard { view: ViewName; titleKey: string; descKey: string; btnKey
   selector: 'app-home',
   standalone: true,
   imports: [
+    SocialLinksComponent,
     CommonModule,
     FormsModule,
     RouterLink,

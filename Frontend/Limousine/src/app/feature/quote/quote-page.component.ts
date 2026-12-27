@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { BookingsService } from '../../core/services/bookings.service';
 import { LanguageService } from '../../core/services/language.service';
 import { PublicQuote } from '../../core/interfaces/api.models';
+import { SocialLinksComponent } from '../../shared/components/social-links/social-links.component';
 
 type PageState = 'loading' | 'invalid' | 'ready' | 'expired' | 'closed' | 'confirmed' | 'error';
 
@@ -55,7 +56,7 @@ const TEXTS = {
 @Component({
   selector: 'app-quote-page',
   standalone: true,
-  imports: [CommonModule, DecimalPipe, DatePipe],
+  imports: [SocialLinksComponent, CommonModule, DecimalPipe, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="q-wrap">
@@ -187,6 +188,7 @@ const TEXTS = {
           }
         </div>
       </article>
+      <app-social-links style="--social-align: center; --social-gap: 20px" />
     </main>
   `,
   styles: [`

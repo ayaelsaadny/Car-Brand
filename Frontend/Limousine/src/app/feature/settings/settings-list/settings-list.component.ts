@@ -9,6 +9,8 @@ import { ToastService } from '../../../core/services/toast.service';
 import { CurrencyService } from '../../../core/services/currency.service';
 import { WebsiteSetting } from '../../../core/interfaces/api.models';
 import { SettingFormComponent } from '../setting-form/setting-form.component';
+import { SocialSettingsComponent } from '../social-settings/social-settings.component';
+import { SOCIAL_SETTING_KEY } from '../../../core/services/social-links.service';
 import { AdminLoadingStateComponent } from '../../../shared/components/admin-state/admin-loading-state.component';
 import { AdminErrorStateComponent } from '../../../shared/components/admin-state/admin-error-state.component';
 import { AdminEmptyStateComponent } from '../../../shared/components/admin-state/admin-empty-state.component';
@@ -21,6 +23,7 @@ import { AdminEmptyStateComponent } from '../../../shared/components/admin-state
     FormsModule,
     TranslocoPipe,
     SettingFormComponent,
+    SocialSettingsComponent,
     AdminLoadingStateComponent,
     AdminErrorStateComponent,
     AdminEmptyStateComponent
@@ -104,7 +107,8 @@ export class SettingsListComponent implements OnInit {
       next: (res) => {
         this.loading.set(false);
         this.loadError.set(false);
-        this.settings.set(res.data || []);
+        // Social links have their own card above the list
+        this.settings.set((res.data || []).filter(s => s.key !== SOCIAL_SETTING_KEY));
       },
       error: (err: any) => {
         this.loading.set(false);

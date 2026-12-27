@@ -581,6 +581,19 @@
     "imageUrlPlaceholder": "https://example.com/images/sedan.jpg",
     "orderUpdated": "Category display order updated."
   },
+  "socialPage": {
+    "title": "Social Media",
+    "hint": "Add the page link, switch it on, then press Save. Only active links appear on the website.",
+    "active": "Active",
+    "inactive": "Inactive",
+    "save": "Save",
+    "saving": "Saving...",
+    "saved": "Social media links saved",
+    "saveFailed": "Could not save the links",
+    "loadFailed": "Could not load the saved links.",
+    "retry": "Try again",
+    "invalid": "Each active platform needs a full link that starts with https://"
+  },
   "settingsPage": {
     "title": "System Settings",
     "subtitle": "Customize organization data, contact channels, and website preferences",

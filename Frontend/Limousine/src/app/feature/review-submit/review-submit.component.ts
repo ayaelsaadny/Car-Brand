@@ -4,6 +4,7 @@ import { PublicService } from '../../core/services/public.service';
 import { LanguageService } from '../../core/services/language.service';
 import { CreateReviewRequest, ValidateReviewTokenResult } from '../../core/interfaces/api.models';
 import { REVIEW_TEXTS } from './review-submit.i18n';
+import { SocialLinksComponent } from '../../shared/components/social-links/social-links.component';
 
 // Trip details are returned by the API but are not in the shared interface yet.
 type TripInfo = ValidateReviewTokenResult & {
@@ -20,7 +21,7 @@ type InvalidKind = 'already' | 'expired' | 'invalid';
 @Component({
   selector: 'app-review-submit',
   standalone: true,
-  imports: [RouterLink],
+  imports: [SocialLinksComponent, RouterLink],
   templateUrl: './review-submit.component.html',
   styleUrls: ['./review-submit.component.css']
 })

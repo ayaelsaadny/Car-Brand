@@ -581,6 +581,19 @@
     "imageUrlPlaceholder": "https://example.com/images/berline.jpg",
     "orderUpdated": "Ordre d'affichage de la catégorie mis à jour."
   },
+  "socialPage": {
+    "title": "Réseaux sociaux",
+    "hint": "Ajoutez le lien de la page, activez-le, puis enregistrez. Seuls les liens actifs apparaissent sur le site.",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "saved": "Liens enregistrés",
+    "saveFailed": "Impossible d'enregistrer les liens",
+    "loadFailed": "Impossible de charger les liens enregistrés.",
+    "retry": "Réessayer",
+    "invalid": "Chaque réseau actif doit avoir un lien complet commençant par https://"
+  },
   "settingsPage": {
     "title": "Paramètres du Système",
     "subtitle": "Personnaliser les informations de l'entreprise, coordonnées et préférences",

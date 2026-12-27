@@ -144,6 +144,7 @@
           <a [routerLink]="link('terms')" class="m-link" (click)="closeNav()">{{ langService.currentLang() === 'fr' ? 'Conditions générales' : 'Terms & Conditions' }}</a>
           <a href="#contact" class="m-link" (click)="goTo('contact', $event)">{{ 'nav.contactUs' | transloco }}</a>
         </nav>
+        <app-social-links style="--social-align: center; padding-bottom: 20px" />
       </div>
     </div>
   </header>
@@ -383,6 +384,7 @@
               </div>
             </a>
           </div>
+          <app-social-links />
         </div>
 
         <div class="contact-cta">
@@ -867,12 +869,7 @@
           </a>
         </div>
         <div class="footer-social">
-          <a [href]="contact.whatsappUrl" target="_blank" rel="noopener" aria-label="WhatsApp">
-            <svg class="icon-outline icon-outline-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>
-          </a>
-          <a [href]="'mailto:' + contact.email" aria-label="Email">
-            <svg class="icon-outline icon-outline-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-          </a>
+          <app-social-links style="display: contents; --social-display: contents; --social-color: #fff; --social-border: rgba(255, 255, 255, 0.3)" />
         </div>
       </div>
     </div>

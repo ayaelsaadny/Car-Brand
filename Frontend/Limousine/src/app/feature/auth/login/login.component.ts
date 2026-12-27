@@ -6,11 +6,12 @@ import { TranslocoDirective, TranslocoPipe, TranslocoService } from '@jsverse/tr
 import { AuthService } from '../../../core/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { PublicService } from '../../../core/services/public.service';
+import { SocialLinksComponent } from '../../../shared/components/social-links/social-links.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [
+  imports: [SocialLinksComponent, 
     CommonModule,
     ReactiveFormsModule,
     RouterLink,
