@@ -41,6 +41,10 @@ export class UsersService {
   /**
    * Toggles activation status for a user (Admin only)
    */
+  deleteUser(id: number): Observable<ApiResponse<void>> {
+    return this.http.delete<ApiResponse<void>>(`${this.apiUrl}/Users/${id}`);
+  }
+
   toggleStatus(id: number, isActive: boolean): Observable<ApiResponse<void>> {
     const body: ToggleUserStatusRequest = { isActive };
     return this.http.put<ApiResponse<void>>(`${this.apiUrl}/Users/${id}/status`, body);

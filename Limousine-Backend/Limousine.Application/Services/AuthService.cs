@@ -404,6 +404,25 @@ namespace Limousine.Application.Services
             };
         }
 
+        public async Task<bool> DeleteUserAsync(int id, CancellationToken cancellationToken = default)
+        {
+            var user = await _unitOfWork.Repository<ApplicationUser>().GetByIdAsync(id, cancellationToken);
+            if (user == null) return false;
+
+            // Reviews stay published, only the link to the account is removed
+            var reviews = await _unitOfWork.Repository<Review>().FindAsync(r => r.UserId == id, cancellationToken);
+            foreach (var review in reviews)
+            {
+                review.UserId = null;
+                _unitOfWork.Repository<Review>().Update(review);
+            }
+
+            // Customer record and its bookings are kept (FK is SetNull)
+            _unitOfWork.Repository<ApplicationUser>().Delete(user);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+            return true;
+        }
+
         public async Task<bool> ToggleUserStatusAsync(int id, bool isActive, CancellationToken cancellationToken = default)
         {
             var user = await _unitOfWork.Repository<ApplicationUser>().GetByIdAsync(id, cancellationToken);

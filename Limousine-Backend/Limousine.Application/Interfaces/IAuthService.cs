@@ -20,6 +20,7 @@ namespace Limousine.Application.Interfaces
         Task<IReadOnlyList<UserDto>> GetAllUsersAsync(CancellationToken cancellationToken = default);
         Task<UserDto?> GetUserByIdAsync(int id, CancellationToken cancellationToken = default);
         Task<UserDto> CreateUserAsync(CreateUserDto dto, CancellationToken cancellationToken = default);
+        Task<bool> DeleteUserAsync(int id, CancellationToken cancellationToken = default);
         Task<bool> ToggleUserStatusAsync(int id, bool isActive, CancellationToken cancellationToken = default);
         Task<UserDto?> UpdateUserRoleAsync(int id, UserRole role, CancellationToken cancellationToken = default);
     }

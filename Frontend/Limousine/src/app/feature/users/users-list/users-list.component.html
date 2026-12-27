@@ -305,6 +305,13 @@
                         }
                         <span class="action-label">{{ (user.isActive ? 'users.deactivate' : 'users.activate') | transloco }}</span>
                       </button>
+                      <button type="button" class="btn-action btn-reject" title="Delete" (click)="deleteUser(user)">
+                        <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                          <polyline points="3 6 5 6 21 6"/>
+                          <path d="M19 6l-1 14H6L5 6m3 0V4h8v2"/>
+                        </svg>
+                        <span class="action-label">Delete</span>
+                      </button>
                     }
                   </div>
                 </td>

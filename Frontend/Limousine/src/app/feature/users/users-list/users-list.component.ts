@@ -206,6 +206,20 @@ export class UsersListComponent implements OnInit {
     return !!cur && cur.id === user.id;
   }
 
+  deleteUser(user: UserItem): void {
+    if (this.isCurrentUser(user) || !confirm(`Delete ${user.fullName} (${user.email}) permanently?`)) {
+      return;
+    }
+
+    this.usersService.deleteUser(user.id).subscribe({
+      next: () => {
+        this.users.update(list => list.filter(u => u.id !== user.id));
+        this.toast.success('User deleted successfully.');
+      },
+      error: err => this.toast.error(err?.error?.message || 'Could not delete this user.')
+    });
+  }
+
   toggleUserStatus(user: UserItem): void {
     if (this.isCurrentUser(user)) {
       const msg = this.transloco.translate('users.cannotDeactivateSelf');

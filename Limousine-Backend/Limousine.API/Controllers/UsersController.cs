@@ -46,6 +46,26 @@ namespace Limousine.API.Controllers
             return HandleCreated(created, "User created successfully.");
         }
 
+        [HttpDelete("{id:int}")]
+        [ProducesResponseType(typeof(ApiResponse), 200)]
+        [ProducesResponseType(typeof(ApiResponse), 400)]
+        [ProducesResponseType(typeof(ApiResponse), 404)]
+        public async Task<ActionResult<ApiResponse>> Delete(int id, CancellationToken cancellationToken)
+        {
+            if (User.GetUserId() == id)
+            {
+                return HandleBadRequest("You cannot delete your own account.");
+            }
+
+            var success = await _authService.DeleteUserAsync(id, cancellationToken);
+            if (!success)
+            {
+                return HandleNotFound($"User with ID {id} not found.");
+            }
+
+            return HandleSuccess("User deleted successfully.");
+        }
+
         [HttpPut("{id}/status")]
         [ProducesResponseType(typeof(ApiResponse), 200)]
         [ProducesResponseType(typeof(ApiResponse), 400)]
