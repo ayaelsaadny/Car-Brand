@@ -186,6 +186,7 @@ export class AdminBadgeService {
   private updateBookingsBadge(_url?: string): void {
     if (!isPlatformBrowser(this.platformId)) return;
 
+    if ((_url || this.router.url).includes('/bookings')) { this.markBookingsAsSeen(); return; }
     const pending = this.latestBookings.filter(b => {
       const st = String(b.statusName || b.status || '').toLowerCase();
       return st === 'pending' || st === '1';
