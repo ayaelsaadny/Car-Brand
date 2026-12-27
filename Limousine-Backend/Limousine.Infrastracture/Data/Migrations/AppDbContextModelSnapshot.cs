@@ -190,7 +190,7 @@ namespace Limousine.Infrastracture.Data.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("VehicleId")
+                    b.Property<int?>("VehicleId")
                         .HasColumnType("int");
 
                     b.Property<string>("VehicleNameSnapshot")
@@ -1081,8 +1081,7 @@ namespace Limousine.Infrastracture.Data.Migrations
                     b.HasOne("Limousine.Core.Entities.Vehicle", "Vehicle")
                         .WithMany("BookingRequests")
                         .HasForeignKey("VehicleId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Customer");
 

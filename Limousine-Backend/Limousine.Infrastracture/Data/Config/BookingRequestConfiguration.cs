@@ -104,7 +104,8 @@ namespace Limousine.Infrastracture.Data.Config
             builder.HasOne(b => b.Vehicle)
                 .WithMany(v => v.BookingRequests)
                 .HasForeignKey(b => b.VehicleId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.SetNull);
 
             builder.HasMany(b => b.StatusHistories)
                 .WithOne(h => h.BookingRequest)

@@ -279,7 +279,7 @@ export class VehiclesListComponent implements OnInit {
     this.errorMessage.set(null);
     this.successMessage.set(null);
 
-    this.vehiclesService.deleteVehicle(id, false).subscribe({
+    this.vehiclesService.deleteVehicle(id, true).subscribe({
       next: () => {
         this.closeDeleteConfirm();
         this.vehicles.update(list => list.filter(v => v.id !== id));

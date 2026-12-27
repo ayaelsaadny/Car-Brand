@@ -193,103 +193,6 @@ namespace Limousine.Application.Services
                 }
             }
 
-            // 3. Resolve Vehicle Selection & Availability
-            var activeVehicles = await _unitOfWork.Vehicles.GetAllWithImagesAsync(activeOnly: true, cancellationToken);
-            if (!activeVehicles.Any())
-            {
-                throw new InvalidOperationException("No active vehicles are currently available in the fleet.");
-            }
-
-            Vehicle? vehicle;
-
-            if (activeVehicles.Count == 1)
-            {
-                // Initial MVP: If there is exactly one active vehicle:
-                // The active vehicle is automatically selected.
-                // The customer does not need to manually select a vehicle.
-                vehicle = activeVehicles[0];
-            }
-            else
-            {
-                // Multiple Vehicles:
-                if (dto.VehicleId.HasValue && dto.VehicleId.Value > 0)
-                {
-                    // The customer can select a vehicle if vehicle selection is enabled for the service.
-                    if (!service.AllowVehicleSelection)
-                    {
-                        throw new InvalidOperationException($"Vehicle selection is disabled for service '{service.Name}'. A vehicle will be automatically assigned.");
-                    }
-
-                    vehicle = await _unitOfWork.Vehicles.GetVehicleWithImagesAsync(dto.VehicleId.Value, cancellationToken);
-                }
-                else
-                {
-                    // Customer did not supply a VehicleId
-                    if (!service.AllowVehicleSelection)
-                    {
-                        // Vehicle selection disabled: auto-assign default or first available eligible vehicle
-                        vehicle = await _unitOfWork.Vehicles.GetDefaultVehicleAsync(cancellationToken);
-                        if (vehicle == null || !IsVehicleEligible(vehicle, dto) || !true)
-                        {
-                            vehicle = null;
-                            foreach (var v in activeVehicles)
-                            {
-                                if (IsVehicleEligible(v, dto) && true)
-                                {
-                                    vehicle = v;
-                                    break;
-                                }
-                            }
-                        }
-
-                        if (vehicle == null)
-                        {
-                            throw new InvalidOperationException($"No suitable vehicle is available for service '{service.Name}' at the requested time slot.");
-                        }
-                    }
-                    else
-                    {
-                        // Vehicle selection is enabled: try default vehicle if eligible & available, otherwise assign first active vehicle
-                        vehicle = await _unitOfWork.Vehicles.GetDefaultVehicleAsync(cancellationToken);
-                        if (vehicle == null || !IsVehicleEligible(vehicle, dto) || !true)
-                        {
-                            vehicle = activeVehicles.FirstOrDefault(v => IsVehicleEligible(v, dto)) ?? activeVehicles[0];
-                        }
-                    }
-                }
-            }
-
-            // 4. Strict Backend Validation: NEVER TRUST a vehicle ID without checking:
-            // a) Exists
-            if (vehicle == null)
-            {
-                throw new InvalidOperationException($"Vehicle with ID {dto.VehicleId} does not exist.");
-            }
-
-            // b) Is active
-            if (!vehicle.IsActive)
-            {
-                throw new InvalidOperationException($"Vehicle '{vehicle.Name}' is currently inactive.");
-            }
-
-            // c) Is eligible for the requested booking
-            if (false)
-            {
-                throw new InvalidOperationException($"Vehicle '{vehicle.Name}' cannot accommodate {dto.NumberOfPassengers} passengers (maximum capacity: {vehicle.PassengerCapacity}).");
-            }
-
-            if (false)
-            {
-                throw new InvalidOperationException($"Vehicle '{vehicle.Name}' cannot accommodate {dto.NumberOfLuggage} pieces of luggage (maximum capacity: {vehicle.LuggageCapacity}).");
-            }
-
-            // d) Is available according to the defined availability rules
-            var isAvailable = true;
-            if (!isAvailable)
-            {
-                throw new InvalidOperationException($"Vehicle '{vehicle.Name}' is not available for the requested time slot. Please choose another vehicle or a different time.");
-            }
-
             // 5. Resolve Customer Profile & Snapshot Information
             Customer? customer = null;
             string snapshotFullName;
@@ -475,7 +378,7 @@ namespace Limousine.Application.Services
 
             // Calculate Estimated Price
             // Package prices are set by the admin when the booking is accepted
-            decimal? estimatedPrice = package != null ? null : service.Price ?? vehicle.PricePerHour;
+            decimal? estimatedPrice = package != null ? null : service.Price;
 
             // 8. Create Booking Request with Preserved Historical Customer and Service/Vehicle Snapshots
             var booking = new BookingRequest
@@ -489,8 +392,8 @@ namespace Limousine.Application.Services
                 ServiceNameSnapshot = service.Name,
                 ServicePackageId = package?.Id,
                 PackageNameSnapshot = packageName,
-                VehicleId = vehicle.Id,
-                VehicleNameSnapshot = !string.IsNullOrWhiteSpace(vehicle.Name) ? vehicle.Name : $"{vehicle.Make} {vehicle.Model}".Trim(),
+                VehicleId = null,
+                VehicleNameSnapshot = string.Empty,
                 PickupLocation = dto.PickupLocation,
                 DropoffLocation = dto.DropoffLocation,
                 PickupDateTime = effectivePickupDateTime,
@@ -884,32 +787,6 @@ namespace Limousine.Application.Services
             if (category == null || !category.IsActive)
             {
                 throw new InvalidOperationException($"The category for service '{service.Name}' is inactive.");
-            }
-
-            // Verify selected vehicle exists and is active
-            var vehicle = booking.Vehicle ?? await _unitOfWork.Vehicles.GetVehicleWithImagesAsync(booking.VehicleId, cancellationToken);
-            if (vehicle == null || !vehicle.IsActive)
-            {
-                throw new InvalidOperationException($"Vehicle '{vehicle?.Name ?? booking.VehicleNameSnapshot}' is inactive or no longer available.");
-            }
-
-            // Validate capacities
-            if (false)
-            {
-                throw new InvalidOperationException($"Vehicle '{vehicle.Name}' cannot accommodate {booking.NumberOfPassengers} passengers (maximum capacity: {vehicle.PassengerCapacity}).");
-            }
-
-            if (false)
-            {
-                throw new InvalidOperationException($"Vehicle '{vehicle.Name}' cannot accommodate {booking.NumberOfLuggage} pieces of luggage (maximum capacity: {vehicle.LuggageCapacity}).");
-            }
-
-            // 3. Check vehicle availability according to configured availability rules
-            var isAvailable = true;
-
-            if (!isAvailable)
-            {
-                throw new InvalidOperationException($"Vehicle '{vehicle.Name}' is not available for the requested time slot due to a scheduling conflict or required turnaround window.");
             }
 
             if (booking.ServicePackageId.HasValue && dto?.Price is not > 0)

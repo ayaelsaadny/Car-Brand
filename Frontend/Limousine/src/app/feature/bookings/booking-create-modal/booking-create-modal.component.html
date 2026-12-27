@@ -126,17 +126,6 @@
             </select>
           </div>
 
-          <div class="form-group flex-1">
-            <label class="form-label" for="vehicleSelect">
-              <span>{{ 'bookingsPage.vehicle' | transloco }}</span>
-            </label>
-            <select id="vehicleSelect" formControlName="vehicleId" class="form-control">
-              <option [ngValue]="null">Auto-dispatch / Chauffeur choice</option>
-              @for (v of vehicles(); track v.id) {
-                <option [ngValue]="v.id">{{ v.name }} - {{ v.licensePlate }}</option>
-              }
-            </select>
-          </div>
         </div>
 
         <!-- Section: Route & Schedule -->

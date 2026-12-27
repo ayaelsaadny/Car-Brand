@@ -44,8 +44,8 @@ namespace Limousine.Core.Entities
         public ServicePackage? ServicePackage { get; set; }
         public string? PackageNameSnapshot { get; set; }
 
-        public int VehicleId { get; set; }
-        public Vehicle Vehicle { get; set; } = null!;
+        public int? VehicleId { get; set; }
+        public Vehicle? Vehicle { get; set; }
         public string VehicleNameSnapshot { get; set; } = string.Empty;
 
         public string PickupLocation { get; set; } = string.Empty;

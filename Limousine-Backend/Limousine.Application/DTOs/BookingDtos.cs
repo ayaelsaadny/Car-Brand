@@ -331,7 +331,7 @@ namespace Limousine.Application.DTOs
         public int? PackageId { get; set; }
         public string? PackageName { get; set; }
 
-        public int VehicleId { get; set; }
+        public int? VehicleId { get; set; }
         public string VehicleName { get; set; } = string.Empty;
         public string VehicleNameSnapshot { get; set; } = string.Empty;
         public string VehicleLicensePlate { get; set; } = string.Empty;

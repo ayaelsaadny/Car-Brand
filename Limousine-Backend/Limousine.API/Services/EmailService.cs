@@ -316,10 +316,6 @@ namespace Limousine.API.Services
             <td style=""font-weight:700;border-bottom:1px solid #E3E8F0;"">Service Package</td>
             <td style=""border-bottom:1px solid #E3E8F0;"">{Enc(booking.ServiceName)}</td>
           </tr>
-          <tr style=""background:#F7F8FA;"">
-            <td style=""font-weight:700;border-bottom:1px solid #E3E8F0;"">Vehicle Assigned</td>
-            <td style=""border-bottom:1px solid #E3E8F0;"">{Enc(booking.VehicleName)}</td>
-          </tr>
           <tr>
             <td style=""font-weight:700;border-bottom:1px solid #E3E8F0;"">Pickup Location</td>
             <td style=""border-bottom:1px solid #E3E8F0;"">{Enc(booking.PickupLocation)}</td>

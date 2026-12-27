@@ -523,13 +523,6 @@ namespace Limousine.Application.Services
                 return true;
             }
 
-            // Hard delete request: Check for associated bookings
-            var hasBookings = await _unitOfWork.BookingRequests.AnyAsync(b => b.VehicleId == id, cancellationToken);
-            if (hasBookings)
-            {
-                throw new InvalidOperationException("Cannot permanently delete vehicle with associated bookings. Deactivate/archive the vehicle instead.");
-            }
-
             // Delete associated image files
             if (vehicle.Images != null)
             {

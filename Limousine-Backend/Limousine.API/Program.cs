@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.HttpOverrides;
 using Limousine.API;
 using Limousine.API.Hubs;
 using Limousine.API.Middleware;
@@ -39,6 +40,7 @@ builder.Services.AddServices(builder.Configuration);
 builder.Services.AddChatModule(builder.Configuration, builder.Environment);
 
 var app = builder.Build();
+app.UseForwardedHeaders(new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedFor });
 
 // Seed initial deployment data
 using (var scope = app.Services.CreateScope())
