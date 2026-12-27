@@ -78,16 +78,17 @@ export class LoginComponent implements OnInit {
         const returnUrl = this.route.snapshot.queryParams['returnUrl'];
         const lang = this.currentLang;
 
+        if (this.authService.isAdmin() || this.authService.isEmployee()) {
+          this.router.navigateByUrl(`/${lang}/dashboard`);
+          return;
+        }
+
         if (returnUrl) {
           this.router.navigateByUrl(returnUrl);
           return;
         }
 
-        if (this.authService.isAdmin() || this.authService.isEmployee()) {
-          this.router.navigateByUrl(`/${lang}/dashboard`);
-        } else {
-          this.router.navigateByUrl(`/${lang}/account/profile`);
-        }
+        this.router.navigateByUrl(`/${lang}/account/profile`);
       },
       error: (err) => {
         this.loading.set(false);

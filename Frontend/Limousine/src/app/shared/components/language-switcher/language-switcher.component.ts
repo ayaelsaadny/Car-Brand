@@ -75,8 +75,11 @@ import { LanguageService, SupportedLanguage } from '../../../core/services/langu
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      height: 36px;
+      height: 40px;
       padding: 0 10px;
+      box-sizing: border-box;
+      flex-shrink: 0;
+      white-space: nowrap;
       border-radius: 10px;
       background: #F7F8FA;
       border: 1px solid #DCE2EC;

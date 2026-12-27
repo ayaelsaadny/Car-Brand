@@ -396,8 +396,11 @@
 
 .hdr-icon-btn {
   position: relative;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  flex-shrink: 0;
+  box-sizing: border-box;
   border-radius: 10px;
   border: 1px solid #DCE2EC;
   background: #F7F8FA;
@@ -409,6 +412,13 @@
   transition: all 0.15s ease;
 }
 
+.bell-svg {
+  width: 21px;
+  height: 21px;
+  display: block;
+  flex-shrink: 0;
+}
+
 .hdr-icon-btn:hover {
   border-color: #C9A55C;
   background: rgba(201, 165, 92, 0.12);
@@ -416,8 +426,8 @@
 
 .hdr-bell-badge {
   position: absolute;
-  top: -5px;
-  inset-inline-end: -5px;
+  top: -4px;
+  inset-inline-end: -4px;
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
@@ -426,6 +436,7 @@
   color: #FFFFFF;
   font-size: 0.68rem;
   font-weight: 700;
+  line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -547,7 +558,11 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 12px 4px 5px;
+  padding-block: 3px;
+  padding-inline: 4px 10px;
+  height: 40px;
+  flex-shrink: 0;
+  box-sizing: border-box;
   border-radius: 999px;
   background: #F7F8FA;
   border: 1px solid #DCE2EC;
@@ -650,5 +665,79 @@
   .main { margin-inline-start: 0 !important; width: 100% !important; }
   .content { padding: var(--sp-4, 16px); }
   .user-meta { display: none; }
+  .user-chip {
+    padding-block: 3px;
+    padding-inline: 3px 8px;
+    gap: 5px;
+  }
   .header { padding: 0 14px; gap: 10px; }
+  .header-actions { gap: 8px; }
+}
+
+/* Mobile header: clean 2-row layout (controls row + full-width search bar) */
+@media (max-width: 640px) {
+  .header {
+    height: auto;
+    min-height: 60px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .menu-btn {
+    order: 1;
+  }
+
+  .header-actions {
+    order: 2;
+    margin-inline-start: auto;
+    gap: 8px;
+  }
+
+  .header-slot {
+    display: none;
+  }
+
+  .header-slot.has-search {
+    display: flex;
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+  }
+
+  .global-search-wrap {
+    max-width: none;
+  }
+
+  .global-search-input {
+    height: 40px;
+    font-size: 0.88rem;
+  }
+
+  .hdr-icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .bell-svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .notif-dropdown {
+    position: fixed;
+    top: 60px;
+    inset-inline: 12px;
+    width: auto;
+    max-width: none;
+  }
+
+  .notif-list {
+    max-height: min(60dvh, 320px);
+  }
+
+  .profile-dropdown {
+    min-width: 196px;
+    max-width: calc(100vw - 24px);
+  }
 }

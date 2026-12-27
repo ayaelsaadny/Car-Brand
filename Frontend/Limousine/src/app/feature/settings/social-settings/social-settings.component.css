@@ -1,11 +1,11 @@
-.social-card { background: #fff; color: #0A1F44; border: 1px solid #e3e6ee; border-radius: 14px; padding: 22px; margin-bottom: 24px; }
+.social-card { background: #fff; color: #0A1F44; border: 1px solid #e3e6ee; border-radius: 14px; padding: 22px; margin-bottom: 24px; width: 100%; min-width: 0; box-sizing: border-box; }
 h2 { margin: 0 0 4px; font-size: 1.15rem; }
 .hint { margin: 0 0 14px; color: #5b6478; font-size: .9rem; }
 .error { color: #B3122A; }
 .retry { border: 0; background: none; color: inherit; text-decoration: underline; cursor: pointer; }
-.social-line { display: grid; grid-template-columns: 150px 1fr 130px; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid #eef0f5; }
-.name { display: flex; align-items: center; gap: 10px; font-weight: 600; }
-input[type='url'] { width: 100%; padding: 9px 12px; border: 1px solid #cfd4e0; border-radius: 8px; background: #fff; color: inherit; }
+.social-line { display: grid; grid-template-columns: 150px 1fr 130px; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid #eef0f5; min-width: 0; }
+.name { display: flex; align-items: center; gap: 10px; font-weight: 600; min-width: 0; }
+input[type='url'] { width: 100%; min-width: 0; box-sizing: border-box; padding: 9px 12px; border: 1px solid #cfd4e0; border-radius: 8px; background: #fff; color: inherit; }
 input[type='url'].invalid { border-color: #B3122A; }
 .switch { display: flex; align-items: center; gap: 8px; cursor: pointer; position: relative; font-size: .85rem; }
 .switch input { position: absolute; opacity: 0; width: 42px; height: 24px; margin: 0; cursor: pointer; }
@@ -16,4 +16,9 @@ input[type='url'].invalid { border-color: #B3122A; }
 .switch input:focus-visible + .track { outline: 2px solid #0A1F44; outline-offset: 2px; }
 .save { margin-top: 16px; padding: 10px 26px; border: 0; border-radius: 8px; background: #0A1F44; color: #fff; font-weight: 600; cursor: pointer; }
 .save:disabled { opacity: .5; cursor: default; }
-@media (max-width: 700px) { .social-line { grid-template-columns: 1fr auto; } .social-line input[type='url'] { grid-column: 1 / -1; grid-row: 2; } }
+@media (max-width: 700px) {
+  .social-card { padding: 16px; }
+  .social-line { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+  .social-line input[type='url'] { grid-column: 1 / -1; grid-row: 2; }
+  .save { width: 100%; }
+}

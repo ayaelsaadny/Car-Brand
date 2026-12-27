@@ -34,11 +34,12 @@ type Criterion = 'punctuality' | 'professionalism' | 'comfort' | 'safety' | 'per
       display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
       margin: 0 0 18px; padding: 14px 16px; border-radius: 14px;
       border: 1px solid rgba(128, 128, 128, .3); background: rgba(128, 128, 128, .07);
+      width: 100%; min-width: 0; box-sizing: border-box;
     }
-    .general-link-card .gl-text { flex: 1 1 260px; display: flex; flex-direction: column; gap: 2px; }
+    .general-link-card .gl-text { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
     .general-link-card .gl-text span { font-size: .85rem; opacity: .75; line-height: 1.5; }
     .general-link-card .gl-url {
-      flex: 1 1 100%; padding: 9px 12px; border-radius: 10px; font-size: .85rem;
+      flex: 1 1 100%; width: 100%; min-width: 0; box-sizing: border-box; padding: 9px 12px; border-radius: 10px; font-size: .85rem;
       border: 1px solid rgba(128, 128, 128, .35); background: rgba(128, 128, 128, .08); color: inherit;
     }
     .general-link-card .gl-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -48,6 +49,10 @@ type Criterion = 'punctuality' | 'professionalism' | 'comfort' | 'safety' | 'per
     }
     .general-link-card .gl-btn--primary { background: #0a1633; border-color: #0a1633; color: #fff; }
     .general-link-card .gl-btn:disabled { opacity: .6; cursor: default; }
+    @media (max-width: 768px) {
+      .general-link-card .gl-actions { width: 100%; }
+      .general-link-card .gl-btn { flex: 1 1 auto; text-align: center; }
+    }
   `]
 })
 export class ReviewsListComponent implements OnInit {

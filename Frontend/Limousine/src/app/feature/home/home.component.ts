@@ -1313,6 +1313,12 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       next: () => {
         this.authLoading.set(false);
         this.authSuccess.set(this.transloco.translate('auth.loginSuccess'));
+        if (this.authService.isAdmin() || this.authService.isEmployee()) {
+          this.closeAuthModal();
+          const lang = this.langService.currentLang();
+          this.router.navigateByUrl(`/${lang}/dashboard`);
+          return;
+        }
         setTimeout(() => {
           this.closeAuthModal();
         }, 1200);

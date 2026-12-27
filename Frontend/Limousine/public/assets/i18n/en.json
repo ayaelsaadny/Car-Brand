@@ -430,6 +430,7 @@
     "status": "Status",
     "actions": "Actions",
     "viewDetails": "View Details",
+    "sendQuote": "Send Quote",
     "bookingDetails": "Booking Details",
     "accept": "Accept",
     "reject": "Reject",

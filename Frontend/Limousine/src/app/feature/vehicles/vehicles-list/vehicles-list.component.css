@@ -88,6 +88,7 @@
 .header-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.75rem;
 }
 
@@ -558,6 +559,10 @@
   transition: all 0.2s ease;
 }
 
+.action-label {
+  display: none;
+}
+
 .btn-action:hover {
   background: rgba(179, 18, 42, 0.15);
   border-color: rgba(179, 18, 42, 0.4);
@@ -773,18 +778,274 @@
     gap: 1.25rem;
   }
 
+  .page-header {
+    padding: 1.25rem;
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
   .header-content {
     flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .header-title-row {
     align-items: flex-start;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  .header-title-row > div {
+    min-width: 0;
+  }
+
+  .header-crest {
+    width: 44px;
+    height: 44px;
+  }
+
+  .crest-svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .header-title {
+    font-size: 1.35rem;
   }
 
   .header-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
     width: 100%;
-    flex-direction: column;
+    box-sizing: border-box;
   }
 
-  .btn-luxury-secondary, .btn-luxury-primary {
+  .header-actions .btn-luxury-primary {
+    grid-column: 1 / -1;
+    order: -1;
     width: 100%;
+    min-height: 44px;
+    padding: 0.7rem 1rem;
     justify-content: center;
+    text-align: center;
+    white-space: normal;
+    box-sizing: border-box;
+  }
+
+  .header-actions .btn-luxury-secondary {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.82rem;
+    justify-content: center;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
+
+  /* Centered, balanced mobile vehicle cards */
+  .table-responsive {
+    padding: 12px;
+    overflow-x: visible;
+    box-sizing: border-box;
+  }
+
+  .table-responsive .data-table.mobile-cards-table tbody tr {
+    width: 100% !important;
+    margin: 0 0 12px 0 !important;
+    padding: 14px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    background: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(10, 22, 51, 0.06) !important;
+    box-sizing: border-box !important;
+  }
+
+  .table-responsive .data-table.mobile-cards-table tbody tr:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  .table-responsive .data-table.mobile-cards-table td {
+    padding: 9px 0 !important;
+    gap: 12px !important;
+    min-width: 0 !important;
+    border-bottom: 1px solid #edf1f7 !important;
+  }
+
+  .table-responsive .data-table.mobile-cards-table td::before {
+    max-width: 45%;
+    font-size: 0.7rem !important;
+    letter-spacing: 0.03em;
+    line-height: 1.3;
+  }
+
+  .table-responsive .data-table.mobile-cards-table td:last-child:not(.actions-cell) {
+    justify-content: space-between !important;
+  }
+
+  /* Card header: vehicle avatar + name + Showcase pill + color */
+  .table-responsive .data-table.mobile-cards-table td.veh-name-cell {
+    display: block !important;
+    padding: 0 0 12px 0 !important;
+    margin-bottom: 2px;
+    text-align: start !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+
+  .table-responsive .data-table.mobile-cards-table td.veh-name-cell::before {
+    content: none !important;
+    display: none !important;
+  }
+
+  .veh-cell {
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .veh-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+  }
+
+  .veh-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .name-line {
+    flex-wrap: wrap;
+    gap: 0.35rem 0.5rem;
+  }
+
+  .veh-name {
+    font-size: 0.96rem;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .default-pill {
+    flex-shrink: 0;
+  }
+
+  .veh-color {
+    display: block;
+    margin-top: 2px;
+    overflow-wrap: anywhere;
+  }
+
+  /* Keep values strictly inside the card */
+  .model-cell {
+    min-width: 0;
+    flex: 1;
+    align-items: flex-end;
+    text-align: end;
+  }
+
+  .make-text,
+  .year-text,
+  .capacity-pill,
+  .plate-badge,
+  .price-val {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    line-height: 1.35;
+  }
+
+  .plate-badge {
+    display: inline-block;
+    white-space: normal;
+  }
+
+  .status-indicator {
+    flex-shrink: 0;
+  }
+
+  /* Actions row: clean 2-col labeled button grid */
+  .table-responsive .data-table.mobile-cards-table td.actions-cell {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 0.6rem !important;
+    padding: 12px 0 0 0 !important;
+    border-bottom: none !important;
+    text-align: start !important;
+  }
+
+  .table-responsive .data-table.mobile-cards-table td.actions-cell::before {
+    align-self: flex-start;
+  }
+
+  .action-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .action-buttons .btn-action {
+    width: 100%;
+    height: auto;
+    min-height: 40px;
+    padding: 0.5rem 0.65rem;
+    gap: 0.45rem;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    box-sizing: border-box;
+  }
+
+  .action-buttons .btn-action svg {
+    flex-shrink: 0;
+  }
+
+  .action-buttons .btn-action:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .action-buttons .action-label {
+    display: inline;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .action-buttons .btn-action.btn-active-status {
+    background: #ecfdf5 !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+    color: #047857 !important;
+  }
+
+  .action-buttons .btn-action.btn-inactive-status {
+    background: #fffbeb !important;
+    border-color: rgba(245, 158, 11, 0.4) !important;
+    color: #b45309 !important;
+  }
+
+  .action-buttons .btn-action.btn-default {
+    background: #eff6ff !important;
+    border-color: rgba(27, 79, 156, 0.28) !important;
+    color: #1b4f9c !important;
+  }
+
+  .action-buttons .btn-action.btn-delete {
+    background: #fef2f2 !important;
+    border-color: rgba(179, 18, 42, 0.28) !important;
+    color: #b3122a !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .header-actions {
+    grid-template-columns: 1fr;
   }
 }

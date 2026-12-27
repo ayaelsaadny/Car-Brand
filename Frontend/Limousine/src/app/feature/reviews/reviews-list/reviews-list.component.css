@@ -1,7 +1,10 @@
 .reviews-management-page {
   padding: 24px;
   max-width: 1240px;
+  width: 100%;
+  min-width: 0;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 
 .page-header {
@@ -231,8 +234,10 @@
 /* Grid */
 .reviews-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
   gap: 20px;
+  width: 100%;
+  min-width: 0;
 }
 
 .admin-review-card {
@@ -245,6 +250,9 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
@@ -857,3 +865,150 @@
   color: #b3122a; flex-shrink: 0;
 }
 .crest-svg { width: 28px; height: 28px; }
+
+/* Mobile: keep cards perfectly centered with zero horizontal overflow */
+@media (max-width: 768px) {
+  .reviews-management-page {
+    padding: 0;
+  }
+
+  .page-header {
+    padding: 18px;
+    margin-bottom: 16px;
+    box-sizing: border-box;
+  }
+
+  .header-title-row {
+    align-items: flex-start;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  .header-title-row > div {
+    min-width: 0;
+  }
+
+  .header-crest {
+    width: 44px;
+    height: 44px;
+  }
+
+  .crest-svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .page-title {
+    font-size: 1.35rem;
+  }
+
+  .filter-tabs {
+    padding-bottom: 10px;
+    gap: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tab-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 7px 12px;
+    font-size: 0.84rem;
+  }
+
+  .advanced-filter-card {
+    padding: 14px;
+    gap: 14px;
+    margin-bottom: 18px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .filter-section {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .date-range-group {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .date-input-wrap {
+    flex: 1 1 130px;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .date-input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .reviews-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    width: 100%;
+  }
+
+  .admin-review-card {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .card-top {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .author-block {
+    min-width: 0;
+    flex: 1;
+    align-items: flex-start;
+  }
+
+  .author-block > div {
+    min-width: 0;
+  }
+
+  .author-avatar {
+    flex-shrink: 0;
+  }
+
+  .author-name-row {
+    flex-wrap: wrap;
+    gap: 4px 6px;
+  }
+
+  .author-name,
+  .author-meta,
+  .card-comment {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .criteria-breakdown-box {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .card-actions {
+    flex-wrap: wrap;
+  }
+
+  .modal-backdrop {
+    padding: 12px;
+  }
+
+  .modal-footer {
+    flex-wrap: wrap;
+  }
+
+  .btn-modal-secondary,
+  .btn-modal-danger {
+    flex: 1 1 120px;
+  }
+}

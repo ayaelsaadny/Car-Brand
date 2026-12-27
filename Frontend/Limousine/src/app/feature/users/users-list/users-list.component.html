@@ -184,7 +184,7 @@
   </section>
 
   <!-- Users Table Card -->
-  <section class="table-card">
+  <section class="table-card" [class.cards-mode]="!loading() && !loadError() && filteredUsers().length > 0">
     @if (loading()) {
       <app-admin-loading-state variant="table" messageKey="common.loading" />
     } @else if (loadError()) {
@@ -216,7 +216,7 @@
           <tbody>
             @for (user of paginatedUsers(); track user.id) {
               <tr [class.row-current-user]="isCurrentUser(user)">
-                <td [attr.data-label]="'users.userCol' | transloco">
+                <td class="user-head-cell" [attr.data-label]="'users.userCol' | transloco">
                   <div class="user-cell">
                     @if (getUserAvatar(user); as avatar) {
                       <img class="user-avatar-img" [src]="avatar" [alt]="user.fullName" />
@@ -264,7 +264,7 @@
                     <span>{{ user.isActive ? ('users.active' | transloco) : ('users.inactive' | transloco) }}</span>
                   </span>
                 </td>
-                <td class="text-right" [attr.data-label]="'users.actionCol' | transloco">
+                <td class="text-right actions-cell" [attr.data-label]="'users.actionCol' | transloco">
                   <div class="actions-group">
                     <button
                       type="button"
@@ -277,6 +277,7 @@
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                         <circle cx="12" cy="12" r="3"/>
                       </svg>
+                      <span class="action-label">{{ 'users.viewDetails' | transloco }}</span>
                     </button>
 
                     @if (!isCurrentUser(user)) {
@@ -302,6 +303,7 @@
                             }
                           </svg>
                         }
+                        <span class="action-label">{{ (user.isActive ? 'users.deactivate' : 'users.activate') | transloco }}</span>
                       </button>
                     }
                   </div>
