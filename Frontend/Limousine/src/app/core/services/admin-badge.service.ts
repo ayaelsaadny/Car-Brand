@@ -75,6 +75,7 @@ export class AdminBadgeService {
 
   private handleRouteSeen(url: string): void {
     if (!url) return;
+    if (url.includes('/bookings')) { this.markBookingsAsSeen(); }
     if (url.includes('/reviews')) {
       this.markReviewsAsSeen();
     }
