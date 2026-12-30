@@ -1027,7 +1027,7 @@
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line *ngIf="regPwd.type === 'text'" x1="3" y1="3" x2="21" y2="21"/></svg>
               </button>
             </div>
-            <small class="auth-field-error" *ngIf="isWeakPassword()">{{ 'auth.passwordStrong' | transloco }}</small>
+            <small class="auth-field-error" *ngIf="isWeakPassword()" style="color:#e0707c">{{ 'auth.passwordStrong' | transloco }}</small>
           </div>
 
           <button type="submit" class="btn btn-gold btn-block" [disabled]="authLoading()">
