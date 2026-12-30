@@ -236,11 +236,6 @@ const FR: Terms = {
                   <p>{{ b }}</p>
                 }
               }
-              <button type="button" class="copy" (click)="copy($index)">
-                {{ copied() === $index
-                  ? (lang() === 'fr' ? 'Lien copié' : 'Link copied')
-                  : (lang() === 'fr' ? 'Copier le lien' : 'Copy link') }}
-              </button>
             </div>
           }
         </section>
