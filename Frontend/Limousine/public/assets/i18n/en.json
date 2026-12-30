@@ -844,6 +844,7 @@
     "desc": "Spacious, spotless and ready for the road."
   },
   "bookingForm": {
+    "flight": "Flight number (optional)",
     "eyebrow": "Request a Quote",
     "title": "Request Your Ride",
     "sub": "Tell us about your trip. Your booking is confirmed after company approval.",

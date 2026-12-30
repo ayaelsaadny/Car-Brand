@@ -515,6 +515,11 @@
                   <input type="text" name="to" [(ngModel)]="booking.to" required>
                 </label>
 
+                <label class="bk-field span6" *ngIf="isAirportPage()">
+                  <span>{{ 'bookingForm.flight' | transloco }}</span>
+                  <input type="text" name="flightNumber" [(ngModel)]="booking.flightNumber" maxlength="50" placeholder="AC 870">
+                </label>
+
                 <!-- Optional stops along the way (if a stop is added, it must be filled) -->
                 <div class="bk-field span6 bk-stops">
                   <span>{{ 'bookingForm.stopsLabel' | transloco }}</span>

@@ -524,7 +524,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private getDefaultBooking() {
     return {
-      name: '', email: '', phone: '', from: '', to: '', date: '', time: '', message: '',
+      name: '', email: '', phone: '', from: '', to: '', date: '', time: '', message: '', flightNumber: '',
       stops: [] as { value: string }[],          // optional stops between pickup and drop-off
       adults: 1, children: 0, infants: 0, bigBags: 0, smallBags: 0,        // passengers by type
       carSeat: 'no' as 'yes' | 'no',
@@ -540,6 +540,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     bookingSubmitting = signal(false);
   bookingError = signal<string | null>(null);
+
+  isAirportPage(): boolean { return this.parentGroup()?.key === 'airport'; }
 
   resetBookingForm(): void {
     this.booking = this.getDefaultBooking();
@@ -625,6 +627,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       b.infants ? `${b.infants} infant(s)` : ''
     ].filter(Boolean).join(', ');
 
+    const flight = this.isAirportPage() ? b.flightNumber.trim() : '';
+
     const text = [
       `New booking request: ${service}`,
       chosenPackage && ('Package: ' + chosenPackage.name + ' (' + chosenPackage.durationHours + 'h)'),
@@ -636,6 +640,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       `To: ${b.to}`,
       b.date && `Date: ${b.date}`,
       b.time && `Time: ${b.time}`,
+      flight && `Flight: ${flight}`,
       `Passengers: ${this.totalPassengers()} (${pax})`,
       `Luggage: ${b.bigBags} large, ${b.smallBags} small`,
       this.hasKids() && `Car seat: ${b.carSeat === 'yes' ? 'Yes - ' + seatNames[b.carSeatType] : 'No'}`,
@@ -652,6 +657,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     notesParts.push(`Passengers: ${this.totalPassengers()} (${pax})`);
     notesParts.push(`Luggage: ${b.bigBags} large, ${b.smallBags} small`);
     if (this.hasKids()) notesParts.push(`Car seat: ${b.carSeat === 'yes' ? seatNames[b.carSeatType] : 'No'}`);
+    if (flight) notesParts.push(`Flight: ${flight}`);
     if (b.message) notesParts.push(`Client Note: ${b.message}`);
 
     let serviceId = 1;
@@ -682,6 +688,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       numberOfPassengers: Math.max(1, this.totalPassengers()),
       numberOfLuggage: b.bigBags + b.smallBags,
       packageId: chosenPackage?.id,
+      flightNumber: flight || undefined,
       customerNotes: notesParts.join('\n')
     };
 
