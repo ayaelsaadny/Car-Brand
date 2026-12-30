@@ -29,7 +29,7 @@ const EN: Terms = {
       'Payments are accepted through the payment methods available at the company.',
       'Additional fees may apply to extra stops or changes to the trip route, and the customer is informed of the cost before the changes are carried out whenever possible.',
       'Applicable taxes are added in accordance with the laws in force in Quebec.',
-      'Gratuity is not included in the trip price and is at the customer’s discretion.'
+      'Tips are not included in the trip price and are at the customer’s discretion.'
     ]] },
     { title: 'Cancellation and Refund Policy', blocks: [[
       'The customer may be asked to pay an amount in advance to confirm the booking and reserve the vehicle and driver.',
