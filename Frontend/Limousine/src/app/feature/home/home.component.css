@@ -2908,3 +2908,9 @@
   .public-navbar { height: 125px; margin-bottom: -125px; }
   .nav-container { height: 124px; }
 }
+/* Smaller WhatsApp button on mobile */
+@media (max-width: 600px) {
+  .whatsapp-float { left: 14px; bottom: 14px; width: 44px; height: 44px; border-radius: 12px; }
+  .whatsapp-float svg { width: 22px; height: 22px; }
+  .whatsapp-float::before { display: none; }
+}

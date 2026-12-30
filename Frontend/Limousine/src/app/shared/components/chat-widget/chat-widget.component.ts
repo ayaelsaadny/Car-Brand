@@ -156,6 +156,14 @@ interface Part { text: string; url?: string }
       100% { box-shadow: 0 0 0 4px rgba(179, 18, 42, .28), 0 0 0 4px rgba(179, 18, 42, 0), 0 8px 24px rgba(179, 18, 42, .4); }
     }
     @media (prefers-reduced-motion: reduce) { .cw-fab { animation: none; } }
+    /* cw-mobile-fix: chat window stays above everything */
+    .cw-panel { z-index: 3000; }
+    @media (max-width: 600px) {
+      .cw-fab { right: 14px; bottom: 14px; width: 44px; height: 44px; border-radius: 12px; animation: none; box-shadow: 0 4px 14px rgba(179, 18, 42, .4); }
+      .cw-fab svg { width: 22px; height: 22px; }
+      .cw-panel { left: 8px; right: 8px; bottom: 8px; width: auto; height: calc(100% - 16px); }
+      .cw-form input { font-size: 16px; }
+    }
   `]
 })
 export class ChatWidgetComponent implements OnInit, AfterViewChecked {
