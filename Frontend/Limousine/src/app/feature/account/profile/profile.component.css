@@ -371,3 +371,6 @@
 .form-actions .btn-primary { padding: 10px 24px !important; background: #c41e3a !important; color: #ffffff !important; border-radius: 999px !important; box-shadow: none !important; }
 .form-actions .btn-primary * { color: #ffffff !important; }
 .form-actions .btn-primary:hover:not(:disabled) { background: #a81932 !important; }
+
+/* Short summary card */
+.card-summary { align-self: start; height: fit-content; }
