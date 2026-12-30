@@ -28,6 +28,30 @@ namespace Limousine.Application.Services
             _chatIds = config.GetSection("Telegram:ChatIds").Get<string[]>() ?? Array.Empty<string>();
         }
 
+        public async Task SendTextAsync(string text, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(_botToken)) return;
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(5));
+            var url = $"https://api.telegram.org/bot{_botToken}/sendMessage";
+
+            foreach (var chatId in _chatIds.Where(c => !string.IsNullOrWhiteSpace(c)))
+            {
+                try
+                {
+                    var res = await _http.PostAsJsonAsync(url, new { chat_id = chatId, text }, timeout.Token);
+                    if (!res.IsSuccessStatusCode)
+                        _logger.LogWarning("Telegram send failed for chat {ChatId}: {Status}", chatId, (int)res.StatusCode);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Telegram send error for chat {ChatId}", chatId);
+                }
+            }
+        }
+
+
+
         public async Task SendNewBookingAsync(BookingRequestDto b, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(_botToken) || _chatIds.Length == 0)

@@ -20,6 +20,7 @@ namespace Limousine.Application.Services
         private readonly IChatNotifier _notifier;
         private readonly ISettingService _settings;
         private readonly ChatOptions _options;
+        private readonly ITelegramNotifier _telegram;
         private bool _showContact; // true when this reply carries the driver contact details (the widget then shows Call / Email buttons)
 
         public ChatConversationService(
@@ -27,13 +28,15 @@ namespace Limousine.Application.Services
             IChatService bot,
             IChatNotifier notifier,
             ISettingService settings,
-            ChatOptions options)
+            ChatOptions options,
+            ITelegramNotifier telegram)
         {
             _repo = repo;
             _bot = bot;
             _notifier = notifier;
             _settings = settings;
             _options = options;
+            _telegram = telegram;
         }
 
         // =====================================================================
@@ -89,8 +92,21 @@ namespace Limousine.Application.Services
 
             var added = new List<ChatMessage>();
 
+            var isFirst = !(await _repo.GetMessagesAsync(conversation.Id, null, ct)).Any(m => m.Sender == ChatSender.Customer);
+
             // 1) Always store the customer's message first.
             await AddAsync(conversation, ChatSender.Customer, content, added, ct);
+
+            // Telegram alert: first message of a chat, or the customer needs a person
+            var needsPerson = ChatHandoffRules.Detect(content) != null;
+            if (isFirst || needsPerson)
+            {
+                var title = needsPerson ? "Chat: customer needs a person" : "New chat on the website";
+                var preview = content.Length > 500 ? content.Substring(0, 500) : content;
+                await _telegram.SendTextAsync(title + "\n\nMessage: " + preview + "\n\nOpen Chats in the admin dashboard to reply.", ct);
+            }
+
+
 
             // 2) If a human is involved, the model is NOT called.
             if (conversation.Status != ChatConversationStatus.Bot)
