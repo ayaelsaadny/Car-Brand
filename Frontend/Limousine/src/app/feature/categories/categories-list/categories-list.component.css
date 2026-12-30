@@ -909,6 +909,8 @@
   color: #b3122a; flex-shrink: 0;
 }
 .crest-svg { width: 28px; height: 28px; }
+
 /* One color stat cards */
-.stats-grid .stat-icon { background: rgba(179, 18, 42, 0.1) !important; color: #b3122a !important; }
-.stats-grid .stat-card:hover, .stats-grid .stat-card.active-card { border-color: #eaa0ab !important; box-shadow: none !important; }
+.stats-grid .stat-icon { background: rgba(10, 31, 68, 0.08) !important; color: #0a1f44 !important; }
+.stats-grid .stat-card:hover { border-color: rgba(10, 31, 68, 0.3) !important; box-shadow: none !important; }
+.stats-grid .stat-card.active-card { border-color: #0a1f44 !important; background: #f4f7fc !important; box-shadow: none !important; }
