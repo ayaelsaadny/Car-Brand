@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -40,20 +40,20 @@ namespace Limousine.Application.Services
 
             var lines = new List<string>
             {
-                "🚖 <b>حجز جديد</b>",
-                $"<b>رقم الحجز:</b> {E(b.BookingReference)}",
-                $"<b>الاسم:</b> {E(b.CustomerName)}",
-                $"<b>التليفون:</b> {E(b.CustomerPhone)}",
-                $"<b>الإيميل:</b> {E(b.CustomerEmail)}",
-                $"<b>الخدمة:</b> {E(b.ServiceName)}",
-                $"<b>من:</b> {E(b.PickupLocation)}",
-                $"<b>إلى:</b> {E(b.DropoffLocation)}",
-                $"<b>الميعاد:</b> {b.PickupDateTime:yyyy-MM-dd HH:mm}",
-                $"<b>الركاب:</b> {b.NumberOfPassengers}"
+                "🚖 <b>New booking</b>",
+                $"<b>Booking ref:</b> {E(b.BookingReference)}",
+                $"<b>Name:</b> {E(b.CustomerName)}",
+                $"<b>Phone:</b> {E(b.CustomerPhone)}",
+                $"<b>Email:</b> {E(b.CustomerEmail)}",
+                $"<b>Service:</b> {E(b.ServiceName)}",
+                $"<b>From:</b> {E(b.PickupLocation)}",
+                $"<b>To:</b> {E(b.DropoffLocation)}",
+                $"<b>Date and time:</b> {b.PickupDateTime:yyyy-MM-dd HH:mm}",
+                $"<b>Passengers:</b> {b.NumberOfPassengers}"
             };
 
             if (!string.IsNullOrWhiteSpace(b.CustomerNotes))
-                lines.Add($"<b>ملاحظات:</b> {E(b.CustomerNotes)}");
+                lines.Add($"<b>Notes:</b> {E(b.CustomerNotes)}");
 
             var text = string.Join("\n", lines);
             var url = $"https://api.telegram.org/bot{_botToken}/sendMessage";
