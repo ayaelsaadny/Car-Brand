@@ -1004,23 +1004,23 @@
 
         <form *ngIf="authTab() === 'register'" (ngSubmit)="onRegister()" class="auth-form">
           <div class="form-group">
-            <label>{{ 'auth.fullName' | transloco }}</label>
+            <label>{{ 'auth.fullName' | transloco }} <span style="color:#b3122a">*</span></label>
             <input type="text" name="fullName" [(ngModel)]="registerData.fullName" placeholder="Alexandre Dumas" required />
           </div>
 
           <div class="form-group">
-            <label>{{ 'auth.email' | transloco }}</label>
+            <label>{{ 'auth.email' | transloco }} <span style="color:#b3122a">*</span></label>
             <input type="email" name="regEmail" [(ngModel)]="registerData.email" placeholder="name@domain.com" required />
           </div>
 
           <div class="form-group">
-            <label>{{ 'auth.phone' | transloco }}</label>
+            <label>{{ 'auth.phone' | transloco }} <span style="color:#b3122a">*</span></label>
             <input type="tel" name="phone" [(ngModel)]="registerData.phoneNumber" placeholder="+1 647 952 5412" (blur)="onRegisterPhoneBlur()" required />
             <small class="auth-field-error" *ngIf="registerPhoneError()">{{ 'auth.phoneInvalid' | transloco }}</small>
           </div>
 
           <div class="form-group">
-            <label>{{ 'auth.password' | transloco }}</label>
+            <label>{{ 'auth.password' | transloco }} <span style="color:#b3122a">*</span></label>
             <input type="password" name="regPassword" [(ngModel)]="registerData.password" placeholder="••••••••" required />
           </div>
 
