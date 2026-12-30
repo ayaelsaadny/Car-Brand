@@ -306,3 +306,6 @@
 .bill-policy-val-text { font-size: 1.25rem; line-height: 1.1; }
 .bill-policies .bill-policy h3 { margin: 0 0 6px; }
 .bill-policies .bill-policy p { margin: 0; }
+
+/* Card title in place of the big value */
+.bill-policies .bill-policy h3.bill-policy-title { margin: 0; color: #ffffff; font-size: 1.15rem; line-height: 1.3; }

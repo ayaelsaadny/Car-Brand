@@ -42,14 +42,9 @@
               }
             </span>
             <div class="bill-policy-num">
-              @if (p === 'late') {
-                <span class="bill-policy-val bill-policy-val-text">{{ 'billing.policy.late.badge' | transloco }}</span>
-              } @else {
-                <span class="bill-policy-val">{{ 'billing.policy.' + p + '.value' | transloco }}<small>{{ 'billing.policy.' + p + '.unit' | transloco }}</small></span>
-              }
+              <h3 class="bill-policy-title">{{ 'billing.policy.' + p + '.title' | transloco }}</h3>
             </div>
           </div>
-          <h3>{{ 'billing.policy.' + p + '.title' | transloco }}</h3>
           <p>{{ 'billing.policy.' + p + '.text' | transloco }}</p>
         </article>
       }
