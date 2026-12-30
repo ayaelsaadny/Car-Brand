@@ -956,7 +956,7 @@
       },
       "b2": {
         "q": "Combien de temps à l'avance dois-je réserver ?",
-        "a": "Veuillez réserver au moins 1 heure avant le trajet. Les réservations de dernière minute sont possibles selon la disponibilité à ce moment-là."
+        "a": "Veuillez réserver le plus tôt possible, car d’autres réservations peuvent déjà être prévues. Les réservations de dernière minute sont possibles selon la disponibilité."
       },
       "b7": {
         "q": "Je n'ai pas reçu de confirmation. Que faire ?",
@@ -1000,7 +1000,7 @@
       },
       "p3": {
         "q": "Dois-je verser un acompte ?",
-        "a": "L'entreprise peut demander un acompte pour confirmer la réservation, et son montant vous est communiqué avant la confirmation de la réservation."
+        "a": "L'entreprise peut demander un acompte pour confirmer la réservation, et son montant vous est communiqué avant la confirmation de la réservation. Pourquoi une partie peut-elle être retenue ? Votre réservation bloque pour vous un chauffeur, un véhicule et leur temps, ce qui peut nous amener à refuser d’autres demandes. Si vous annulez sans un préavis suffisant, les montants légalement dus à ce titre peuvent être déduits, et le solde vous est remboursé."
       },
       "p4": {
         "q": "Comment fonctionne le temps d'attente ?",

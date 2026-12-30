@@ -149,27 +149,6 @@
                   </div>
                 }
 
-                <!-- Was this helpful? -->
-                <div class="faq-feedback">
-                  @if (feedback()[it.id]; as v) {
-                    <span class="faq-fb-done" role="status">
-                      {{ 'help.feedback.thanks' | transloco }}
-                      @if (v === 'no' && whatsappUrl()) {
-                        {{ 'help.feedback.sorry' | transloco }}
-                        <a [href]="waLink(('help.feedback.message' | transloco: { question: it.q }))"
-                           target="_blank" rel="noopener">{{ 'help.feedback.ask' | transloco }}</a>
-                      }
-                    </span>
-                  } @else {
-                    <span>{{ 'help.feedback.question' | transloco }}</span>
-                    <button type="button" class="faq-fb-btn" (click)="vote(it.id, 'yes')">
-                      <span aria-hidden="true">👍</span> {{ 'help.feedback.yes' | transloco }}
-                    </button>
-                    <button type="button" class="faq-fb-btn" (click)="vote(it.id, 'no')">
-                      <span aria-hidden="true">👎</span> {{ 'help.feedback.no' | transloco }}
-                    </button>
-                  }
-                </div>
               </div>
             </div>
           </div>

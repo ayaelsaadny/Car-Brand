@@ -956,7 +956,7 @@
       },
       "b2": {
         "q": "How far in advance should I book?",
-        "a": "Please book at least 1 hour before the ride. Last-minute bookings are possible depending on availability at that time."
+        "a": "Please book as early as you can: the earlier the better, as other bookings may already be scheduled. Last-minute bookings are possible depending on availability."
       },
       "b7": {
         "q": "I didn't receive a confirmation. What should I do?",
@@ -1000,7 +1000,7 @@
       },
       "p3": {
         "q": "Do I pay a deposit?",
-        "a": "The company may request a deposit to confirm the booking, and you are told the amount before the booking is confirmed."
+        "a": "The company may request a deposit to confirm the booking, and you are told the amount before the booking is confirmed. Why could part of it be kept? Your booking reserves a chauffeur, a vehicle and their time for you, which may mean turning down other requests. If you cancel without enough time, the amounts legally owed for this may be deducted, and any remaining balance is returned to you."
       },
       "p4": {
         "q": "How does waiting time work?",
