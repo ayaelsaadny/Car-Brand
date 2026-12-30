@@ -1332,7 +1332,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onRegister(): void {
-    if (!this.registerData.fullName || !this.registerData.email || !this.registerData.password) {
+    if (!this.registerData.fullName || !this.registerData.email || !this.registerData.phoneNumber?.trim() || !this.registerData.password) {
       this.authError.set(this.transloco.translate('auth.validationError'));
       return;
     }

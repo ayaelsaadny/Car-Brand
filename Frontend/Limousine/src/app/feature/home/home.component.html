@@ -1015,7 +1015,7 @@
 
           <div class="form-group">
             <label>{{ 'auth.phone' | transloco }}</label>
-            <input type="tel" name="phone" [(ngModel)]="registerData.phoneNumber" placeholder="+1 647 952 5412" (blur)="onRegisterPhoneBlur()" />
+            <input type="tel" name="phone" [(ngModel)]="registerData.phoneNumber" placeholder="+1 647 952 5412" (blur)="onRegisterPhoneBlur()" required />
             <small class="auth-field-error" *ngIf="registerPhoneError()">{{ 'auth.phoneInvalid' | transloco }}</small>
           </div>
 

@@ -725,7 +725,7 @@
     "email": "Adresse Courriel",
     "password": "Mot de Passe",
     "fullName": "Nom Complet",
-    "phone": "Numéro de Téléphone (Facultatif)",
+    "phone": "Numéro de Téléphone",
     "phoneNumber": "Numéro de Téléphone",
     "phonePlaceholder": "+1 647 952 5412",
     "phoneInvalid": "Veuillez entrer un numéro valide (ex. +20 100 123 4567).",

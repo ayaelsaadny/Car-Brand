@@ -48,7 +48,7 @@ export class RegisterComponent implements OnInit {
   readonly registerForm: FormGroup = this.fb.group({
     fullName: ['', [Validators.required, Validators.minLength(3)]],
     email: ['', [Validators.required, Validators.email]],
-    phoneNumber: ['', [northAmericanPhoneValidator()]],
+    phoneNumber: ['', [Validators.required, northAmericanPhoneValidator()]],
     password: ['', [Validators.required, Validators.minLength(6)]],
     confirmPassword: ['', [Validators.required]]
   }, {

@@ -725,7 +725,7 @@
     "email": "Email Address",
     "password": "Password",
     "fullName": "Full Name",
-    "phone": "Phone Number (Optional)",
+    "phone": "Phone Number",
     "phoneNumber": "Phone Number",
     "phonePlaceholder": "+1 647 952 5412",
     "phoneInvalid": "Please enter a valid phone number (e.g. +20 100 123 4567).",

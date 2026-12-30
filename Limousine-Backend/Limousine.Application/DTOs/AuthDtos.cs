@@ -26,6 +26,7 @@ namespace Limousine.Application.DTOs
         [StringLength(150, ErrorMessage = "Email cannot exceed 150 characters")]
         public string Email { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "Phone number is required")]
         [NorthAmericanPhone]
         [StringLength(30, ErrorMessage = "Phone number cannot exceed 30 characters")]
         public string? PhoneNumber { get; set; }
