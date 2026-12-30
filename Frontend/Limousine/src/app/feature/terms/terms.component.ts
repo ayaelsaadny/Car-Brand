@@ -33,9 +33,9 @@ const EN: Terms = {
     ]] },
     { title: 'Cancellation and Refund Policy', blocks: [[
       'The customer may be asked to pay an amount in advance to confirm the booking and reserve the vehicle and driver.',
-      'If you wish to cancel a booking, please notify the company as soon as possible, and no later than one hour before the trip.',
+      'If you wish to cancel a booking, please notify the company as soon as possible, leaving enough time before the trip.',
       'Each cancellation request is reviewed separately in accordance with the laws in force in the province of Quebec.',
-      'If the cancellation is made after the permitted time, that is, less than one hour before the trip, the company may deduct the amounts legally due as a result of the cancellation and of reserving a vehicle and driver for the trip, and will return any remaining balance of the advance payment to the customer, if any.',
+      'If the cancellation is made without enough time before the trip, the company may deduct the amounts legally due as a result of the cancellation and of reserving a vehicle and driver for the trip, and will return any remaining balance of the advance payment to the customer, if any.',
       'This policy applies to all types of bookings and services offered by OUDY Limousine.'
     ]] },
     { title: 'Waiting Policy', blocks: [
@@ -128,9 +128,9 @@ const FR: Terms = {
     ]] },
     { title: 'Politique d’annulation et de remboursement', blocks: [[
       'Le client peut être tenu de verser un montant à l’avance pour confirmer la réservation et réserver le véhicule et le chauffeur.',
-      'Si vous souhaitez annuler une réservation, veuillez aviser l’entreprise dès que possible, et au plus tard une heure avant le trajet.',
+      'Si vous souhaitez annuler une réservation, veuillez aviser l’entreprise dès que possible, en prévoyant un délai suffisant avant le trajet.',
       'Chaque demande d’annulation est examinée séparément, conformément aux lois en vigueur dans la province de Québec.',
-      'Si l’annulation a lieu après le délai permis, c’est-à-dire moins d’une heure avant le trajet, l’entreprise peut déduire les sommes légalement dues en raison de l’annulation et de la réservation d’un véhicule et d’un chauffeur pour le trajet, et rembourse au client tout solde restant de l’acompte, le cas échéant.',
+      'Si l’annulation a lieu sans un préavis suffisant avant le trajet, l’entreprise peut déduire les sommes légalement dues en raison de l’annulation et de la réservation d’un véhicule et d’un chauffeur pour le trajet, et rembourse au client tout solde restant de l’acompte, le cas échéant.',
       'Cette politique s’applique à tous les types de réservations et de services offerts par OUDY Limousine.'
     ]] },
     { title: 'Politique d’attente', blocks: [

@@ -964,7 +964,7 @@
       },
       "b3": {
         "q": "Puis-je modifier ou annuler ma réservation ?",
-        "a": "Pour modifier ou annuler votre réservation, veuillez en informer l'entreprise le plus tôt possible, et au moins 1 heure avant le trajet. Chaque demande d'annulation est examinée individuellement selon les lois du Québec. Si vous annulez moins d'1 heure avant le trajet, l'entreprise peut déduire les montants légalement dus en raison de l'annulation et de l'affectation d'un véhicule et d'un chauffeur au trajet, et le solde restant de l'acompte vous est remboursé, le cas échéant."
+        "a": "Pour modifier ou annuler votre réservation, veuillez en informer l'entreprise le plus tôt possible, en prévoyant un délai suffisant avant le trajet. Chaque demande d'annulation est examinée individuellement selon les lois du Québec. Si vous annulez sans un préavis suffisant avant le trajet, l'entreprise peut déduire les montants légalement dus en raison de l'annulation et de l'affectation d'un véhicule et d'un chauffeur au trajet, et le solde restant de l'acompte vous est remboursé, le cas échéant."
       },
       "b4": {
         "q": "Puis-je ajouter des arrêts ou changer l'itinéraire ?",
@@ -1123,7 +1123,7 @@
         "value": "1",
         "unit": "h",
         "title": "Préavis d’annulation",
-        "text": "Annulez le plus tôt possible, et au moins 1 heure avant votre course."
+        "text": "Annulez le plus tôt possible, en prévoyant un délai suffisant avant votre course."
       },
       "late": {
         "value": "—",

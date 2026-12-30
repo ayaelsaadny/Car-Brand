@@ -964,7 +964,7 @@
       },
       "b3": {
         "q": "Can I change or cancel my booking?",
-        "a": "To change or cancel your booking, please notify the company as early as possible, and at least 1 hour before the ride. Each cancellation request is reviewed individually under the laws of Québec. If you cancel less than 1 hour before the ride, the company may deduct the amounts legally owed as a result of the cancellation and of assigning a vehicle and chauffeur to the ride, and any remaining balance of the deposit is returned to you, if any."
+        "a": "To change or cancel your booking, please notify the company as early as possible, with enough time before the ride. Each cancellation request is reviewed individually under the laws of Québec. If you cancel without enough time before the ride, the company may deduct the amounts legally owed as a result of the cancellation and of assigning a vehicle and chauffeur to the ride, and any remaining balance of the deposit is returned to you, if any."
       },
       "b4": {
         "q": "Can I add stops or change the route?",
@@ -1123,7 +1123,7 @@
         "value": "1",
         "unit": "h",
         "title": "Cancellation notice",
-        "text": "Please cancel as early as possible, and at least 1 hour before your ride."
+        "text": "Please cancel as early as possible, leaving enough time before your ride."
       },
       "late": {
         "value": "—",
