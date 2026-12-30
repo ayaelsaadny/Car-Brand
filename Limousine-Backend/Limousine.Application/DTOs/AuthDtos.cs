@@ -124,7 +124,8 @@ namespace Limousine.Application.DTOs
         public string CurrentPassword { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "New password is required")]
-        [MinLength(6, ErrorMessage = "New password must be at least 6 characters")]
+        [StringLength(100, MinimumLength = 12, ErrorMessage = "New password must be at least 12 characters long")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,}$", ErrorMessage = "Password must include uppercase and lowercase letters, a number and a symbol")]
         public string NewPassword { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Confirm new password is required")]
