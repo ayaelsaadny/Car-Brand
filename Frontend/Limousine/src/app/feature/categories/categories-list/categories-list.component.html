@@ -1,4 +1,4 @@
-﻿<div class="categories-container">
+<div class="categories-container">
   <!-- Header Section -->
   <div class="page-header">
     <div class="header-content">
@@ -55,49 +55,6 @@
       <span>{{ errorMessage() || (errorKey()! | transloco) }}</span>
     </div>
   }
-
-  <!-- Stats Grid -->
-  <div class="stats-grid">
-    <div class="stat-card" [class.active-card]="statusFilter() === 'all'" (click)="statusFilter.set('all')">
-      <div class="stat-icon stat-icon-total">
-        <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
-          <line x1="7" y1="7" x2="7.01" y2="7"/>
-        </svg>
-      </div>
-      <div class="stat-content">
-        <div class="stat-num">{{ stats().total }}</div>
-        <div class="stat-lbl">{{ 'categoriesPage.total' | transloco }}</div>
-      </div>
-    </div>
-
-    <div class="stat-card" [class.active-card]="statusFilter() === 'active'" (click)="statusFilter.set('active')">
-      <div class="stat-icon stat-icon-active">
-        <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-          <polyline points="22 4 12 14.01 9 11.01"/>
-        </svg>
-      </div>
-      <div class="stat-content">
-        <div class="stat-num">{{ stats().active }}</div>
-        <div class="stat-lbl">{{ 'categoriesPage.activeCount' | transloco }}</div>
-      </div>
-    </div>
-
-    <div class="stat-card" [class.active-card]="statusFilter() === 'inactive'" (click)="statusFilter.set('inactive')">
-      <div class="stat-icon stat-icon-inactive">
-        <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="12" r="10"/>
-          <line x1="15" y1="9" x2="9" y2="15"/>
-          <line x1="9" y1="9" x2="15" y2="15"/>
-        </svg>
-      </div>
-      <div class="stat-content">
-        <div class="stat-num">{{ stats().inactive }}</div>
-        <div class="stat-lbl">{{ 'categoriesPage.archivedCount' | transloco }}</div>
-      </div>
-    </div>
-  </div>
 
   <!-- Toolbar & Filters -->
   <div class="toolbar">
