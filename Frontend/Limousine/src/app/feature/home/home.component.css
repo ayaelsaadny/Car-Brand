@@ -2928,3 +2928,11 @@
 
 /* Contact tag red pill */
 .contact-details .section-tag { color: #ffffff; border: 1.5px solid #d63a4f; border-radius: 999px; padding: 6px 16px; }
+
+/* Phone: show the whole hero photo, text under it */
+@media (max-width: 600px) {
+  .hero-section { min-height: calc(50vw + 250px); }
+  .hero-bg { top: 74px; bottom: auto; height: 50vw; background-size: cover; background-position: center; }
+  .hero-slide.active .hero-bg { transform: none; }
+  .hero-overlay { display: none; }
+}
