@@ -132,7 +132,7 @@ namespace Limousine.Application.Services
 
         private async Task<ChatContactDto> LoadContactAsync(CancellationToken ct)
         {
-            var whatsapp = await GetSettingAsync("ContactWhatsApp", ct);
+            var whatsapp = await GetSettingAsync("WhatsAppNumber", ct) ?? "12638999998";
             var digits = whatsapp == null ? null : new string(whatsapp.Where(char.IsDigit).ToArray());
 
             return new ChatContactDto

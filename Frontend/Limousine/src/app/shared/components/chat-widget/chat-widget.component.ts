@@ -222,7 +222,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewChecked {
     this.toggle();
   }
   /** Same WhatsApp number as the site's WhatsApp button (used when no number is saved in the settings). */
-  readonly whatsappFallback = 'https://wa.me/14389891189';
+  readonly whatsappFallback = 'https://wa.me/12638999998';
   private lastCount = 0;
 
   readonly url = signal(this.router.url);

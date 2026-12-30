@@ -355,7 +355,7 @@ namespace Limousine.Application.Services
                 return string.IsNullOrWhiteSpace(s?.Value) ? null : s.Value.Trim();
             }
 
-            var whatsapp = await Get("ContactWhatsApp");
+            var whatsapp = await Get("WhatsAppNumber") ?? "12638999998";
             var digits = whatsapp == null ? null : new string(whatsapp.Where(char.IsDigit).ToArray());
             return new ChatContactDto
             {
