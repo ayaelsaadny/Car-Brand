@@ -508,11 +508,11 @@
                 <!-- Pickup + Drop-off -->
                 <label class="bk-field span3">
                   <span>{{ 'bookingForm.from' | transloco }} <i>*</i></span>
-                  <input type="text" name="from" [(ngModel)]="booking.from" required>
+                  <input type="text" appAddressSuggest autocomplete="off" name="from" [(ngModel)]="booking.from" required>
                 </label>
                 <label class="bk-field span3">
                   <span>{{ 'bookingForm.to' | transloco }} <i>*</i></span>
-                  <input type="text" name="to" [(ngModel)]="booking.to" required>
+                  <input type="text" appAddressSuggest autocomplete="off" name="to" [(ngModel)]="booking.to" required>
                 </label>
 
                 <label class="bk-field span6" *ngIf="isAirportPage()">
@@ -527,7 +527,7 @@
 
                   <div class="bk-stop-row" *ngFor="let s of booking.stops; let i = index">
                     <span class="bk-stop-num" aria-hidden="true">{{ i + 1 }}</span>
-                   <input type="text" [name]="'stop' + i" [(ngModel)]="s.value" required
+                   <input type="text" appAddressSuggest autocomplete="off" [name]="'stop' + i" [(ngModel)]="s.value" required
        [placeholder]="'bookingForm.stopPlaceholder' | transloco">
                     <button type="button" class="bk-stop-remove" (click)="removeStop(i)"
                             [attr.aria-label]="'bookingForm.removeStop' | transloco">×</button>

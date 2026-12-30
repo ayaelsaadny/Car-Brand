@@ -14,6 +14,7 @@ import { ViewName, linkFor, viewForPath, serviceViewFor, isServiceView, Category
 import { RevealDirective } from './reveal.directive';
 import { SocialLinksComponent } from '../../shared/components/social-links/social-links.component';
 import { PackagePageComponent } from './package-page/package-page.component';
+import { AddressSuggestDirective } from './address-suggest.directive';
 import { ImageSliderComponent } from '../../shared/components/image-slider/image-slider.component';
 import { Vehicle, ServiceItem, Category, Review, BookingRequestItem, ServicePackage } from '../../core/interfaces/api.models';
 
@@ -52,7 +53,7 @@ interface ChooseCard { view: ViewName; titleKey: string; descKey: string; btnKey
     DecimalPipe,
     TranslocoPipe,
     RevealDirective,
-    ImageSliderComponent,
+    AddressSuggestDirective, ImageSliderComponent,
     PackagePageComponent,
     HelpComponent,
     BillingComponent,
