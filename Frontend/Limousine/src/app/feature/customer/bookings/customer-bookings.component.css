@@ -1024,3 +1024,7 @@
 .btn-refresh svg { width: 15px !important; height: 15px !important; }
 .btn-book-new, .empty-state a { height: 36px; box-sizing: border-box; padding: 3px !important; padding-inline-start: 16px !important; gap: 10px !important; font-size: 0.8rem !important; }
 .btn-book-new svg, .empty-state a svg { width: 28px !important; height: 28px !important; padding: 7px !important; }
+
+/* Light red pill border */
+.btn-refresh, .btn-book-new, .empty-state a { border: 1px solid #eaa0ab !important; }
+.btn-refresh:hover:not(:disabled), .btn-book-new:hover, .empty-state a:hover { border-color: #c41e3a !important; }
