@@ -44,17 +44,17 @@ const EN: Terms = {
       [
         'We offer up to 45 minutes of free waiting time for international and domestic flights.',
         'The waiting period begins when the plane lands, according to the flight information.',
-        'After the free waiting period ends, additional waiting fees are charged according to the company’s applicable rate, which is $1.36 CAD per minute.'
+        'After the free waiting period ends, additional waiting fees are charged according to the company’s applicable rate, which is $1.49 CAD per minute.'
       ],
       { h: 'Second: Standard bookings' },
       [
         'The company provides 15 minutes of free waiting time from the pick-up time specified in the booking.',
-        'After the free period ends, additional waiting fees are charged according to the applicable rate, which is $1.36 CAD per minute.'
+        'After the free period ends, additional waiting fees are charged according to the applicable rate, which is $1.49 CAD per minute.'
       ],
       { h: 'Third: Hourly bookings' },
       [
         'Service time is counted from the time agreed in the booking.',
-        'Any time extension is subject to the company’s approval, and additional fees apply according to the agreed rate, which is $1.36 CAD per minute.'
+        'Any time extension is subject to the company’s approval, and additional fees apply according to the agreed rate, which is $1.49 CAD per minute.'
       ],
       { h: 'Fourth: No-show' },
       ['If the customer does not show up and cannot be reached after the free waiting period ends, the booking is handled according to the cancellation and refund policy and the laws in force in Quebec.']
@@ -139,17 +139,17 @@ const FR: Terms = {
       [
         'Nous offrons jusqu’à 45 minutes d’attente gratuite pour les vols internationaux et intérieurs.',
         'La période d’attente commence à l’atterrissage de l’avion, selon les renseignements de vol.',
-        'Après la période d’attente gratuite, des frais d’attente supplémentaires sont facturés selon le tarif en vigueur de l’entreprise, soit 1,36 $ CA par minute.'
+        'Après la période d’attente gratuite, des frais d’attente supplémentaires sont facturés selon le tarif en vigueur de l’entreprise, soit 1,49 $ CA par minute.'
       ],
       { h: 'Deuxièmement : réservations standard' },
       [
         'L’entreprise accorde 15 minutes d’attente gratuite à compter de l’heure de prise en charge indiquée dans la réservation.',
-        'Après la période gratuite, des frais d’attente supplémentaires sont facturés selon le tarif en vigueur, soit 1,36 $ CA par minute.'
+        'Après la période gratuite, des frais d’attente supplémentaires sont facturés selon le tarif en vigueur, soit 1,49 $ CA par minute.'
       ],
       { h: 'Troisièmement : réservations à l’heure' },
       [
         'Le temps de service est compté à partir de l’heure convenue dans la réservation.',
-        'Toute prolongation est soumise à l’approbation de l’entreprise, et des frais supplémentaires s’appliquent selon le tarif convenu, soit 1,36 $ CA par minute.'
+        'Toute prolongation est soumise à l’approbation de l’entreprise, et des frais supplémentaires s’appliquent selon le tarif convenu, soit 1,49 $ CA par minute.'
       ],
       { h: 'Quatrièmement : non-présentation' },
       ['Si le client ne se présente pas et ne peut être joint après la période d’attente gratuite, la réservation est traitée selon la politique d’annulation et de remboursement et les lois en vigueur au Québec.']

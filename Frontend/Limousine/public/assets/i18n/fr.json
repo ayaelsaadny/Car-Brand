@@ -893,7 +893,7 @@
   "sections": {
     "airportPickup": "Accueil aéroport",
     "airportPickupDesc": "Prise en charge à l’aéroport avec jusqu’à 45 minutes d’attente gratuite après l’atterrissage.",
-    "airportPickupPage": "Un trajet privé de l’aéroport à votre destination. Attente gratuite jusqu’à 45 minutes après l’atterrissage, puis 1,36 $ CA par minute.",
+    "airportPickupPage": "Un trajet privé de l’aéroport à votre destination. Attente gratuite jusqu’à 45 minutes après l’atterrissage, puis 1,49 $ CA par minute.",
     "airportDropoff": "Transfert vers l'aéroport",
     "airportDropoffDesc": "Un trajet privé de votre porte jusqu’à l’aérogare.",
     "airportDropoffPage": "Un trajet privé de votre porte jusqu’à l’aérogare.",
@@ -972,7 +972,7 @@
       },
       "a1": {
         "q": "Combien de temps attendez-vous à l'aéroport ?",
-        "a": "Nous offrons jusqu'à 45 minutes d'attente gratuite pour les vols internationaux et nationaux, comptées à partir de l'heure d'atterrissage de l'avion selon les informations du vol. Après la période d'attente gratuite, des frais d'attente supplémentaires s'appliquent selon le tarif de l'entreprise, soit 1,36 $ CAD par minute."
+        "a": "Nous offrons jusqu'à 45 minutes d'attente gratuite pour les vols internationaux et nationaux, comptées à partir de l'heure d'atterrissage de l'avion selon les informations du vol. Après la période d'attente gratuite, des frais d'attente supplémentaires s'appliquent selon le tarif de l'entreprise, soit 1,49 $ CAD par minute."
       },
       "a2": {
         "q": "Que se passe-t-il si mon vol est retardé ?",
@@ -992,7 +992,7 @@
       },
       "p2": {
         "q": "Le prix est-il fixe ?",
-        "a": "Le prix est confirmé avec vous avant la confirmation de la réservation. Des arrêts supplémentaires ou un changement d'itinéraire peuvent entraîner des frais, qui vous sont expliqués à l'avance lorsque c'est possible. L'attente au-delà de la période gratuite est facturée 1,36 $ CAD par minute, et les taxes applicables sont ajoutées."
+        "a": "Le prix est confirmé avec vous avant la confirmation de la réservation. Des arrêts supplémentaires ou un changement d'itinéraire peuvent entraîner des frais, qui vous sont expliqués à l'avance lorsque c'est possible. L'attente au-delà de la période gratuite est facturée 1,49 $ CAD par minute, et les taxes applicables sont ajoutées."
       },
       "p1": {
         "q": "Comment payer ?",
@@ -1004,7 +1004,7 @@
       },
       "p4": {
         "q": "Comment fonctionne le temps d'attente ?",
-        "a": "Aéroport : jusqu'à 45 minutes gratuites, comptées à partir de l'heure d'atterrissage, puis 1,36 $ CAD par minute. Réservation standard : 15 minutes gratuites à partir de l'heure de prise en charge indiquée dans la réservation, puis 1,36 $ CAD par minute. Réservation à l'heure : la durée du service commence à l'heure convenue dans la réservation, et toute prolongation est soumise à l'approbation de l'entreprise, au tarif convenu de 1,36 $ CAD par minute. Absence du client : si le client ne se présente pas et reste injoignable après la période d'attente gratuite, la réservation est traitée selon la politique d'annulation et de remboursement et les lois en vigueur au Québec."
+        "a": "Aéroport : jusqu'à 45 minutes gratuites, comptées à partir de l'heure d'atterrissage, puis 1,49 $ CAD par minute. Réservation standard : 15 minutes gratuites à partir de l'heure de prise en charge indiquée dans la réservation, puis 1,49 $ CAD par minute. Réservation à l'heure : la durée du service commence à l'heure convenue dans la réservation, et toute prolongation est soumise à l'approbation de l'entreprise, au tarif convenu de 1,49 $ CAD par minute. Absence du client : si le client ne se présente pas et reste injoignable après la période d'attente gratuite, la réservation est traitée selon la politique d'annulation et de remboursement et les lois en vigueur au Québec."
       },
       "p5": {
         "q": "Les taxes et les pourboires sont-ils inclus ?",
@@ -1133,10 +1133,10 @@
         "badge": "Cas par cas"
       },
       "wait": {
-        "value": "1.36",
+        "value": "1.49",
         "unit": "$/min",
         "title": "Temps d’attente",
-        "text": "Aéroport : 45 min gratuites dès l’atterrissage. Réservation standard : 15 min gratuites dès l’heure de prise en charge. Ensuite, 1,36 $ CA par minute."
+        "text": "Aéroport : 45 min gratuites dès l’atterrissage. Réservation standard : 15 min gratuites dès l’heure de prise en charge. Ensuite, 1,49 $ CA par minute."
       }
     }
   },

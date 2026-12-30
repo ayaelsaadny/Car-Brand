@@ -893,7 +893,7 @@
   "sections": {
     "airportPickup": "Airport Pickup",
     "airportPickupDesc": "Airport pickup with up to 45 minutes of free waiting from landing time.",
-    "airportPickupPage": "A private ride from the airport to your destination. Free waiting is up to 45 minutes from the landing time, then $1.36 CAD per minute.",
+    "airportPickupPage": "A private ride from the airport to your destination. Free waiting is up to 45 minutes from the landing time, then $1.49 CAD per minute.",
     "airportDropoff": "Airport Drop-off",
     "airportDropoffDesc": "A private ride from your door to the airport terminal.",
     "airportDropoffPage": "A private ride from your door to the airport terminal.",
@@ -972,7 +972,7 @@
       },
       "a1": {
         "q": "How long do you wait for me at the airport?",
-        "a": "We provide up to 45 minutes of free waiting for international and domestic flights, counted from the aircraft's landing time according to the flight information. After the free waiting time, additional waiting fees apply at the company's tariff of $1.36 CAD per minute."
+        "a": "We provide up to 45 minutes of free waiting for international and domestic flights, counted from the aircraft's landing time according to the flight information. After the free waiting time, additional waiting fees apply at the company's tariff of $1.49 CAD per minute."
       },
       "a2": {
         "q": "What if my flight is delayed?",
@@ -992,7 +992,7 @@
       },
       "p2": {
         "q": "Is the price fixed?",
-        "a": "The price is confirmed with you before the booking is confirmed. Extra stops or a change of route may add fees, which are explained to you in advance when possible. Waiting time beyond the free period is charged at $1.36 CAD per minute, and the applicable taxes are added."
+        "a": "The price is confirmed with you before the booking is confirmed. Extra stops or a change of route may add fees, which are explained to you in advance when possible. Waiting time beyond the free period is charged at $1.49 CAD per minute, and the applicable taxes are added."
       },
       "p1": {
         "q": "How do I pay?",
@@ -1004,7 +1004,7 @@
       },
       "p4": {
         "q": "How does waiting time work?",
-        "a": "Airport: up to 45 minutes free, counted from the landing time, then $1.36 CAD per minute. Standard booking: 15 minutes free from the pickup time set in the booking, then $1.36 CAD per minute. Hourly booking: the service time starts from the time agreed in the booking, and any extension is subject to the company's approval, at the agreed tariff of $1.36 CAD per minute. No-show: if the client does not show up and cannot be reached after the free waiting period, the booking is handled under the cancellation and refund policy and the laws in force in Québec."
+        "a": "Airport: up to 45 minutes free, counted from the landing time, then $1.49 CAD per minute. Standard booking: 15 minutes free from the pickup time set in the booking, then $1.49 CAD per minute. Hourly booking: the service time starts from the time agreed in the booking, and any extension is subject to the company's approval, at the agreed tariff of $1.49 CAD per minute. No-show: if the client does not show up and cannot be reached after the free waiting period, the booking is handled under the cancellation and refund policy and the laws in force in Québec."
       },
       "p5": {
         "q": "Are taxes and tips included?",
@@ -1133,10 +1133,10 @@
         "badge": "Case by case"
       },
       "wait": {
-        "value": "1.36",
+        "value": "1.49",
         "unit": "$/min",
         "title": "Waiting time",
-        "text": "Airport: 45 min free from landing. Standard booking: 15 min free from pickup. After that, $1.36 CAD per minute."
+        "text": "Airport: 45 min free from landing. Standard booking: 15 min free from pickup. After that, $1.49 CAD per minute."
       }
     }
   },
