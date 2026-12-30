@@ -844,7 +844,7 @@
     "desc": "Spacieuses, impeccables et prêtes pour la route."
   },
   "bookingForm": {
-    "flight": "Num\u00e9ro de vol (facultatif)",
+    "flight": "Num\u00e9ro de vol",
     "eyebrow": "Demander un devis",
     "title": "Demandez votre course",
     "sub": "Décrivez votre trajet. La réservation est confirmée après l’approbation de l’entreprise.",
