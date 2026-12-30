@@ -996,6 +996,8 @@
             <input type="password" name="password" [(ngModel)]="loginData.password" placeholder="••••••••" required />
           </div>
 
+          <a [routerLink]="['/', langService.currentLang(), 'auth', 'forgot-password']" (click)="closeAuthModal()" style="display:block;text-align:end;font-size:0.85rem;margin-bottom:12px">{{ langService.currentLang() === 'fr' ? 'Mot de passe oublié ?' : 'Forgot password?' }}</a>
+
           <button type="submit" class="btn btn-gold btn-block" [disabled]="authLoading()">
             <span *ngIf="!authLoading()">{{ 'auth.signInBtn' | transloco }}</span>
             <span *ngIf="authLoading()">{{ 'auth.signingIn' | transloco }}</span>

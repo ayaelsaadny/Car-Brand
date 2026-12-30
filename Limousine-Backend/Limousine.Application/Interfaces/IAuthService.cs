@@ -16,6 +16,7 @@ namespace Limousine.Application.Interfaces
         Task<CustomerProfileDto?> GetProfileAsync(int userId, CancellationToken cancellationToken = default);
         Task<CustomerProfileDto?> UpdateProfileAsync(int userId, UpdateProfileDto dto, CancellationToken cancellationToken = default);
         Task<CustomerProfileDto?> UploadAvatarAsync(int userId, Stream imageStream, string fileName, CancellationToken cancellationToken = default);
+        Task SetPasswordAsync(int userId, string newPassword, CancellationToken cancellationToken = default);
         Task<bool> ChangePasswordAsync(int userId, ChangePasswordDto dto, CancellationToken cancellationToken = default);
         Task<IReadOnlyList<UserDto>> GetAllUsersAsync(CancellationToken cancellationToken = default);
         Task<UserDto?> GetUserByIdAsync(int id, CancellationToken cancellationToken = default);

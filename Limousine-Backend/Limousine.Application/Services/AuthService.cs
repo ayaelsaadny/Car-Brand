@@ -293,6 +293,15 @@ namespace Limousine.Application.Services
             return await GetProfileAsync(userId, cancellationToken);
         }
 
+        public async Task SetPasswordAsync(int userId, string newPassword, CancellationToken cancellationToken = default)
+        {
+            var user = await _unitOfWork.Repository<ApplicationUser>().GetByIdAsync(userId, cancellationToken)
+                ?? throw new InvalidOperationException("User was not found.");
+            user.PasswordHash = HashPassword(newPassword);
+            _unitOfWork.Repository<ApplicationUser>().Update(user);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+        }
+
         public async Task<bool> ChangePasswordAsync(int userId, ChangePasswordDto dto, CancellationToken cancellationToken = default)
         {
             var user = await _unitOfWork.Repository<ApplicationUser>().GetByIdAsync(userId, cancellationToken);

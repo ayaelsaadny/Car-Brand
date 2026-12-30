@@ -83,6 +83,7 @@
           @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
             <span class="field-error">{{ 'auth.passwordInvalid' | transloco }}</span>
           }
+          <a [routerLink]="['/', currentLang, 'auth', 'forgot-password']" style="display:block;text-align:end;font-size:0.85rem;margin-top:8px">{{ currentLang === 'fr' ? 'Mot de passe oublié ?' : 'Forgot password?' }}</a>
         </div>
 
         <button

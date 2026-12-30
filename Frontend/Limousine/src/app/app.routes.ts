@@ -57,6 +57,8 @@ export const routes: Routes = [
         children: [
           { path: 'login', component: LoginComponent },
           { path: 'register', component: RegisterComponent },
+          { path: 'forgot-password', loadComponent: () => import('./feature/auth/password-reset/forgot-password.component').then(m => m.ForgotPasswordComponent) },
+          { path: 'reset-password', loadComponent: () => import('./feature/auth/password-reset/reset-password.component').then(m => m.ResetPasswordComponent) },
           { path: '', redirectTo: 'login', pathMatch: 'full' }
         ]
       },

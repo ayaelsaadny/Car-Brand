@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Limousine.API;
 using Limousine.API.Hubs;
 using Limousine.API.Middleware;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.DataProtection;
 using Limousine.Infrastracture.Data;
 using Limousine.Infrastracture.Data.Seed;
 using Microsoft.EntityFrameworkCore;
@@ -38,6 +40,13 @@ builder.Services.AddCors(options =>
 builder.Services.AddDbContextServices(builder.Configuration);
 builder.Services.AddServices(builder.Configuration);
 builder.Services.AddChatModule(builder.Configuration, builder.Environment);
+
+builder.Services.AddMemoryCache();
+builder.Services.AddDataProtection();
+builder.Services.AddRateLimiter(options => options.AddPolicy("password-reset", context =>
+    System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(15) })));
 
 var app = builder.Build();
 app.UseForwardedHeaders(new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedFor });
