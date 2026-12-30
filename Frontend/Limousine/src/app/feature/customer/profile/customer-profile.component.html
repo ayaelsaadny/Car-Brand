@@ -76,6 +76,11 @@
           </label>
         </div>
 
+        <label class="upload-photo-btn">
+          {{ 'account.uploadPhoto' | transloco }}
+          <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onAvatarSelected($event)" [disabled]="uploadingAvatar()" hidden />
+        </label>
+
         <h3 class="overview-name">{{ profile()?.fullName }}</h3>
         <span class="overview-email">{{ profile()?.email }}</span>
 

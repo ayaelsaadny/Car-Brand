@@ -1141,7 +1141,7 @@
     }
   },
   "account": {
-    "profileTitle": "Mon Profil",
+    "profileTitle": "Mon Profil", "uploadPhoto": "Ajouter une photo",
     "profileSubtitle": "Gérez vos informations personnelles",
     "changePassword": "Changer le Mot de Passe",
     "memberSince": "Statut du Membre",
