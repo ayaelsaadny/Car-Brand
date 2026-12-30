@@ -2914,3 +2914,6 @@
   .whatsapp-float svg { width: 22px; height: 22px; }
   .whatsapp-float::before { display: none; }
 }
+
+/* White pillar icons */
+.pillar svg { color: #ffffff; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85)); }
