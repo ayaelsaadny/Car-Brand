@@ -2917,3 +2917,8 @@
 
 /* White pillar icons */
 .pillar svg { color: #ffffff; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85)); }
+
+/* Readable stats */
+.stats-section { background-image: linear-gradient(rgba(7, 22, 52, 0.78), rgba(7, 22, 52, 0.78)), url('/assets/bands/stats.jpg'), url('/assets/hero/hero-1.jpg') !important; }
+.stat-number { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7); }
+.stat-label { color: #ffffff !important; font-size: 1.1rem !important; font-weight: 700 !important; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8); }

@@ -938,7 +938,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     { target: 200, suffix: '+', labelKey: 'stats.tours',     decimals: false }
   ];
 
-  statValues = signal<number[]>(this.stats.map(() => 0));
+  statValues = signal<number[]>(this.stats.map(s => s.target));
   private statsPlayed = false;
   private statsRaf = 0;
   private observer: IntersectionObserver | null = null;
