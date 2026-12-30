@@ -442,3 +442,7 @@
 
 .upload-photo-btn { display: inline-flex; align-self: center; align-items: center; height: 36px; box-sizing: border-box; margin: 8px auto; padding: 0 16px; border: 1px solid #eaa0ab; border-radius: 999px; background: #ffffff; color: #0a1f44; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
 .upload-photo-btn:hover { border-color: #c41e3a; }
+
+/* Camera badge on avatar */
+.upload-photo-btn { display: flex; justify-content: center; width: 32px; height: 32px; padding: 0; margin: -51px auto 16px; position: relative; left: 34px; z-index: 2; border-radius: 50%; background: #c41e3a; border: 2px solid #ffffff; color: #ffffff; }
+.upload-photo-btn:hover { background: #a81932; border-color: #ffffff; }
