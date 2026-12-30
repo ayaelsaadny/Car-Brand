@@ -683,7 +683,7 @@
     "title": "Gestion des Utilisateurs"
   },
   "customer": {
-    "title": "Mes Réservations VIP",
+    "title": "Mes Réservations",
     "subtitle": "Suivez vos réservations à venir et l'historique de vos trajets",
     "refresh": "Actualiser",
     "totalBookings": "Total Réservations",

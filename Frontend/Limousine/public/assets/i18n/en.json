@@ -683,7 +683,7 @@
     "title": "Users Management"
   },
   "customer": {
-    "title": "My VIP Bookings",
+    "title": "My Bookings",
     "subtitle": "Track your upcoming chauffeur reservations and ride history",
     "refresh": "Refresh",
     "totalBookings": "Total Bookings",
