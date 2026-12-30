@@ -2,13 +2,6 @@
   <!-- Page Header -->
   <div class="page-header">
     <div class="header-content">
-      <div class="header-badge">
-        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-          <circle cx="12" cy="7" r="4"/>
-        </svg>
-        <span>VIP Executive Client</span>
-      </div>
       <h1 class="page-title">{{ 'account.profileTitle' | transloco }}</h1>
       <p class="page-subtitle">{{ 'account.profileSubtitle' | transloco }}</p>
     </div>
@@ -81,37 +74,17 @@
             }
             <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onAvatarSelected($event)" [disabled]="uploadingAvatar()" hidden />
           </label>
-          <span class="vip-crest-badge">VIP</span>
         </div>
 
         <h3 class="overview-name">{{ profile()?.fullName }}</h3>
         <span class="overview-email">{{ profile()?.email }}</span>
 
-        <div class="overview-stats">
-          <div class="stat-block">
-            <span class="stat-num">{{ profile()?.totalBookings || 0 }}</span>
-            <span class="stat-lbl">{{ 'customer.totalBookings' | transloco }}</span>
-          </div>
-          <div class="stat-divider"></div>
-          <div class="stat-block">
-            <span class="stat-num">{{ 'account.verified' | transloco }}</span>
-            <span class="stat-lbl">{{ 'account.accountStatus' | transloco }}</span>
-          </div>
-        </div>
-
-        <div class="membership-meta">
-          <svg class="icon-sm text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-          </svg>
-          <span>{{ 'account.activeMember' | transloco }}</span>
-        </div>
       </div>
 
       <!-- Edit Form Card -->
       <div class="profile-form-card">
         <div class="card-header">
           <h2 class="card-title">{{ 'account.personalDetails' | transloco }}</h2>
-          <span class="card-subtitle">Updated in real-time across your VIP services</span>
         </div>
 
         <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="form-body">
