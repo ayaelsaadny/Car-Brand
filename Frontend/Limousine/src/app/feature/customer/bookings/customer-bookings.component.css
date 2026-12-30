@@ -1014,10 +1014,7 @@
   }
 }
 
-/* Calm single-colour style */
-.btn-book-new, .btn-refresh, .empty-state button, .empty-state a { background: #c41e3a !important; border: 1px solid #c41e3a !important; color: #ffffff !important; }
-.btn-book-new *, .btn-refresh *, .empty-state button *, .empty-state a * { color: #ffffff !important; }
-.btn-refresh:hover:not(:disabled), .btn-book-new:hover { background: #d42a46 !important; }
-.metric-card .metric-icon { background: rgba(31, 75, 140, 0.1); color: #1f4b8c; }
-.metric-card:hover { border-color: rgba(31, 75, 140, 0.35); }
-.metric-card.active-card { border-color: #1f4b8c; box-shadow: 0 4px 20px rgba(31, 75, 140, 0.1); }
+/* Outlined book button */
+.btn-book-new, .empty-state button, .empty-state a { background: #ffffff !important; border: 1.5px solid #c41e3a !important; color: #c41e3a !important; box-shadow: none !important; }
+.btn-book-new *, .empty-state button *, .empty-state a * { color: #c41e3a !important; }
+.btn-book-new:hover, .empty-state button:hover, .empty-state a:hover { background: #fdf2f4 !important; }
