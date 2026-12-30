@@ -2925,3 +2925,6 @@
 
 /* Contact tag white pill */
 .contact-details .section-tag { color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 999px; padding: 6px 16px; }
+
+/* Contact tag red pill */
+.contact-details .section-tag { color: #ffffff; border: 1.5px solid #d63a4f; border-radius: 999px; padding: 6px 16px; }
