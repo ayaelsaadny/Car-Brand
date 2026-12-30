@@ -1331,6 +1331,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  isWeakPassword(): boolean {
+    const p = this.registerData.password;
+    return !!p && !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,}$/.test(p);
+  }
+
   onRegister(): void {
     if (!this.registerData.fullName || !this.registerData.email || !this.registerData.phoneNumber?.trim() || !this.registerData.password) {
       this.authError.set(this.transloco.translate('auth.validationError'));

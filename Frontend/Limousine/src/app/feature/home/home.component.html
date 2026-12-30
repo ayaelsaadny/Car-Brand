@@ -1021,8 +1021,13 @@
 
           <div class="form-group">
             <label>{{ 'auth.password' | transloco }} <span style="color:#b3122a">*</span></label>
-            <input type="password" name="regPassword" [(ngModel)]="registerData.password" placeholder="••••••••" required />
-            <small style="display:block;margin-top:6px;color:#64748b">{{ 'auth.passwordStrong' | transloco }}</small>
+            <div style="position:relative">
+              <input #regPwd type="password" name="regPassword" [(ngModel)]="registerData.password" placeholder="••••••••••••" required style="width:100%;padding-inline-end:46px" />
+              <button type="button" aria-label="Show password" (click)="regPwd.type = regPwd.type === 'password' ? 'text' : 'password'" style="position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);background:none;border:0;padding:4px;cursor:pointer;color:#64748b;display:flex">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line *ngIf="regPwd.type === 'text'" x1="3" y1="3" x2="21" y2="21"/></svg>
+              </button>
+            </div>
+            <small class="auth-field-error" *ngIf="isWeakPassword()">{{ 'auth.passwordStrong' | transloco }}</small>
           </div>
 
           <button type="submit" class="btn btn-gold btn-block" [disabled]="authLoading()">
