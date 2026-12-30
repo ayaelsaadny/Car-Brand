@@ -1347,6 +1347,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       this.registerPhoneError.set(false);
     }
 
+    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,}$/.test(this.registerData.password)) {
+      this.authError.set(this.transloco.translate('auth.passwordStrong'));
+      return;
+    }
+
     this.authLoading.set(true);
     this.authError.set(null);
 

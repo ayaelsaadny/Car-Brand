@@ -32,7 +32,8 @@ namespace Limousine.Application.DTOs
         public string? PhoneNumber { get; set; }
 
         [Required(ErrorMessage = "Password is required")]
-        [StringLength(100, MinimumLength = 6, ErrorMessage = "Password must be at least 6 characters long")]
+        [StringLength(100, MinimumLength = 12, ErrorMessage = "Password must be at least 12 characters long")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,}$", ErrorMessage = "Password must include uppercase and lowercase letters, a number and a symbol")]
         public string Password { get; set; } = string.Empty;
 
         public string? ConfirmPassword { get; set; }

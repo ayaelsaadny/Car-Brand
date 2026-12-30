@@ -49,7 +49,7 @@ export class RegisterComponent implements OnInit {
     fullName: ['', [Validators.required, Validators.minLength(3)]],
     email: ['', [Validators.required, Validators.email]],
     phoneNumber: ['', [Validators.required, northAmericanPhoneValidator()]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
+    password: ['', [Validators.required, Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,}$/)]],
     confirmPassword: ['', [Validators.required]]
   }, {
     validators: (group) => {

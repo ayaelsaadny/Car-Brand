@@ -104,7 +104,7 @@
               [type]="showPassword() ? 'text' : 'password'"
               formControlName="password"
               class="form-control has-action-btn"
-              [placeholder]="'auth.passwordPlaceholder' | transloco"
+              placeholder="••••••••••••"
               [class.is-invalid]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched" />
             <button
               type="button"
@@ -124,7 +124,7 @@
             </button>
           </div>
           @if (registerForm.get('password')?.invalid && registerForm.get('password')?.touched) {
-            <span class="field-error">{{ 'auth.passwordMinLength' | transloco }}</span>
+            <span class="field-error">{{ 'auth.passwordStrong' | transloco }}</span>
           }
         </div>
 

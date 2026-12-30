@@ -757,6 +757,7 @@
     "emailInvalid": "Veuillez entrer une adresse courriel valide.",
     "passwordPlaceholder": "Entrez votre mot de passe (min 6 car.)",
     "passwordInvalid": "Le mot de passe est requis.",
+    "passwordStrong": "Au moins 12 caractères, avec majuscules, minuscules, un chiffre et un symbole.",
     "passwordMinLength": "Le mot de passe doit comporter au moins 6 caractères.",
     "confirmPassword": "Confirmer le Mot de Passe",
     "confirmPasswordPlaceholder": "Confirmez votre mot de passe",
