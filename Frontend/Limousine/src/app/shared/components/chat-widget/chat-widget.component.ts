@@ -44,13 +44,26 @@ interface Part { text: string; url?: string }
           @if (chat.unread() > 0) { <span class="cw-dot">{{ chat.unread() }}</span> }
         </button>
       } @else {
-        <section class="cw-panel" role="dialog" [attr.aria-label]="t().title">
+        <section class="cw-panel" [class.cw-min]="minimized()" [class.cw-max]="maximized()" role="dialog" [attr.aria-label]="t().title">
           <header class="cw-head">
             <div>
               <strong>{{ t().title }}</strong>
               <small>{{ subtitle() }}</small>
             </div>
-            <button type="button" class="cw-x" (click)="toggle()" [attr.aria-label]="t().close">×</button>
+            <div class="cw-controls">
+              @if (minimized() && newCount() > 0) { <span class="cw-new">{{ newCount() }}</span> }
+              <button type="button" class="cw-x" (click)="minimize()" aria-label="Minimize">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10"/></svg>
+              </button>
+              <button type="button" class="cw-x" (click)="maximize()" aria-label="Maximize or restore">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5">
+                  @if (maximized() && !minimized()) { <path d="M3 6h7v7H3zM6 6V3h7v7h-3"/> } @else { <path d="M3 3h10v10H3z"/> }
+                </svg>
+              </button>
+              <button type="button" class="cw-x" (click)="closeChat()" [attr.aria-label]="t().close">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
+              </button>
+            </div>
           </header>
 
           <div class="cw-body" #scroller>
@@ -164,6 +177,20 @@ interface Part { text: string; url?: string }
       .cw-panel { left: 8px; right: 8px; bottom: 8px; width: auto; height: calc(100% - 16px); }
       .cw-form input { font-size: 16px; }
     }
+  
+    /* window controls */
+    .cw-controls { display: flex; align-items: center; gap: 2px; }
+    .cw-controls .cw-x { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border-radius: 8px; opacity: .85; }
+    .cw-controls .cw-x:hover { background: rgba(255, 255, 255, .12); opacity: 1; }
+    .cw-new { min-width: 20px; height: 20px; border-radius: 10px; background: #b3122a; font-size: 12px; font-weight: 700; display: grid; place-items: center; margin-right: 4px; }
+    .cw-panel.cw-max { width: min(720px, calc(100vw - 40px)); height: calc(100% - 40px); }
+    .cw-panel.cw-min { left: auto; width: min(280px, calc(100vw - 80px)); height: auto; }
+    .cw-panel.cw-min > :not(.cw-head) { display: none; }
+    @media (max-width: 600px) {
+      .cw-panel { height: 75%; }
+      .cw-panel.cw-max { left: 0; right: 0; bottom: 0; width: auto; height: 100%; border-radius: 0; }
+      .cw-panel.cw-min { height: auto; }
+    }
   `]
 })
 export class ChatWidgetComponent implements OnInit, AfterViewChecked {
@@ -173,6 +200,27 @@ export class ChatWidgetComponent implements OnInit, AfterViewChecked {
 
   @ViewChild('scroller') scroller?: ElementRef<HTMLDivElement>;
   draft = '';
+  readonly minimized = signal(false);
+  readonly maximized = signal(false);
+  private readonly seen = signal(0);
+  readonly newCount = computed(() => this.chat.messages().slice(this.seen()).filter(m => m.sender !== 'customer').length);
+
+  minimize(): void {
+    if (!this.minimized()) this.seen.set(this.chat.messages().length);
+    this.minimized.set(true);
+  }
+
+  maximize(): void {
+    if (this.minimized()) { this.minimized.set(false); this.maximized.set(true); }
+    else this.maximized.update(v => !v);
+    this.lastCount = -1;
+  }
+
+  closeChat(): void {
+    this.minimized.set(false);
+    this.maximized.set(false);
+    this.toggle();
+  }
   /** Same WhatsApp number as the site's WhatsApp button (used when no number is saved in the settings). */
   readonly whatsappFallback = 'https://wa.me/14389891189';
   private lastCount = 0;
