@@ -38,7 +38,7 @@
   color: #fff;
   border: none;
   border-radius: 999px;
-  font-family: var(--font-display, 'Orbitron', sans-serif);
+  font-family: var(--font-display, 'Marcellus', sans-serif);
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
@@ -653,7 +653,7 @@
   color: #fff;
   border: none;
   border-radius: 10px;
-  font-family: var(--font-display, 'Orbitron', sans-serif);
+  font-family: var(--font-display, 'Marcellus', sans-serif);
   font-size: 0.86rem;
   font-weight: 700;
   letter-spacing: 0.05em;

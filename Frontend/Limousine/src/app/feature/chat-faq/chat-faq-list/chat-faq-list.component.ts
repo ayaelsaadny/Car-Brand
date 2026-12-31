@@ -135,7 +135,7 @@ const emptyForm = (): FaqForm => ({
     }
     h1 {
       margin: 0 0 6px; font-size: 1.6rem; font-weight: 700; color: var(--adm-navy, #0A1633);
-      font-family: var(--font-display, 'Orbitron', sans-serif);
+      font-family: var(--font-display, 'Marcellus', sans-serif);
     }
     .hint, .muted { color: var(--adm-muted, #5C677D); font-size: .92rem; margin: 0; line-height: 1.6; }
     .page-head > div { flex: 1; min-width: 260px; }
@@ -201,7 +201,7 @@ const emptyForm = (): FaqForm => ({
       box-shadow: var(--adm-shadow-lg, 0 12px 32px rgba(10, 22, 51, 0.1)); padding: 24px; box-sizing: border-box;
     }
     .modal.small { width: min(440px, calc(100vw - 24px)); }
-    .modal h2 { margin: 0 0 14px; font-size: 1.2rem; color: var(--adm-navy, #0A1633); font-family: var(--font-display, 'Orbitron', sans-serif); }
+    .modal h2 { margin: 0 0 14px; font-size: 1.2rem; color: var(--adm-navy, #0A1633); font-family: var(--font-display, 'Marcellus', sans-serif); }
     .modal label { display: block; font-size: .85rem; font-weight: 600; color: var(--adm-navy, #0A1633); margin-bottom: 12px; }
     .modal input[type=text], .modal textarea {
       display: block; width: 100%; margin-top: 5px; padding: 10px 12px; font: inherit; font-weight: 400; box-sizing: border-box;

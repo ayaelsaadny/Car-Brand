@@ -6,13 +6,13 @@
 
    One font system for the whole page:
 
-     titles = Orbitron   |   text = Jost
+     titles = Marcellus   |   text = Jost
 
    (change them in the two variables --font-display / --font-main below)
 
    ===================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Jost:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@400;500;600;700;800&display=swap');
 
 
 
@@ -20,7 +20,7 @@
 
   /* ===== FONTS (whole page) ===== */
 
-  --font-display: 'Orbitron', 'Jost', sans-serif;
+  --font-display: 'Marcellus', 'Jost', sans-serif;
 
   --font-main: 'Jost', system-ui, sans-serif;
 

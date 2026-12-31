@@ -98,7 +98,7 @@
 .header-title,
 .page-title {
   color: var(--adm-navy) !important;
-  font-family: var(--font-display, 'Orbitron', sans-serif) !important;
+  font-family: var(--font-display, 'Marcellus', sans-serif) !important;
   font-weight: 700 !important;
   background: none !important;
   -webkit-text-fill-color: var(--adm-navy) !important;
@@ -411,7 +411,7 @@
 .fare-val {
   color: var(--adm-red) !important;
   font-weight: 700 !important;
-  font-family: var(--font-display, 'Orbitron', sans-serif) !important;
+  font-family: var(--font-display, 'Marcellus', sans-serif) !important;
 }
 
 .route-point {
@@ -563,7 +563,7 @@
 
 .modal-title {
   color: var(--adm-navy) !important;
-  font-family: var(--font-display, 'Orbitron', sans-serif) !important;
+  font-family: var(--font-display, 'Marcellus', sans-serif) !important;
   font-weight: 700 !important;
 }
 

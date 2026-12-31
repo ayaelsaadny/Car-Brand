@@ -1,4 +1,4 @@
-﻿import { Component, PLATFORM_ID, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, PLATFORM_ID, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule, DatePipe, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -331,7 +331,7 @@ interface DonutSegment {
       border-radius: 14px;
     }
     .page-title {
-      font-family: var(--font-display, 'Orbitron', sans-serif);
+      font-family: var(--font-display, 'Marcellus', sans-serif);
       font-size: 1.75rem;
       font-weight: 700;
       color: #0A1633;
@@ -517,7 +517,7 @@ interface DonutSegment {
       margin-bottom: 18px;
       gap: 10px;
     }
-    .card-header h3 { margin: 0; font-size: 1.08rem; color: #0A1633; font-family: var(--font-display, 'Orbitron', sans-serif); }
+    .card-header h3 { margin: 0; font-size: 1.08rem; color: #0A1633; font-family: var(--font-display, 'Marcellus', sans-serif); }
     .card-link { color: #B0102F; font-size: 0.85rem; font-weight: 700; text-decoration: none; }
     .card-link:hover { text-decoration: underline; }
     .gold-badge { padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; }

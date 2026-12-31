@@ -1,12 +1,12 @@
 /* =========================================================
    CAR-BRAND — GLOBAL STYLES
    Luxury Limousine | White / Red / Blue
-   Headings: Orbitron
+   Headings: Marcellus
    Arabic & Body: Reem Kufi
    ========================================================= */
 
 /* Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Reem+Kufi:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Marcellus&family=Reem+Kufi:wght@400;500;600;700&display=swap');
 
 /* =========================================================
    1. THEME VARIABLES
@@ -56,7 +56,7 @@
   --c-info: var(--c-blue);
 
   /* Typography */
-  --font-display: 'Orbitron', sans-serif;
+  --font-display: 'Marcellus', sans-serif;
   --font-main: 'Reem Kufi', sans-serif;
   --site-font: 'Reem Kufi', sans-serif;
 
@@ -246,7 +246,7 @@ b {
 .hero-title,
 .hero-heading,
 .section-title-en {
-  font-family: 'Orbitron', sans-serif;
+  font-family: 'Marcellus', sans-serif;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -371,7 +371,7 @@ b {
 
 .navbar .brand,
 .site-header .brand {
-  font-family: 'Orbitron', sans-serif;
+  font-family: 'Marcellus', sans-serif;
   font-weight: 800;
   letter-spacing: 0.5px;
 }

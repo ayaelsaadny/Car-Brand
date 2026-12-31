@@ -9,7 +9,7 @@
   font-family: var(--font-main, 'Jost', system-ui, sans-serif);
 }
 * { box-sizing: border-box; }
-h1, h2, h3, dt { font-family: var(--font-display, 'Orbitron', 'Jost', sans-serif); color: var(--navy); }
+h1, h2, h3, dt { font-family: var(--font-display, 'Marcellus', 'Jost', sans-serif); color: var(--navy); }
 
 /* ---- hero ---- */
 .pp-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; padding: 28px 36px; background: linear-gradient(135deg, #ffffff 0%, #f3f5fb 55%, #e9edf8 100%); }

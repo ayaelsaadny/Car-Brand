@@ -112,7 +112,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
     .adm-loading-title {
       margin: 0;
-      font-family: var(--font-display, 'Orbitron', sans-serif);
+      font-family: var(--font-display, 'Marcellus', sans-serif);
       font-size: 1rem;
       font-weight: 700;
       color: #0a1f44;
