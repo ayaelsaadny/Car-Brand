@@ -34,7 +34,7 @@ export class BookingActionModalComponent {
 
   readonly copied = signal<boolean>(false);
   /** how the admin chose to send the quote */
-  readonly sendMode = signal<'email' | 'whatsapp'>('email');
+  readonly sendMode = signal<'email' | 'whatsapp' | 'both'>('email');
   private waOpenedFor: SendQuoteResult | null = null;
 
   readonly form: FormGroup = this.fb.group({
@@ -82,15 +82,15 @@ export class BookingActionModalComponent {
   /** After "Send on WhatsApp": open WhatsApp with the message as soon as the link exists. */
   private readonly openWhatsAppEffect = effect(() => {
     const r = this.quoteResult();
-    if (!r || this.sendMode() !== 'whatsapp' || this.waOpenedFor === r) return;
+    if (!r || this.sendMode() === 'email' || this.waOpenedFor === r) return;
     this.waOpenedFor = r;
     const url = this.whatsappUrl;
     if (url && typeof window !== 'undefined') window.open(url, '_blank', 'noopener');
   });
 
-  submitQuote(mode: 'email' | 'whatsapp'): void {
+  submitQuote(mode: 'email' | 'whatsapp' | 'both'): void {
     this.sendMode.set(mode);
-    this.form.patchValue({ sendEmail: mode === 'email' });
+    this.form.patchValue({ sendEmail: mode !== 'whatsapp' });
     this.onSubmit();
   }
   onSubmit(): void {
@@ -129,14 +129,39 @@ export class BookingActionModalComponent {
     const fr = this.form.value.language === 'fr';
     const name = (b.customerName || '').trim().split(' ')[0];
     const amount = r.booking?.estimatedPrice;
-    const price = `${amount} ${this.currency()}`;
-    const text = !amount
-      ? (fr
-        ? `Bonjour ${name}, pour confirmer votre r\u00e9servation ${b.bookingReference}, cliquez ici : ${r.quoteUrl}`
-        : `Hello ${name}, to confirm your booking ${b.bookingReference}, please open this link: ${r.quoteUrl}`)
-      : fr
-      ? `Bonjour ${name}, voici votre prix pour la r\u00e9servation ${b.bookingReference} : ${price}. Pour confirmer, cliquez ici : ${r.quoteUrl}`
-      : `Hello ${name}, here is your price for booking ${b.bookingReference}: ${price}. To confirm, please open this link: ${r.quoteUrl}`;
+    const note = (this.form.value.notes || '').trim();
+    const lines = fr
+      ? [
+          `Bonjour ${name},`,
+          '',
+          'D\u00e9tails de votre r\u00e9servation :',
+          '',
+          `N\u00b0 de r\u00e9servation : ${b.bookingReference}`,
+          ...(amount ? [`Prix : ${amount} ${this.currency()}`] : []),
+          '',
+          'Pour confirmer votre r\u00e9servation, veuillez ouvrir ce lien :',
+          r.quoteUrl,
+          ...(note ? ['', note] : []),
+          '',
+          'Merci,',
+          'OUDY Limousine'
+        ]
+      : [
+          `Hello ${name},`,
+          '',
+          'Your booking details:',
+          '',
+          `Booking No: ${b.bookingReference}`,
+          ...(amount ? [`Price: ${amount} ${this.currency()}`] : []),
+          '',
+          'To confirm your booking, please open this link:',
+          r.quoteUrl,
+          ...(note ? ['', note] : []),
+          '',
+          'Thank you,',
+          'OUDY Limousine'
+        ];
+    const text = lines.join('\n');
     return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
   }
 

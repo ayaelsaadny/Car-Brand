@@ -58,7 +58,7 @@
           <p class="confirm-prompt">
             @if (qr.emailSent) {
               Quote saved and emailed to the customer.
-            } @else if (sendMode() === 'email') {
+            } @else if (sendMode() !== 'whatsapp') {
               Quote saved. {{ qr.emailMessage }}
               } @else {
               Quote saved. Send the link to the customer on WhatsApp.
@@ -89,7 +89,7 @@
           <p class="confirm-prompt">
             @switch (actionType()) {
               @case ('accept') { {{ 'bookingsPage.acceptConfirm' | transloco }} }
-              @case ('quote') { Add a price if you want it in the message (leave it empty to send without one), then send to the customer by email or on WhatsApp. The booking is confirmed only when the customer opens the link and confirms. }
+              @case ('quote') { The customer confirms the booking from the link. }
               @case ('reject') { {{ 'bookingsPage.rejectPrompt' | transloco }} }
               @case ('complete') { Confirm marking reservation #{{ b.bookingReference }} as completed? This will finalize the chauffeur itinerary. }
               @case ('cancel') { {{ 'bookingsPage.cancelPrompt' | transloco }} }
@@ -115,8 +115,6 @@
                 <span>Price ({{ currency() }})</span>
                 @if (priceRequired) {
                   <span class="required-star">*</span>
-                } @else {
-                  <span>- optional</span>
                 }
               </label>
               <input
@@ -139,7 +137,7 @@
 
           @if (actionType() === 'quote') {
             <div class="form-group">
-              <label class="form-label" for="quoteLang">Customer language (email and WhatsApp)</label>
+              <label class="form-label" for="quoteLang">Customer language</label>
               <select id="quoteLang" formControlName="language" class="form-control">
                 <option value="en">English</option>
                 <option value="fr">Fran&ccedil;ais</option>
@@ -148,33 +146,46 @@
 }
 
           <div class="form-group">
-            <label class="form-label" for="actionNotes">{{ 'bookingsPage.notesLabel' | transloco }}</label>
+            <label class="form-label" for="actionNotes">
+              @if (actionType() === 'quote') { Note to customer } @else { {{ 'bookingsPage.notesLabel' | transloco }} }
+            </label>
             <input
               id="actionNotes"
               type="text"
               formControlName="notes"
               class="form-control"
-              [placeholder]="'bookingsPage.notesPlaceholder' | transloco"
+              [placeholder]="actionType() === 'quote' ? 'Sent with the message' : ('bookingsPage.notesPlaceholder' | transloco)"
             />
           </div>
 
           <!-- Footer -->
-          <div class="modal-footer">
-            <button type="button" class="btn-cancel" (click)="onClose()" [disabled]="isLoading()">
-              {{ 'common.cancel' | transloco }}
-            </button>
+          <div class="modal-footer" [class.quote-actions]="actionType() === 'quote'">
+            @if (actionType() !== 'quote') {
+              <button type="button" class="btn-cancel" (click)="onClose()" [disabled]="isLoading()">
+                {{ 'common.cancel' | transloco }}
+              </button>
+            }
             @if (actionType() === 'quote') {
-              <button type="button" class="btn-confirm btn-success" [disabled]="isLoading()" (click)="submitQuote('whatsapp')">
-                Send on WhatsApp
+              <button type="button" class="btn-confirm btn-outline" [disabled]="isLoading()" (click)="submitQuote('whatsapp')">
+                WhatsApp
               </button>
               <button
                 type="button"
-                class="btn-confirm"
+                class="btn-confirm btn-outline"
                 [disabled]="isLoading() || !customerHasEmail"
                 [title]="customerHasEmail ? 'Email the quote to the customer' : 'This customer has no real email address'"
                 (click)="submitQuote('email')"
               >
-                Send email
+                Email
+              </button>
+              <button
+                type="button"
+                class="btn-confirm btn-success"
+                [disabled]="isLoading() || !customerHasEmail"
+                [title]="customerHasEmail ? 'Send by email and WhatsApp' : 'This customer has no real email address'"
+                (click)="submitQuote('both')"
+              >
+                Send both
               </button>
             } @else {
               <button

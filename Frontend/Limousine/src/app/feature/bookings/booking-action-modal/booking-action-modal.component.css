@@ -159,6 +159,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 0.75rem;
 }
 
@@ -227,4 +228,33 @@
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
+}
+
+/* keep the header reachable on short screens */
+.modal-dialog {
+  max-height: calc(100vh - 2.5rem);
+  overflow-y: auto;
+}
+
+/* Send quote: three equal buttons in one row */
+.modal-footer.quote-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+}
+
+.quote-actions .btn-confirm {
+  justify-content: center;
+  white-space: nowrap;
+  padding-inline: 0.5rem;
+}
+
+.quote-actions .btn-success {
+  color: #ffffff;
+}
+
+.btn-confirm.btn-outline {
+  background: #ffffff;
+  border: 1px solid #059669;
+  color: #047857;
 }
