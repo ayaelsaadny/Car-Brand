@@ -193,12 +193,12 @@
   width: 30px;
   height: 38px;
   margin: 0;
-  filter: drop-shadow(0 3px 5px rgba(215, 25, 45, 0.35));
+  filter: drop-shadow(0 3px 5px rgba(184, 144, 58, 0.35));
 }
 .bill-pin2 .pin-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .bill-pin2 .pin-shape path {
   fill: #151826;
-  stroke: var(--c-red, #e11d2e);
+  stroke: var(--c-red, #B8903A);
   stroke-width: 5;
   stroke-linejoin: round;
 }
@@ -230,12 +230,12 @@
   height: 3px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: var(--c-red, #e11d2e);
+  background: var(--c-red, #B8903A);
   animation: bill-pin-pulse 2.2s ease-out infinite;
 }
 @keyframes bill-pin-pulse {
-  0%   { box-shadow: 0 0 0 0 rgba(225, 29, 46, 0.5); }
-  100% { box-shadow: 0 0 0 8px rgba(225, 29, 46, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(184, 144, 58, 0.5); }
+  100% { box-shadow: 0 0 0 8px rgba(184, 144, 58, 0); }
 }
 @media (prefers-reduced-motion: reduce) { .bill-pin2 .pin-base { animation: none; } }
 
@@ -276,9 +276,9 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: rgba(225, 29, 46, 0.18);
-  border: 1px solid rgba(225, 29, 46, 0.55);
-  color: #ff6b78;
+  background: rgba(184, 144, 58, 0.18);
+  border: 1px solid rgba(184, 144, 58, 0.55);
+  color: #E2C681;
 }
 .bill-policy-ico svg { width: 20px; height: 20px; }
 .bill-policies .bill-policy .bill-policy-num {
@@ -288,7 +288,7 @@
   box-shadow: none;
   font-size: 1rem;
   line-height: 1;
-  color: #ff6b78;
+  color: #E2C681;
 }
 .bill-policy-val {
   display: inline-flex;

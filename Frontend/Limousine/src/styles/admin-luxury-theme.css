@@ -1,6 +1,6 @@
 /* ==========================================================================
    ADMIN LUXURY THEME
-   Unified Design Tokens: Deep Navy #0A1633 | Crimson #B0102F | Gold #C9A55C
+   Unified Design Tokens: Deep Navy #0A1633 | Crimson #92701F | Gold #C9A55C
    White & Soft Gray Surfaces | Calm Status Palette
    ========================================================================== */
 
@@ -10,9 +10,9 @@
   --adm-navy-deep: #071026;
   --adm-blue: #1B4F9C;
   --adm-blue-600: #143D7D;
-  --adm-red: #B0102F;
-  --adm-red-600: #8D0C25;
-  --adm-red-light: #D63A54;
+  --adm-red: #92701F;
+  --adm-red-600: #735817;
+  --adm-red-light: #B8903A;
   --adm-gold: #C9A55C;
   --adm-gold-soft: rgba(201, 165, 92, 0.14);
   --adm-sky: #EEF2F7;
@@ -33,9 +33,9 @@
   --adm-warning-bg: rgba(217, 119, 6, 0.1);
   --adm-warning-border: rgba(217, 119, 6, 0.25);
 
-  --adm-danger: #B0102F;
-  --adm-danger-bg: rgba(176, 16, 47, 0.09);
-  --adm-danger-border: rgba(176, 16, 47, 0.24);
+  --adm-danger: #92701F;
+  --adm-danger-bg: rgba(146, 112, 31, 0.09);
+  --adm-danger-border: rgba(146, 112, 31, 0.24);
 
   --adm-radius: 14px;
   --adm-radius-lg: 16px;
@@ -83,8 +83,8 @@
 }
 
 .header-badge {
-  background: rgba(179, 18, 42, 0.08) !important;
-  border: 1px solid rgba(179, 18, 42, 0.22) !important;
+  background: rgba(146, 112, 31, 0.08) !important;
+  border: 1px solid rgba(146, 112, 31, 0.22) !important;
   color: var(--adm-red) !important;
   border-radius: 20px !important;
 }
@@ -117,8 +117,8 @@
 .btn-primary-action {
   background: linear-gradient(135deg, var(--adm-red), var(--adm-red-600)) !important;
   color: #ffffff !important;
-  border: 1px solid rgba(179, 18, 42, 0.3) !important;
-  box-shadow: 0 4px 14px rgba(179, 18, 42, 0.28) !important;
+  border: 1px solid rgba(146, 112, 31, 0.3) !important;
+  box-shadow: 0 4px 14px rgba(146, 112, 31, 0.28) !important;
   font-weight: 700 !important;
   border-radius: 10px !important;
   transition: all 0.2s ease !important;
@@ -128,7 +128,7 @@
 .btn-primary-action:hover:not(:disabled) {
   background: var(--adm-red-600) !important;
   color: #ffffff !important;
-  box-shadow: 0 6px 20px rgba(179, 18, 42, 0.38) !important;
+  box-shadow: 0 6px 20px rgba(146, 112, 31, 0.38) !important;
   transform: translateY(-1px);
 }
 
@@ -439,8 +439,8 @@
 .btn-action.btn-cancel-action:hover,
 .btn-delete:hover,
 .action-btn-danger:hover {
-  background: var(--adm-red) !important;
-  border-color: var(--adm-red) !important;
+  background: #B0102F !important;
+  border-color: #B0102F !important;
   color: #ffffff !important;
 }
 
@@ -618,7 +618,7 @@
 .alert-danger {
   background: rgba(179, 18, 42, 0.1) !important;
   border: 1px solid rgba(179, 18, 42, 0.3) !important;
-  color: var(--adm-red) !important;
+  color: #B0102F !important;
 }
 
 .empty-state {
@@ -634,7 +634,7 @@
 }
 
 .spinner-luxury {
-  border-color: rgba(179, 18, 42, 0.15) !important;
+  border-color: rgba(146, 112, 31, 0.15) !important;
   border-top-color: var(--adm-red) !important;
 }
 

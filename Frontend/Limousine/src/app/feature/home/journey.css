@@ -40,7 +40,7 @@
   z-index: 5;
   pointer-events: none;
   transition: left 0.12s linear, top 0.12s linear, transform 0.25s ease;
-  filter: drop-shadow(0 6px 8px rgba(179, 18, 42, 0.35));
+  filter: drop-shadow(0 6px 8px rgba(146, 112, 31, 0.35));
 }
 .landing-page .j-car svg { display: block; width: 100%; height: 100%; }
 
@@ -98,10 +98,10 @@
 .landing-page .j-pin.on svg { transform: translateY(-6px) scale(1.12); }
 .landing-page .j-pin.on path { fill: var(--c-red); stroke: var(--c-red); }
 .landing-page .j-pin.on circle { fill: #fff; }
-.landing-page .j-pin.on::after { background: rgba(179, 18, 42, 0.5); animation: jRipple 2.4s ease-out infinite; }
+.landing-page .j-pin.on::after { background: rgba(146, 112, 31, 0.5); animation: jRipple 2.4s ease-out infinite; }
 @keyframes jRipple {
-  0%   { box-shadow: 0 0 0 0 rgba(179, 18, 42, 0.45); }
-  100% { box-shadow: 0 0 0 22px rgba(179, 18, 42, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(146, 112, 31, 0.45); }
+  100% { box-shadow: 0 0 0 22px rgba(146, 112, 31, 0); }
 }
 
 /* ---- the card: a "leaf" shape (one big rounded corner) with a red frame behind it ---- */
@@ -221,7 +221,7 @@
   margin-bottom: 6px;
   padding: 3px 10px;
   border-radius: 999px;
-  background: #e11d33;
+  background: #B8903A;
   color: #fff;
   font-size: 12px;
   font-weight: 700;

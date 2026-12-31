@@ -18,7 +18,7 @@
   width: 450px;
   height: 450px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(201, 45, 58, 0.18) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(146, 112, 31, 0.18) 0%, transparent 70%);
   filter: blur(50px);
   pointer-events: none;
 }
@@ -48,10 +48,10 @@
   background: rgba(10, 36, 71, 0.76);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(201, 45, 58, 0.26);
+  border: 1px solid rgba(146, 112, 31, 0.26);
   border-radius: 24px;
   padding: 42px 38px 36px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 35px rgba(201, 45, 58, 0.08);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 35px rgba(146, 112, 31, 0.08);
   overflow: hidden;
 }
 
@@ -62,7 +62,7 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, var(--c-red, #c92d3a), var(--c-blue, #0a5cb8));
+  background: linear-gradient(90deg, var(--c-red, #92701F), var(--c-blue, #0a5cb8));
 }
 
 .auth-brand {
@@ -163,7 +163,7 @@ label {
 
 .req-star,
 .form-label .req-star {
-  color: var(--c-red, #c92d3a) !important;
+  color: #c92d3a !important;
   font-weight: 700 !important;
 }
 
@@ -243,12 +243,12 @@ label {
 
 .form-control:focus {
   background: rgba(255, 255, 255, 0.09);
-  border-color: var(--c-red, #c92d3a);
-  box-shadow: 0 0 0 4px rgba(201, 45, 58, 0.22);
+  border-color: var(--c-red, #92701F);
+  box-shadow: 0 0 0 4px rgba(146, 112, 31, 0.22);
 }
 
 .form-control.is-invalid {
-  border-color: var(--c-red, #c92d3a);
+  border-color: #c92d3a;
   background: rgba(201, 45, 58, 0.08);
 }
 
@@ -266,7 +266,7 @@ label {
   width: 100%;
   height: 52px;
   margin-top: 10px;
-  background: linear-gradient(135deg, var(--c-red, #c92d3a) 0%, var(--c-red-600, #bb1c29) 100%);
+  background: linear-gradient(135deg, var(--c-red, #92701F) 0%, var(--c-red-600, #735817) 100%);
   color: #ffffff;
   border: none;
   border-radius: 999px;
@@ -276,7 +276,7 @@ label {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 12px 28px rgba(201, 45, 58, 0.38);
+  box-shadow: 0 12px 28px rgba(146, 112, 31, 0.38);
   transition: all 0.25s ease;
 }
 

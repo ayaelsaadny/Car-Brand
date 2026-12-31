@@ -1,8 +1,8 @@
 :host { display: block; }
 
 .page {
-  --red: #b8122a;
-  --red-dark: #9e0f22;
+  --red: #92701F;
+  --red-dark: #735817;
   --ink: #0b2147;
   --muted: #5b6b88;
   --road: #dfe5f1;
@@ -44,7 +44,7 @@
   display: inline-block;
   padding: 3px 14px;
   border-radius: 20px;
-  background: #fbe4e7;
+  background: #FBF7EC;
   color: var(--red);
   font-size: 13px;
   font-weight: 600;
@@ -75,7 +75,7 @@
   font-size: 17px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(184, 18, 42, .3);
+  box-shadow: 0 10px 24px rgba(146, 112, 31, .3);
   transition: background .2s, transform .15s, opacity .2s;
 }
 .btn-red:hover:not(:disabled) { background: var(--red-dark); transform: translateY(-1px); }
@@ -90,7 +90,7 @@
   display: grid; place-items: center;
   border-radius: 50%;
   background: var(--red);
-  box-shadow: 0 10px 24px rgba(184, 18, 42, .3);
+  box-shadow: 0 10px 24px rgba(146, 112, 31, .3);
 }
 .round-icon--muted { background: var(--field); box-shadow: none; }
 .round-icon--muted svg { stroke: var(--ink); }
@@ -185,7 +185,7 @@
 .star svg { width: 100%; height: 100%; display: block; fill: currentColor; }
 .star:hover { transform: scale(1.12); }
 .star:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
-.star.on { color: var(--red); filter: drop-shadow(0 4px 8px rgba(184, 18, 42, .3)); }
+.star.on { color: var(--red); filter: drop-shadow(0 4px 8px rgba(146, 112, 31, .3)); }
 .star.on svg { animation: pop .35s ease; }
 
 /* Fields */

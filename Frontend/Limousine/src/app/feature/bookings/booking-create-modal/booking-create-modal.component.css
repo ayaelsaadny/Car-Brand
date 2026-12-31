@@ -16,7 +16,7 @@
 
 .modal-dialog {
   background: #ffffff;
-  border: 1px solid rgba(179, 18, 42, 0.25);
+  border: 1px solid rgba(146, 112, 31, 0.25);
   border-radius: 16px;
   width: 100%;
   max-width: 720px;
@@ -58,8 +58,8 @@
   width: 42px;
   height: 42px;
   border-radius: 10px;
-  background: rgba(179, 18, 42, 0.12);
-  color: #b3122a;
+  background: rgba(146, 112, 31, 0.12);
+  color: #92701F;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -130,11 +130,11 @@
   gap: 0.5rem;
   font-size: 0.825rem;
   font-weight: 700;
-  color: #b3122a;
+  color: #92701F;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   padding-bottom: 0.35rem;
-  border-bottom: 1px solid rgba(179, 18, 42, 0.15);
+  border-bottom: 1px solid rgba(146, 112, 31, 0.15);
   margin-top: 0.25rem;
 }
 
@@ -179,9 +179,9 @@
 }
 
 .form-control:focus {
-  border-color: #b3122a;
+  border-color: #92701F;
   background: rgba(255, 255, 255, 0.06);
-  box-shadow: 0 0 0 3px rgba(179, 18, 42, 0.12);
+  box-shadow: 0 0 0 3px rgba(146, 112, 31, 0.12);
 }
 
 .form-control.is-invalid {
@@ -232,7 +232,7 @@ select.form-control option {
 }
 
 .btn-submit {
-  background: linear-gradient(135deg, #b3122a, #aa8010);
+  background: linear-gradient(135deg, #92701F, #aa8010);
   border: none;
   color: #0b0c10;
   padding: 0.65rem 1.4rem;
@@ -243,13 +243,13 @@ select.form-control option {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  box-shadow: 0 4px 14px rgba(179, 18, 42, 0.25);
+  box-shadow: 0 4px 14px rgba(146, 112, 31, 0.25);
   transition: all 0.2s;
 }
 
 .btn-submit:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(179, 18, 42, 0.35);
+  box-shadow: 0 6px 20px rgba(146, 112, 31, 0.35);
 }
 
 .btn-submit:disabled {

@@ -31,7 +31,7 @@ export class RegisterComponent implements OnInit {
   private readonly transloco = inject(TranslocoService);
 
   readonly siteName = signal<string>('LIMOUSINE');
-  readonly logoUrl = signal<string>('assets/logo/logo-white.png');
+  readonly logoUrl = signal<string>('assets/logo/logo-gold.png');
   readonly loading = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
   readonly showPassword = signal<boolean>(false);

@@ -334,7 +334,7 @@ namespace Limousine.API.Services
           </tr>
           <tr>
             <td style=""font-weight:700;border-bottom:1px solid #E3E8F0;"">Estimated Fare</td>
-            <td style=""border-bottom:1px solid #E3E8F0;font-weight:700;color:#B0102F;"">{Enc(fareDisplay)}</td>
+            <td style=""border-bottom:1px solid #E3E8F0;font-weight:700;color:#92701F;"">{Enc(fareDisplay)}</td>
           </tr>
           <tr style=""background:#F7F8FA;"">
             <td style=""font-weight:700;"">Notes / Special Requests</td>
@@ -344,7 +344,7 @@ namespace Limousine.API.Services
 
         <div style=""text-align:center;margin:28px 0 8px;"">
           <a href=""{Enc(adminBookingsUrl)}""
-             style=""display:inline-block;padding:14px 28px;background-color:#B0102F;color:#FFFFFF;text-decoration:none;font-size:15px;font-weight:700;border-radius:10px;"">
+             style=""display:inline-block;padding:14px 28px;background-color:#92701F;color:#FFFFFF;text-decoration:none;font-size:15px;font-weight:700;border-radius:10px;"">
             View All Bookings
           </a>
         </div>

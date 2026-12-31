@@ -12,7 +12,7 @@
 
 .modal-card {
   background: #f8fafc;
-  border: 1px solid rgba(179, 18, 42, 0.25);
+  border: 1px solid rgba(146, 112, 31, 0.25);
   border-radius: 14px;
   width: 100%;
   max-width: 600px;
@@ -41,8 +41,8 @@
   width: 36px;
   height: 36px;
   border-radius: 8px;
-  background: rgba(179, 18, 42, 0.1);
-  color: #b3122a;
+  background: rgba(146, 112, 31, 0.1);
+  color: #92701F;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -121,8 +121,8 @@
 }
 
 .lang-tab.active {
-  color: #b3122a;
-  border-bottom-color: #b3122a;
+  color: #92701F;
+  border-bottom-color: #92701F;
   font-weight: 600;
 }
 
@@ -134,8 +134,8 @@
 }
 
 .lang-tab.active .lang-code {
-  background: rgba(179, 18, 42, 0.2);
-  color: #b3122a;
+  background: rgba(146, 112, 31, 0.2);
+  color: #92701F;
 }
 
 .form-body {
@@ -193,8 +193,8 @@
 }
 
 .form-control:focus {
-  border-color: #b3122a;
-  box-shadow: 0 0 0 2px rgba(179, 18, 42, 0.1);
+  border-color: #92701F;
+  box-shadow: 0 0 0 2px rgba(146, 112, 31, 0.1);
 }
 
 .form-error {
@@ -219,7 +219,7 @@
 .custom-checkbox {
   width: 18px;
   height: 18px;
-  accent-color: #b3122a;
+  accent-color: #92701F;
   cursor: pointer;
 }
 
@@ -243,7 +243,7 @@
 }
 
 .upload-dropzone:hover {
-  border-color: #b3122a;
+  border-color: #92701F;
   background: #eef2f9;
 }
 
@@ -325,7 +325,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 22px;
-  background: linear-gradient(135deg, #b3122a, #8f0e21);
+  background: linear-gradient(135deg, #92701F, #735817);
   color: #ffffff;
   border: none;
   border-radius: 8px;
@@ -361,7 +361,7 @@
 }
 
 .text-gold {
-  color: #b3122a !important;
+  color: #92701F !important;
 }
 
 .spin {

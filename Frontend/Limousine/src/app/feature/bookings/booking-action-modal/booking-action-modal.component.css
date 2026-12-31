@@ -15,7 +15,7 @@
 
 .modal-dialog {
   background: #ffffff;
-  border: 1px solid rgba(179, 18, 42, 0.25);
+  border: 1px solid rgba(146, 112, 31, 0.25);
   border-radius: 16px;
   width: 100%;
   max-width: 480px;
@@ -55,12 +55,12 @@
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: rgba(179, 18, 42, 0.12);
-  border: 1px solid rgba(179, 18, 42, 0.3);
+  background: rgba(146, 112, 31, 0.12);
+  border: 1px solid rgba(146, 112, 31, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #b3122a;
+  color: #92701F;
   flex-shrink: 0;
 }
 
@@ -149,8 +149,8 @@
 
 .form-control:focus {
   outline: none;
-  border-color: #b3122a;
-  box-shadow: 0 0 0 3px rgba(179, 18, 42, 0.15);
+  border-color: #92701F;
+  box-shadow: 0 0 0 3px rgba(146, 112, 31, 0.15);
 }
 
 /* Footer */

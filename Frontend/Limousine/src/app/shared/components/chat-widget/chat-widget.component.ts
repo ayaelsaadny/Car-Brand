@@ -117,10 +117,10 @@ interface Part { text: string; url?: string }
   styles: [`
     :host { --cw-accent: #b8923c; --cw-dark: #14110d; }
     .cw-fab { position: fixed; right: 20px; bottom: 20px; z-index: 1000; width: 60px; height: 60px; border-radius: 50%;
-      border: 0; background: linear-gradient(135deg, #B0102F, #8D0C25); color: #fff; cursor: pointer;
-      box-shadow: 0 6px 20px rgba(176, 16, 47, .45); display: grid; place-items: center;
+      border: 0; background: linear-gradient(135deg, #92701F, #735817); color: #fff; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(146, 112, 31, .45); display: grid; place-items: center;
       transition: transform .2s ease, box-shadow .2s ease; }
-    .cw-fab:hover, .cw-fab:focus-visible { transform: translateY(-2px) scale(1.05); box-shadow: 0 10px 26px rgba(176, 16, 47, .55); outline: none; }
+    .cw-fab:hover, .cw-fab:focus-visible { transform: translateY(-2px) scale(1.05); box-shadow: 0 10px 26px rgba(146, 112, 31, .55); outline: none; }
     .cw-tip { position: absolute; right: 72px; top: 50%; transform: translate(6px, -50%); background: #0A1633; color: #fff;
       padding: 8px 12px; border-radius: 10px; white-space: nowrap; text-align: left; opacity: 0; pointer-events: none;
       transition: opacity .18s ease, transform .18s ease; box-shadow: 0 6px 18px rgba(10, 22, 51, .35); }
@@ -156,23 +156,23 @@ interface Part { text: string; url?: string }
     .cw-form button:disabled { opacity: .5; cursor: default; }
     .cw-closed { padding: 12px; display: flex; flex-direction: column; gap: 8px; align-items: center; background: #fff; border-top: 1px solid #eee; }
     /* cw-wa-style: same look as the WhatsApp button, with a glowing pulse */
-    .cw-fab { right: 24px; bottom: 24px; width: 56px; height: 56px; border-radius: 14px; background: #b3122a;
-      box-shadow: 0 0 0 4px rgba(179, 18, 42, .28), 0 8px 24px rgba(179, 18, 42, .4);
+    .cw-fab { right: 24px; bottom: 24px; width: 56px; height: 56px; border-radius: 14px; background: #92701F;
+      box-shadow: 0 0 0 4px rgba(146, 112, 31, .28), 0 8px 24px rgba(146, 112, 31, .4);
       animation: cw-glow 2.4s ease-out infinite; transition: transform .2s ease, background .2s ease; }
     .cw-fab svg { width: 26px; height: 26px; stroke-width: 1.6; }
-    .cw-fab:hover, .cw-fab:focus-visible { background: #8f0e21; transform: translateY(-3px); animation: none;
-      box-shadow: 0 0 0 4px rgba(179, 18, 42, .35), 0 12px 28px rgba(179, 18, 42, .5); }
+    .cw-fab:hover, .cw-fab:focus-visible { background: #735817; transform: translateY(-3px); animation: none;
+      box-shadow: 0 0 0 4px rgba(146, 112, 31, .35), 0 12px 28px rgba(146, 112, 31, .5); }
     .cw-tip { right: 68px; }
     @keyframes cw-glow {
-      0%   { box-shadow: 0 0 0 4px rgba(179, 18, 42, .28), 0 0 0 4px rgba(179, 18, 42, .45), 0 8px 24px rgba(179, 18, 42, .4); }
-      70%  { box-shadow: 0 0 0 4px rgba(179, 18, 42, .28), 0 0 0 20px rgba(179, 18, 42, 0), 0 8px 24px rgba(179, 18, 42, .4); }
-      100% { box-shadow: 0 0 0 4px rgba(179, 18, 42, .28), 0 0 0 4px rgba(179, 18, 42, 0), 0 8px 24px rgba(179, 18, 42, .4); }
+      0%   { box-shadow: 0 0 0 4px rgba(146, 112, 31, .28), 0 0 0 4px rgba(146, 112, 31, .45), 0 8px 24px rgba(146, 112, 31, .4); }
+      70%  { box-shadow: 0 0 0 4px rgba(146, 112, 31, .28), 0 0 0 20px rgba(146, 112, 31, 0), 0 8px 24px rgba(146, 112, 31, .4); }
+      100% { box-shadow: 0 0 0 4px rgba(146, 112, 31, .28), 0 0 0 4px rgba(146, 112, 31, 0), 0 8px 24px rgba(146, 112, 31, .4); }
     }
     @media (prefers-reduced-motion: reduce) { .cw-fab { animation: none; } }
     /* cw-mobile-fix: chat window stays above everything */
     .cw-panel { z-index: 3000; }
     @media (max-width: 600px) {
-      .cw-fab { right: 14px; bottom: 14px; width: 44px; height: 44px; border-radius: 12px; animation: none; box-shadow: 0 4px 14px rgba(179, 18, 42, .4); }
+      .cw-fab { right: 14px; bottom: 14px; width: 44px; height: 44px; border-radius: 12px; animation: none; box-shadow: 0 4px 14px rgba(146, 112, 31, .4); }
       .cw-fab svg { width: 22px; height: 22px; }
       .cw-panel { left: 8px; right: 8px; bottom: 8px; width: auto; height: calc(100% - 16px); }
       .cw-form input { font-size: 16px; }
@@ -182,7 +182,7 @@ interface Part { text: string; url?: string }
     .cw-controls { display: flex; align-items: center; gap: 2px; }
     .cw-controls .cw-x { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border-radius: 8px; opacity: .85; }
     .cw-controls .cw-x:hover { background: rgba(255, 255, 255, .12); opacity: 1; }
-    .cw-new { min-width: 20px; height: 20px; border-radius: 10px; background: #b3122a; font-size: 12px; font-weight: 700; display: grid; place-items: center; margin-right: 4px; }
+    .cw-new { min-width: 20px; height: 20px; border-radius: 10px; background: #92701F; font-size: 12px; font-weight: 700; display: grid; place-items: center; margin-right: 4px; }
     .cw-panel.cw-max { width: min(720px, calc(100vw - 40px)); height: calc(100% - 40px); }
     .cw-panel.cw-min { left: auto; width: min(280px, calc(100vw - 80px)); height: auto; }
     .cw-panel.cw-min > :not(.cw-head) { display: none; }

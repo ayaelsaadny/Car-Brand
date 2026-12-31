@@ -23,7 +23,7 @@ import { SocialLinksService } from '../../../core/services/social-links.service'
     :host { display: block; }
     .social-row { display: var(--social-display, flex); flex-wrap: wrap; justify-content: var(--social-align, flex-start); gap: 10px; margin-top: var(--social-gap, 16px); }
     a { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--social-border, currentColor); display: grid; place-items: center; color: var(--social-color, inherit); transition: background .2s, color .2s, transform .2s; }
-    a:hover { background: #B3122A; border-color: #B3122A; color: #fff; transform: translateY(-3px); }
+    a:hover { background: #92701F; border-color: #92701F; color: #fff; transform: translateY(-3px); }
   `]
 })
 export class SocialLinksComponent {

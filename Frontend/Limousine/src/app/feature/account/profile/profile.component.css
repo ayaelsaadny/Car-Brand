@@ -19,9 +19,9 @@
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.12em;
-  color: #b3122a;
-  background: rgba(179, 18, 42, 0.12);
-  border: 1px solid rgba(179, 18, 42, 0.3);
+  color: #92701F;
+  background: rgba(146, 112, 31, 0.12);
+  border: 1px solid rgba(146, 112, 31, 0.3);
   border-radius: 4px;
   margin-bottom: 8px;
 }
@@ -56,9 +56,9 @@
 }
 
 .btn-secondary:hover {
-  background: rgba(179, 18, 42, 0.12);
-  border-color: rgba(179, 18, 42, 0.4);
-  color: #b3122a;
+  background: rgba(146, 112, 31, 0.12);
+  border-color: rgba(146, 112, 31, 0.4);
+  color: #92701F;
 }
 
 .profile-grid {
@@ -91,8 +91,8 @@
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(179, 18, 42, 0.25) 0%, rgba(179, 18, 42, 0.05) 100%);
-  border: 2px solid rgba(179, 18, 42, 0.4);
+  background: linear-gradient(135deg, rgba(146, 112, 31, 0.25) 0%, rgba(146, 112, 31, 0.05) 100%);
+  border: 2px solid rgba(146, 112, 31, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -129,8 +129,8 @@
 }
 
 .btn-upload-avatar:hover:not(.disabled) {
-  border-color: #b3122a;
-  color: #b3122a;
+  border-color: #92701F;
+  color: #92701F;
 }
 
 .avatar-hint {
@@ -142,7 +142,7 @@
 .avatar-letter {
   font-size: 2.2rem;
   font-weight: 700;
-  color: #b3122a;
+  color: #92701F;
 }
 
 .user-name {
@@ -166,9 +166,9 @@
   border-radius: 20px;
   font-size: 0.78rem;
   font-weight: 600;
-  color: #b3122a;
-  background: rgba(179, 18, 42, 0.1);
-  border: 1px solid rgba(179, 18, 42, 0.25);
+  color: #92701F;
+  background: rgba(146, 112, 31, 0.1);
+  border: 1px solid rgba(146, 112, 31, 0.25);
   margin-bottom: 24px;
 }
 
@@ -262,8 +262,8 @@
 
 .form-control:focus {
   outline: none;
-  border-color: #b3122a;
-  box-shadow: 0 0 0 3px rgba(179, 18, 42, 0.15);
+  border-color: #92701F;
+  box-shadow: 0 0 0 3px rgba(146, 112, 31, 0.15);
 }
 
 .input-wrapper.readonly .form-control {
@@ -291,7 +291,7 @@
   align-items: center;
   gap: 8px;
   padding: 11px 22px;
-  background: linear-gradient(135deg, #b3122a 0%, #b38a3c 100%);
+  background: linear-gradient(135deg, #92701F 0%, #b38a3c 100%);
   color: #000;
   font-weight: 700;
   font-size: 0.9rem;
@@ -303,8 +303,8 @@
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #b3122a 0%, #b3122a 100%);
-  box-shadow: 0 4px 14px rgba(179, 18, 42, 0.3);
+  background: linear-gradient(135deg, #92701F 0%, #92701F 100%);
+  box-shadow: 0 4px 14px rgba(146, 112, 31, 0.3);
 }
 
 .btn-primary:disabled {
@@ -347,8 +347,8 @@
 .spinner {
   width: 24px;
   height: 24px;
-  border: 2px solid rgba(179, 18, 42, 0.2);
-  border-top-color: #b3122a;
+  border: 2px solid rgba(146, 112, 31, 0.2);
+  border-top-color: #92701F;
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -364,13 +364,13 @@
 
 /* Same style as the customer profile */
 .avatar-upload-box { position: relative; width: fit-content; align-self: center; }
-.cam-badge { position: absolute; right: 0; bottom: 8px; width: 32px; height: 32px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; border-radius: 50%; background: #c41e3a; border: 2px solid #ffffff; color: #ffffff; cursor: pointer; z-index: 2; }
-.cam-badge:hover { background: #a81932; }
-.header-actions .btn-secondary { height: 36px; box-sizing: border-box; padding: 0 16px !important; gap: 6px; font-size: 0.8rem; background: #ffffff !important; border: 1px solid #eaa0ab !important; border-radius: 999px !important; }
-.header-actions .btn-secondary:hover { border-color: #c41e3a !important; }
-.form-actions .btn-primary { padding: 10px 24px !important; background: #c41e3a !important; color: #ffffff !important; border-radius: 999px !important; box-shadow: none !important; }
+.cam-badge { position: absolute; right: 0; bottom: 8px; width: 32px; height: 32px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; border-radius: 50%; background: #B8903A; border: 2px solid #ffffff; color: #ffffff; cursor: pointer; z-index: 2; }
+.cam-badge:hover { background: #735817; }
+.header-actions .btn-secondary { height: 36px; box-sizing: border-box; padding: 0 16px !important; gap: 6px; font-size: 0.8rem; background: #ffffff !important; border: 1px solid #E3D3A6 !important; border-radius: 999px !important; }
+.header-actions .btn-secondary:hover { border-color: #B8903A !important; }
+.form-actions .btn-primary { padding: 10px 24px !important; background: #B8903A !important; color: #ffffff !important; border-radius: 999px !important; box-shadow: none !important; }
 .form-actions .btn-primary * { color: #ffffff !important; }
-.form-actions .btn-primary:hover:not(:disabled) { background: #a81932 !important; }
+.form-actions .btn-primary:hover:not(:disabled) { background: #735817 !important; }
 
 /* Short summary card */
 .card-summary { align-self: start; height: fit-content; }

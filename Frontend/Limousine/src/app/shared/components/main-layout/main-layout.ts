@@ -71,7 +71,7 @@ export class MainLayoutComponent implements OnInit {
   logout = output<void>();
 
   readonly siteName = signal<string>('OUDY');
-  readonly dynamicLogoUrl = signal<string>('assets/logo/logo-white.png');
+  readonly dynamicLogoUrl = signal<string>('assets/logo/logo-gold.png');
 
   // Admin Sidebar & Header Interactive States
   readonly sidebarOpen = signal(false);

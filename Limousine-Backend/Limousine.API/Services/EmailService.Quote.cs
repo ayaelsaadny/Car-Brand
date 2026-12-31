@@ -91,10 +91,10 @@ namespace Limousine.API.Services
         <tr style=""background:#F7F8FA;""><td style=""font-weight:700;"">Pickup</td><td>{Enc(booking.PickupLocation)}</td></tr>
         <tr><td style=""font-weight:700;"">Drop-off</td><td>{Enc(booking.DropoffLocation)}</td></tr>
         <tr style=""background:#F7F8FA;""><td style=""font-weight:700;"">Date &amp; time</td><td>{Enc($"{booking.PickupDate} {booking.PickupTime}".Trim())}</td></tr>
-        <tr><td style=""font-weight:700;"">Confirmed price</td><td style=""font-weight:700;color:#B0102F;"">{Enc(price)}</td></tr>
+        <tr><td style=""font-weight:700;"">Confirmed price</td><td style=""font-weight:700;color:#92701F;"">{Enc(price)}</td></tr>
       </table>
       <div style=""text-align:center;margin:24px 0 4px;"">
-        <a href=""{Enc(adminUrl)}"" style=""display:inline-block;padding:13px 26px;background:#B0102F;color:#FFFFFF;text-decoration:none;font-weight:700;border-radius:10px;"">Open booking</a>
+        <a href=""{Enc(adminUrl)}"" style=""display:inline-block;padding:13px 26px;background:#92701F;color:#FFFFFF;text-decoration:none;font-weight:700;border-radius:10px;"">Open booking</a>
       </div>
     </td></tr>
   </table>
@@ -150,7 +150,7 @@ namespace Limousine.API.Services
                 ? ""
                 : $@"<div style=""text-align:center;margin:0 0 20px;padding:18px;background:#F7F8FA;border-radius:12px;"">
         <div style=""font-size:12px;letter-spacing:2px;color:#5C677D;"">{priceLabel.ToUpperInvariant()}</div>
-        <div style=""font-size:30px;font-weight:700;color:#B0102F;"">{Enc(price)}</div>
+        <div style=""font-size:30px;font-weight:700;color:#92701F;"">{Enc(price)}</div>
       </div>";
 
             var sb = new StringBuilder();
@@ -175,7 +175,7 @@ namespace Limousine.API.Services
       </table>
       {noteBlock}
       <div style=""text-align:center;margin:28px 0 8px;"">
-        <a href=""{Enc(quoteUrl)}"" style=""display:inline-block;padding:15px 32px;background:#B0102F;color:#FFFFFF;text-decoration:none;font-size:16px;font-weight:700;border-radius:10px;"">{button}</a>
+        <a href=""{Enc(quoteUrl)}"" style=""display:inline-block;padding:15px 32px;background:#92701F;color:#FFFFFF;text-decoration:none;font-size:16px;font-weight:700;border-radius:10px;"">{button}</a>
       </div>
       <p style=""margin:16px 0 0;font-size:12px;color:#5C677D;text-align:center;"">{footer}</p>
     </td></tr>

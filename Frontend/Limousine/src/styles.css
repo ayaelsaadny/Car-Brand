@@ -13,8 +13,8 @@ select option {
 
 /* Red title icons on all admin pages */
 .header-crest {
-  color: #b3122a !important;
-  background: linear-gradient(135deg, rgba(179, 18, 42, 0.15), rgba(179, 18, 42, 0.05)) !important;
-  border-color: rgba(179, 18, 42, 0.35) !important;
+  color: #92701F !important;
+  background: linear-gradient(135deg, rgba(146, 112, 31, 0.15), rgba(146, 112, 31, 0.05)) !important;
+  border-color: rgba(146, 112, 31, 0.35) !important;
 }
-.header-crest .crest-svg { color: #b3122a !important; stroke: #b3122a !important; }
+.header-crest .crest-svg { color: #92701F !important; stroke: #92701F !important; }

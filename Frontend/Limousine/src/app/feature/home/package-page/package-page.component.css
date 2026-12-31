@@ -1,6 +1,6 @@
 :host {
   --navy: var(--c-navy, #0a1f44);
-  --red: var(--c-red, #b3122a);
+  --red: var(--c-red, #92701F);
   --soft: #f4f6fb;
   --line: var(--lp-line, #e1e7f1);
   --muted: var(--lp-muted, #5b6679);
@@ -22,10 +22,10 @@ h1, h2, h3, dt { font-family: var(--font-display, 'Marcellus', 'Jost', sans-seri
 h1 { margin: 0 0 12px; max-width: 12em; font-size: clamp(1.6rem, 3.2vw, 2.4rem); line-height: 1.15; }
 .pp-intro { margin: 0 0 34px; max-width: 44ch; color: #33415c; font-size: 1.1rem; line-height: 1.75; white-space: pre-line; }
 .pp-actions { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
-.pp-book { display: inline-flex; align-items: center; gap: 10px; padding: 16px 30px; border-radius: 999px; background: var(--red); color: #fff; font-weight: 600; text-decoration: none; box-shadow: 0 12px 26px rgba(179, 18, 42, 0.32); transition: transform 0.2s, box-shadow 0.2s, filter 0.2s; }
+.pp-book { display: inline-flex; align-items: center; gap: 10px; padding: 16px 30px; border-radius: 999px; background: var(--red); color: #fff; font-weight: 600; text-decoration: none; box-shadow: 0 12px 26px rgba(146, 112, 31, 0.32); transition: transform 0.2s, box-shadow 0.2s, filter 0.2s; }
 .pp-actions .pp-book::after { content: '→'; font-size: 1.15em; transition: transform 0.2s; }
 .pp-actions .pp-book:hover::after { transform: translateX(4px); }
-.pp-book:hover { filter: brightness(1.1); transform: translateY(-2px); box-shadow: 0 16px 30px rgba(179, 18, 42, 0.38); }
+.pp-book:hover { filter: brightness(1.1); transform: translateY(-2px); box-shadow: 0 16px 30px rgba(146, 112, 31, 0.38); }
 .pp-duration { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border: 1px solid rgba(10, 31, 68, 0.2); border-radius: 999px; background: #fff; font-weight: 500; }
 /* small clock icon before the duration */
 .pp-duration::before { content: ''; width: 18px; height: 18px; background-color: var(--red); -webkit-mask: var(--clock) center / contain no-repeat; mask: var(--clock) center / contain no-repeat; --clock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
@@ -78,7 +78,7 @@ h2 { margin: 0 0 14px; font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
 .pp-road-dash { stroke: #9aa5bb; stroke-width: 2.5px; stroke-dasharray: 10 12; }
 /* the part of the road the car already drove: red dashes (clipped at the car by the .ts) */
 .pp-road-done { stroke: var(--red); stroke-width: 3px; stroke-dasharray: 10 12; }
-.pp-car { position: absolute; z-index: 6; top: 0; left: 0; width: 26px; height: 47px; transform-origin: 13px 23.5px; will-change: transform; filter: drop-shadow(0 0 7px rgba(179, 18, 42, 0.55)); pointer-events: none; }
+.pp-car { position: absolute; z-index: 6; top: 0; left: 0; width: 26px; height: 47px; transform-origin: 13px 23.5px; will-change: transform; filter: drop-shadow(0 0 7px rgba(146, 112, 31, 0.55)); pointer-events: none; }
 
 /* the 4 parts alternate between the far left and the far right of the page (1st left, 2nd right...). Each part has its own grid row: the next part starts only after the previous part and all its stops have ended.
    The road swings from one side to the other to reach each sign's pin. */
@@ -93,7 +93,7 @@ h2 { margin: 0 0 14px; font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
 .pp-pin.big b { width: 28px; height: 28px; font-size: 1rem; }
 .reached .pp-pin { background: var(--red); border-color: var(--red); animation: ppPop 0.6s ease; }
 .reached .pp-pin b { background: #fff; color: var(--red); }
-.pp-tl-head.reached .pp-pin.big { box-shadow: -4px 6px 14px rgba(179, 18, 42, 0.35); }
+.pp-tl-head.reached .pp-pin.big { box-shadow: -4px 6px 14px rgba(146, 112, 31, 0.35); }
 @keyframes ppPop { 0% { scale: 1; } 45% { scale: 1.3; } 100% { scale: 1; } }
 
 /* each part is a road sign planted beside the road, level with its pin on the road. The stops stay under the sign, as a plain list. */
@@ -151,7 +151,7 @@ h2 { margin: 0 0 14px; font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
 ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 ul li { position: relative; padding-left: 36px; line-height: 1.55; }
 ul li::before { position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 0.72rem; font-weight: 700; }
-.pp-yes li::before { content: '✓'; background: rgba(179, 18, 42, 0.12); color: var(--red); }
+.pp-yes li::before { content: '✓'; background: rgba(146, 112, 31, 0.12); color: var(--red); }
 .pp-no li::before { content: '✕'; background: #e7eaf1; color: var(--muted); }
 .pp-band { margin: 40px 0 56px; padding: 44px 36px; background: var(--soft); }
 .pp-band-note { margin: 0; max-width: 70ch; color: var(--muted); line-height: 1.65; }

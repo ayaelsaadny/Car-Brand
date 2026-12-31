@@ -46,9 +46,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
       width: 64px;
       height: 64px;
       border-radius: 16px;
-      background: rgba(179, 18, 42, 0.08);
-      border: 1px solid rgba(179, 18, 42, 0.2);
-      color: #b3122a;
+      background: rgba(146, 112, 31, 0.08);
+      border: 1px solid rgba(146, 112, 31, 0.2);
+      color: #92701F;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -82,7 +82,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
       padding: 10px 20px;
       border-radius: 10px;
       border: none;
-      background: #b3122a;
+      background: #92701F;
       color: #ffffff;
       font-weight: 600;
       font-size: 0.88rem;
@@ -91,7 +91,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
     }
 
     .empty-action-btn:hover {
-      background: #920e22;
+      background: #735817;
       transform: translateY(-1px);
     }
   `]

@@ -177,17 +177,17 @@ const emptyForm = (): FaqForm => ({
     }
     .btn:hover:not(:disabled) { background: var(--adm-bg-alt, #F7F8FA); border-color: var(--adm-blue, #1B4F9C); color: var(--adm-blue, #1B4F9C); transform: translateY(-1px); }
     .btn.primary {
-      background: linear-gradient(135deg, var(--adm-red, #B0102F), var(--adm-red-600, #8D0C25)); color: #fff;
-      border-color: rgba(176, 16, 47, 0.3); box-shadow: 0 4px 14px rgba(176, 16, 47, 0.28); font-weight: 700;
+      background: linear-gradient(135deg, var(--adm-red, #92701F), var(--adm-red-600, #735817)); color: #fff;
+      border-color: rgba(146, 112, 31, 0.3); box-shadow: 0 4px 14px rgba(146, 112, 31, 0.28); font-weight: 700;
     }
-    .btn.primary:hover:not(:disabled) { background: var(--adm-red-600, #8D0C25); color: #fff; border-color: rgba(176, 16, 47, 0.3); box-shadow: 0 6px 20px rgba(176, 16, 47, 0.38); }
-    .btn.danger { background: var(--adm-red-600, #8D0C25); border-color: var(--adm-red-600, #8D0C25); color: #fff; }
-    .btn.danger:hover:not(:disabled) { background: var(--adm-red, #B0102F); border-color: var(--adm-red, #B0102F); color: #fff; }
+    .btn.primary:hover:not(:disabled) { background: var(--adm-red-600, #735817); color: #fff; border-color: rgba(146, 112, 31, 0.3); box-shadow: 0 6px 20px rgba(146, 112, 31, 0.38); }
+    .btn.danger { background: #8D0C25; border-color: #8D0C25; color: #fff; }
+    .btn.danger:hover:not(:disabled) { background: #B0102F; border-color: #B0102F; color: #fff; }
     .btn:disabled { opacity: .6; cursor: default; }
 
     .link { background: none; border: 0; color: var(--adm-blue, #1B4F9C); cursor: pointer; font: inherit; font-weight: 600; padding: 0 6px; }
     .link:hover { text-decoration: underline; }
-    .link.danger { color: var(--adm-red, #B0102F); }
+    .link.danger { color: #B0102F; }
 
     .alert { border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: .9rem; }
     .alert.error { background: var(--adm-danger-bg, rgba(176, 16, 47, 0.09)); border: 1px solid var(--adm-danger-border, rgba(176, 16, 47, 0.24)); color: var(--adm-danger, #B0102F); }

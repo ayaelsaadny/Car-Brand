@@ -185,8 +185,8 @@ import { northAmericanPhoneValidator, formatNorthAmericanPhone } from '../../../
 
     .form-control:focus {
       outline: none;
-      border-color: #b3122a;
-      box-shadow: 0 0 0 3px rgba(179, 18, 42, 0.12);
+      border-color: #92701F;
+      box-shadow: 0 0 0 3px rgba(146, 112, 31, 0.12);
     }
 
     .toggle-wrap {
@@ -225,14 +225,14 @@ import { northAmericanPhoneValidator, formatNorthAmericanPhone } from '../../../
       padding: 9px 18px;
       border-radius: 8px;
       border: none;
-      background: #b3122a;
+      background: #92701F;
       color: #ffffff;
       font-weight: 600;
       cursor: pointer;
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: #8f0e21;
+      background: #735817;
     }
 
     .btn-primary:disabled {

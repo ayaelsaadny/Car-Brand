@@ -130,7 +130,7 @@
 .landing-page .bk-field input.bk-readonly { background: #eef2f9; color: var(--c-navy); font-weight: 600; cursor: default; }
 .landing-page .bk-form.submitted .bk-field input:invalid,
 .landing-page .bk-form.submitted .bk-field textarea:invalid {
-  border-color: var(--c-red);
+  border-color: #B0102F;
   background: #fff7f8;
 }
 
@@ -149,7 +149,7 @@
   border: 0;
   border-radius: 999px;
   cursor: pointer;
-  box-shadow: 0 14px 30px rgba(179, 18, 42, 0.28);
+  box-shadow: 0 14px 30px rgba(146, 112, 31, 0.28);
   transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
 }
 .landing-page .bk-submit:hover { background: var(--c-navy); box-shadow: 0 14px 30px rgba(10, 31, 68, 0.3); transform: translateY(-2px); }
@@ -273,8 +273,8 @@
   font-size: 1.3rem;
   line-height: 1;
   color: var(--c-red);
-  background: #fff7f8;
-  border: 1px solid #f3d3d8;
+  background: #FBF7EC;
+  border: 1px solid #E3D3A6;
   border-radius: 50%;
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
@@ -295,7 +295,7 @@
   cursor: pointer;
   transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
 }
-.landing-page .bk-add-stop:hover { border-color: var(--c-red); color: var(--c-red); background: #fff7f8; }
+.landing-page .bk-add-stop:hover { border-color: var(--c-red); color: var(--c-red); background: #FBF7EC; }
 
 /* ---------------------------------------------------------------
    NEW — Passengers (adults / children / infants) + car seat
@@ -416,7 +416,7 @@
   margin: 0 0 12px;
   padding: 4px 12px;
   border-radius: 999px;
-  background: #e11d33;
+  background: #B8903A;
   color: #fff;
   font-size: 13px;
   font-weight: 700;
@@ -436,7 +436,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #e11d33;
+  background: #B8903A;
 }
 .bk-pkg-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 8px; }
 .bk-pkg-option {
@@ -450,4 +450,4 @@
   cursor: pointer;
 }
 .bk-pkg-option input { position: absolute; opacity: 0; pointer-events: none; }
-.bk-pkg-option.active { border-color: #e11d33; box-shadow: 0 0 0 3px rgba(225, 29, 51, 0.15); }
+.bk-pkg-option.active { border-color: #B8903A; box-shadow: 0 0 0 3px rgba(184, 144, 58, 0.15); }

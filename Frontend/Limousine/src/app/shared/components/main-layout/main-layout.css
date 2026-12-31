@@ -166,13 +166,13 @@
 }
 
 .nav-item.active {
-  background: rgba(176, 16, 47, 0.2);
+  background: rgba(146, 112, 31, 0.2);
   color: #FFFFFF;
-  box-shadow: inset -3px 0 0 #B0102F;
+  box-shadow: inset -3px 0 0 #92701F;
 }
 
 .layout[dir='ltr'] .nav-item.active {
-  box-shadow: inset 3px 0 0 #B0102F;
+  box-shadow: inset 3px 0 0 #92701F;
 }
 
 .nav-icon {
@@ -193,7 +193,7 @@
 }
 
 .nav-badge {
-  background: #B0102F;
+  background: #92701F;
   color: #FFFFFF;
   font-size: 0.7rem;
   font-weight: 700;
@@ -432,7 +432,7 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: #B0102F;
+  background: #92701F;
   color: #FFFFFF;
   font-size: 0.68rem;
   font-weight: 700;
@@ -502,8 +502,8 @@
 }
 
 .notif-pill {
-  background: rgba(176, 16, 47, 0.1);
-  color: #B0102F;
+  background: rgba(146, 112, 31, 0.1);
+  color: #92701F;
   font-size: 0.72rem;
   font-weight: 700;
   padding: 2px 8px;
@@ -533,7 +533,7 @@
 .notif-item:hover { background: #F7F8FA; }
 .notif-item.is-read { opacity: 0.65; }
 .notif-item.is-read .notif-copy strong { font-weight: 500; }
-.notif-dot { width: 8px; height: 8px; border-radius: 50%; background: #B0102F; margin-top: 6px; flex-shrink: 0; }
+.notif-dot { width: 8px; height: 8px; border-radius: 50%; background: #92701F; margin-top: 6px; flex-shrink: 0; }
 .notif-dot.is-read { background: #CBD5E1; }
 .notif-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .notif-copy strong { font-size: 0.84rem; color: #0A1633; }
@@ -546,7 +546,7 @@
   border: none;
   border-top: 1px solid #E3E8F0;
   background: #F7F8FA;
-  color: #B0102F;
+  color: #92701F;
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
@@ -577,7 +577,7 @@
 }
 
 .avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
-.avatar-fallback { display: grid; place-items: center; background: #B0102F; color: #FFFFFF; font-weight: 700; }
+.avatar-fallback { display: grid; place-items: center; background: #92701F; color: #FFFFFF; font-weight: 700; }
 .user-meta { display: flex; flex-direction: column; line-height: 1.15; text-align: start; }
 .user-meta strong { color: #0A1633; font-size: 0.84rem; }
 .user-meta small { color: #5C677D; font-size: 0.7rem; }
@@ -631,7 +631,7 @@
   position: absolute;
   top: -4px;
   inset-inline-end: -4px;
-  background: #B0102F;
+  background: #92701F;
   color: #FFFFFF;
   font-size: 0.65rem;
   font-weight: 700;

@@ -34,7 +34,7 @@ interface DonutSegment {
     <div class="page-container" [attr.dir]="langService.dir()">
       <div class="page-header">
         <div style="display:flex;align-items:center;gap:1.25rem;">
-          <div style="width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,rgba(179,18,42,0.15),rgba(179,18,42,0.05));border:1px solid rgba(179,18,42,0.35);display:flex;align-items:center;justify-content:center;color:#b3122a;flex-shrink:0;">
+          <div style="width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,rgba(146, 112, 31,0.15),rgba(146, 112, 31,0.05));border:1px solid rgba(146, 112, 31,0.35);display:flex;align-items:center;justify-content:center;color:#92701F;flex-shrink:0;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:28px;height:28px;">
               <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
             </svg>
@@ -352,11 +352,11 @@ interface DonutSegment {
       transition: all 0.2s ease;
     }
     .btn-primary {
-      background: linear-gradient(135deg, #B0102F, #8D0C25);
+      background: linear-gradient(135deg, #92701F, #735817);
       color: #ffffff;
-      box-shadow: 0 4px 14px rgba(176, 16, 47, 0.25);
+      box-shadow: 0 4px 14px rgba(146, 112, 31, 0.25);
     }
-    .btn-primary:hover { background: #8D0C25; transform: translateY(-1px); }
+    .btn-primary:hover { background: #735817; transform: translateY(-1px); }
 
     .stats-grid {
       display: grid;
@@ -381,7 +381,7 @@ interface DonutSegment {
       flex-shrink: 0;
     }
     .stat-icon.navy { background: rgba(10, 22, 51, 0.08); color: #0A1633; }
-    .stat-icon.crimson { background: rgba(176, 16, 47, 0.1); color: #B0102F; }
+    .stat-icon.crimson { background: rgba(146, 112, 31, 0.1); color: #92701F; }
     .stat-icon.gold { background: rgba(201, 165, 92, 0.16); color: #8A6920; }
     .stat-icon.warning { background: rgba(217, 119, 6, 0.12); color: #B45309; }
 
@@ -390,7 +390,7 @@ interface DonutSegment {
     .stat-value { font-size: 1.5rem; font-weight: 700; color: #0A1633; font-variant-numeric: tabular-nums; }
     .stat-trend { font-size: 0.76rem; color: #5C677D; font-weight: 600; display: inline-flex; gap: 4px; align-items: center; }
     .stat-trend.positive { color: #15803D; }
-    .stat-trend.negative { color: #B0102F; }
+    .stat-trend.negative { color: #92701F; }
 
     /* Charts Row */
     .analytics-grid {
@@ -447,7 +447,7 @@ interface DonutSegment {
     .bar-fill {
       width: 100%;
       min-height: 4px;
-      background: linear-gradient(180deg, #B0102F 0%, #0A1633 100%);
+      background: linear-gradient(180deg, #92701F 0%, #0A1633 100%);
       border-radius: 6px 6px 0 0;
       display: flex;
       justify-content: center;
@@ -518,7 +518,7 @@ interface DonutSegment {
       gap: 10px;
     }
     .card-header h3 { margin: 0; font-size: 1.08rem; color: #0A1633; font-family: var(--font-display, 'Marcellus', sans-serif); }
-    .card-link { color: #B0102F; font-size: 0.85rem; font-weight: 700; text-decoration: none; }
+    .card-link { color: #92701F; font-size: 0.85rem; font-weight: 700; text-decoration: none; }
     .card-link:hover { text-decoration: underline; }
     .gold-badge { padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; }
 
@@ -657,7 +657,7 @@ export class DashboardComponent implements OnInit {
       { key: 'pending', labelKey: 'bookingsPage.pending', color: '#D97706', match: (s: string) => s === 'pending' || s === '1' },
       { key: 'inProgress', labelKey: 'common.inProgress', color: '#1B4F9C', match: (s: string) => s === 'inprogress' || s === '3' },
       { key: 'completed', labelKey: 'bookingsPage.completed', color: '#0A1633', match: (s: string) => s === 'completed' || s === '4' },
-      { key: 'cancelled', labelKey: 'bookingsPage.cancelled', color: '#B0102F', match: (s: string) => s === 'cancelled' || s === 'rejected' || s === '5' || s === '6' }
+      { key: 'cancelled', labelKey: 'bookingsPage.cancelled', color: '#92701F', match: (s: string) => s === 'cancelled' || s === 'rejected' || s === '5' || s === '6' }
     ];
 
     let offset = 0;

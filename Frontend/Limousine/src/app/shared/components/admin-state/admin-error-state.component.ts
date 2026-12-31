@@ -112,20 +112,20 @@ import { TranslocoPipe } from '@jsverse/transloco';
       gap: 0.55rem;
       padding: 0.7rem 1.45rem;
       border-radius: 10px;
-      border: 1px solid rgba(179, 18, 42, 0.3);
-      background: linear-gradient(135deg, #b3122a, #8f0e21);
+      border: 1px solid rgba(146, 112, 31, 0.3);
+      background: linear-gradient(135deg, #92701F, #735817);
       color: #ffffff;
       font-size: 0.875rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(179, 18, 42, 0.25);
+      box-shadow: 0 4px 14px rgba(146, 112, 31, 0.25);
       transition: all 0.2s ease;
     }
 
     .adm-retry-btn:hover {
-      background: #8f0e21;
+      background: #735817;
       transform: translateY(-1px);
-      box-shadow: 0 6px 18px rgba(179, 18, 42, 0.35);
+      box-shadow: 0 6px 18px rgba(146, 112, 31, 0.35);
     }
 
     .adm-retry-btn svg {

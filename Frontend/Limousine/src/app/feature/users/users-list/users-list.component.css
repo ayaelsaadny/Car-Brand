@@ -16,7 +16,7 @@
 /* Page Header */
 .page-header {
   background: #ffffff;
-  border: 1px solid rgba(179, 18, 42, 0.2);
+  border: 1px solid rgba(146, 112, 31, 0.2);
   border-radius: 16px;
   padding: 1.75rem 2rem;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
@@ -41,12 +41,12 @@
   width: 52px;
   height: 52px;
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(179, 18, 42, 0.15), rgba(179, 18, 42, 0.05));
-  border: 1px solid rgba(179, 18, 42, 0.35);
+  background: linear-gradient(135deg, rgba(146, 112, 31, 0.15), rgba(146, 112, 31, 0.05));
+  border: 1px solid rgba(146, 112, 31, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #b3122a;
+  color: #92701F;
   flex-shrink: 0;
 }
 
@@ -61,9 +61,9 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #b3122a;
-  background: rgba(179, 18, 42, 0.1);
-  border: 1px solid rgba(179, 18, 42, 0.3);
+  color: #92701F;
+  background: rgba(146, 112, 31, 0.1);
+  border: 1px solid rgba(146, 112, 31, 0.3);
   padding: 0.2rem 0.65rem;
   border-radius: 20px;
   margin-bottom: 0.35rem;
@@ -107,9 +107,9 @@
 }
 
 .btn-luxury-secondary:hover:not(:disabled) {
-  background: rgba(179, 18, 42, 0.12);
-  border-color: rgba(179, 18, 42, 0.4);
-  color: #b3122a;
+  background: rgba(146, 112, 31, 0.12);
+  border-color: rgba(146, 112, 31, 0.4);
+  color: #92701F;
 }
 
 .btn-luxury-secondary:disabled {
@@ -138,7 +138,7 @@
 
 .stat-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(179, 18, 42, 0.25);
+  border-color: rgba(146, 112, 31, 0.25);
 }
 
 .stat-icon-wrapper {
@@ -155,9 +155,9 @@
 }
 
 .stat-icon-wrapper.gold-tint {
-  background: rgba(179, 18, 42, 0.12);
-  border-color: rgba(179, 18, 42, 0.3);
-  color: #b3122a;
+  background: rgba(146, 112, 31, 0.12);
+  border-color: rgba(146, 112, 31, 0.3);
+  color: #92701F;
 }
 
 .stat-icon-wrapper.blue-tint {
@@ -201,7 +201,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.text-gold { color: #b3122a; }
+.text-gold { color: #92701F; }
 .text-blue { color: #60a5fa; }
 .text-green { color: #34d399; }
 
@@ -286,8 +286,8 @@
 
 .search-input:focus {
   outline: none;
-  border-color: #b3122a;
-  box-shadow: 0 0 0 3px rgba(179, 18, 42, 0.15);
+  border-color: #92701F;
+  box-shadow: 0 0 0 3px rgba(146, 112, 31, 0.15);
 }
 
 .search-clear-btn {
@@ -343,9 +343,9 @@
 }
 
 .tab-pill.active {
-  background: rgba(179, 18, 42, 0.15);
-  border-color: #b3122a;
-  color: #b3122a;
+  background: rgba(146, 112, 31, 0.15);
+  border-color: #92701F;
+  color: #92701F;
 }
 
 .tab-badge {
@@ -408,7 +408,7 @@
 }
 
 .row-current-user {
-  background: rgba(179, 18, 42, 0.03);
+  background: rgba(146, 112, 31, 0.03);
 }
 
 /* User Cell */
@@ -433,9 +433,9 @@
 }
 
 .user-avatar.admin-avatar {
-  background: rgba(179, 18, 42, 0.15);
-  border: 1px solid rgba(179, 18, 42, 0.4);
-  color: #b3122a;
+  background: rgba(146, 112, 31, 0.15);
+  border: 1px solid rgba(146, 112, 31, 0.4);
+  color: #92701F;
 }
 
 .user-meta {
@@ -453,9 +453,9 @@
 .you-badge {
   font-size: 0.65rem;
   font-weight: 700;
-  background: rgba(179, 18, 42, 0.2);
-  color: #b3122a;
-  border: 1px solid rgba(179, 18, 42, 0.35);
+  background: rgba(146, 112, 31, 0.2);
+  color: #92701F;
+  border: 1px solid rgba(146, 112, 31, 0.35);
   padding: 0.1rem 0.4rem;
   border-radius: 12px;
 }
@@ -481,9 +481,9 @@
 }
 
 .role-badge.admin {
-  background: rgba(179, 18, 42, 0.12);
-  border: 1px solid rgba(179, 18, 42, 0.35);
-  color: #b3122a;
+  background: rgba(146, 112, 31, 0.12);
+  border: 1px solid rgba(146, 112, 31, 0.35);
+  color: #92701F;
 }
 
 .role-badge.employee {
@@ -616,8 +616,8 @@
 .spinner-luxury {
   width: 44px;
   height: 44px;
-  border: 3px solid rgba(179, 18, 42, 0.15);
-  border-top-color: #b3122a;
+  border: 3px solid rgba(146, 112, 31, 0.15);
+  border-top-color: #92701F;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -932,7 +932,7 @@
   padding: 0.65rem 1.25rem;
   border-radius: 10px;
   border: none;
-  background: #b3122a;
+  background: #92701F;
   color: #ffffff;
   font-weight: 600;
   font-size: 0.875rem;
@@ -941,7 +941,7 @@
 }
 
 .btn-luxury-primary:hover {
-  background: #8f0e21;
+  background: #735817;
   transform: translateY(-1px);
 }
 
@@ -967,7 +967,7 @@
 
 .role-select:focus {
   outline: none;
-  border-color: #b3122a;
+  border-color: #92701F;
 }
 
 @media (min-width: 769px) {

@@ -62,7 +62,7 @@ const TEXTS = {
     <main class="q-wrap">
       <article class="q-card">
         <header class="q-head">
-          <img class="q-logo" src="/assets/logo/logo-white.png" alt="OUDY" />
+          <img class="q-logo" src="/assets/logo/logo-gold.png" alt="OUDY" />
         </header>
 
         <div class="q-body">
@@ -293,7 +293,7 @@ const TEXTS = {
     }
     .q-dot { box-sizing: border-box; flex: 0 0 14px; width: 14px; height: 14px; margin-top: 3px; border-radius: 50%; }
     .q-dot--from { border: 3px solid #0a1633; background: #fff; }
-    .q-dot--to { background: var(--c-red, #b3122a); box-shadow: 0 0 0 4px rgba(179,18,42,.12); }
+    .q-dot--to { background: var(--c-red, #92701F); box-shadow: 0 0 0 4px rgba(146, 112, 31,.12); }
     .q-stop-text small { display: block; font-size: .72rem; letter-spacing: 1.4px; text-transform: uppercase; color: #6b7690; margin-bottom: 2px; }
     .q-stop-text strong { display: block; font-size: 1rem; font-weight: 600; word-break: break-word; }
 
@@ -320,21 +320,21 @@ const TEXTS = {
       padding: 16px;
       border: 0;
       border-radius: 12px;
-      background: var(--c-red, #b3122a);
+      background: var(--c-red, #92701F);
       color: #fff;
       font-size: 1.02rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 10px 22px rgba(179,18,42,.28);
+      box-shadow: 0 10px 22px rgba(146, 112, 31,.28);
       transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
     }
     .q-btn svg { width: 20px; height: 20px; }
-    .q-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 14px 26px rgba(179,18,42,.34); }
+    .q-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 14px 26px rgba(146, 112, 31,.34); }
     .q-btn:active:not(:disabled) { transform: translateY(0); }
     .q-btn:focus-visible { outline: 3px solid rgba(201,165,92,.7); outline-offset: 3px; }
     .q-btn:disabled { opacity: .65; cursor: default; }
 
-    .q-err { color: #b3122a; text-align: center; margin: 14px 0 0; font-size: .9rem; }
+    .q-err { color: #92701F; text-align: center; margin: 14px 0 0; font-size: .9rem; }
 
     .q-notes { margin-top: 16px; text-align: center; }
     .q-notes p { font-size: .78rem; color: #5c677d; margin: 6px 0 0; line-height: 1.5; }

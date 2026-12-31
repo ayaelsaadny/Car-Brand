@@ -15,9 +15,9 @@
 :root {
   /* Brand Colors */
   --c-white: #ffffff;
-  --c-red: #c92d3a;
-  --c-red-600: #bb1c29;
-  --c-red-soft: rgba(201, 45, 58, 0.12);
+  --c-red: #92701F;
+  --c-red-600: #735817;
+  --c-red-soft: rgba(146, 112, 31, 0.12);
 
   --c-blue: #0a5cb8;
   --c-blue-600: #08478f;

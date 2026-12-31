@@ -16,7 +16,7 @@
     <div class="nav-container">
       <div class="brand">
         <a [routerLink]="['/' + langService.currentLang()]" class="brand-link">
-          <img class="brand-logo" src="assets/logo/logo-white.png" alt="Oudy" width="146" height="58">
+          <img class="brand-logo" src="assets/logo/logo-gold.png" alt="Oudy" width="146" height="58">
         </a>
       </div>
 
@@ -227,7 +227,7 @@
         </li>
 
         <li class="how-line l1" aria-hidden="true">
-          <svg class="how-car" viewBox="0 0 30 16"><path d="M2 11V8.5l3.5-1.8L9 2.5h11l4 4.2 4 1.3V11z" fill="#e11d33"/><path d="M10.5 3.8h4v2.9h-6zM16 3.8h3l2.2 2.9H16z" fill="rgba(255,255,255,0.8)"/><circle cx="9" cy="12" r="2.6" fill="#0b1226" stroke="#fff" stroke-width="1.2"/><circle cx="22" cy="12" r="2.6" fill="#0b1226" stroke="#fff" stroke-width="1.2"/></svg>
+          <svg class="how-car" viewBox="0 0 30 16"><path d="M2 11V8.5l3.5-1.8L9 2.5h11l4 4.2 4 1.3V11z" fill="#B8903A"/><path d="M10.5 3.8h4v2.9h-6zM16 3.8h3l2.2 2.9H16z" fill="rgba(255,255,255,0.8)"/><circle cx="9" cy="12" r="2.6" fill="#0b1226" stroke="#fff" stroke-width="1.2"/><circle cx="22" cy="12" r="2.6" fill="#0b1226" stroke="#fff" stroke-width="1.2"/></svg>
         </li>
 
         <li class="how-step" reveal [revealDelay]="200">
@@ -246,7 +246,7 @@
         </li>
 
         <li class="how-line l2" aria-hidden="true">
-          <svg class="how-car" viewBox="0 0 30 16"><path d="M2 11V8.5l3.5-1.8L9 2.5h11l4 4.2 4 1.3V11z" fill="#e11d33"/><path d="M10.5 3.8h4v2.9h-6zM16 3.8h3l2.2 2.9H16z" fill="rgba(255,255,255,0.8)"/><circle cx="9" cy="12" r="2.6" fill="#0b1226" stroke="#fff" stroke-width="1.2"/><circle cx="22" cy="12" r="2.6" fill="#0b1226" stroke="#fff" stroke-width="1.2"/></svg>
+          <svg class="how-car" viewBox="0 0 30 16"><path d="M2 11V8.5l3.5-1.8L9 2.5h11l4 4.2 4 1.3V11z" fill="#B8903A"/><path d="M10.5 3.8h4v2.9h-6zM16 3.8h3l2.2 2.9H16z" fill="rgba(255,255,255,0.8)"/><circle cx="9" cy="12" r="2.6" fill="#0b1226" stroke="#fff" stroke-width="1.2"/><circle cx="22" cy="12" r="2.6" fill="#0b1226" stroke="#fff" stroke-width="1.2"/></svg>
         </li>
 
         <li class="how-step" reveal [revealDelay]="400">
@@ -679,14 +679,14 @@
           <!-- the car (seen from above, driving down the page) -->
           <span class="j-car" aria-hidden="true">
             <svg viewBox="0 0 18 34">
-              <rect x="1.5" y="1.5" width="15" height="31" rx="6.5" fill="#e11d33"/>
+              <rect x="1.5" y="1.5" width="15" height="31" rx="6.5" fill="#B8903A"/>
               <rect x="4" y="21" width="10" height="6" rx="2" fill="rgba(255,255,255,0.9)"/>
               <rect x="4.5" y="7" width="9" height="4" rx="1.5" fill="rgba(255,255,255,0.55)"/>
               <rect x="4" y="12" width="10" height="8" rx="2" fill="rgba(7,22,52,0.35)"/>
               <circle cx="4.6" cy="31" r="1.5" fill="#ffe9a8"/>
               <circle cx="13.4" cy="31" r="1.5" fill="#ffe9a8"/>
-              <rect x="3" y="2" width="3.5" height="1.6" rx="0.8" fill="#7a0a1a"/>
-              <rect x="11.5" y="2" width="3.5" height="1.6" rx="0.8" fill="#7a0a1a"/>
+              <rect x="3" y="2" width="3.5" height="1.6" rx="0.8" fill="#735817"/>
+              <rect x="11.5" y="2" width="3.5" height="1.6" rx="0.8" fill="#735817"/>
             </svg>
           </span>
 
@@ -819,7 +819,7 @@
     <div class="footer-container">
       <div class="footer-col footer-brand-col" reveal [revealDelay]="0">
         <div class="footer-brand">
-          <img class="footer-logo" src="assets/logo/logo-white.png" alt="Oudy" width="132" height="52">
+          <img class="footer-logo" src="assets/logo/logo-gold.png" alt="Oudy" width="132" height="52">
         </div>
         <p class="footer-about">{{ 'footer.about' | transloco }}</p>
       </div>
@@ -1009,23 +1009,23 @@
 
         <form *ngIf="authTab() === 'register'" (ngSubmit)="onRegister()" class="auth-form">
           <div class="form-group">
-            <label>{{ 'auth.fullName' | transloco }} <span style="color:#b3122a">*</span></label>
+            <label>{{ 'auth.fullName' | transloco }} <span style="color:#92701F">*</span></label>
             <input type="text" name="fullName" [(ngModel)]="registerData.fullName" placeholder="Alexandre Dumas" required />
           </div>
 
           <div class="form-group">
-            <label>{{ 'auth.email' | transloco }} <span style="color:#b3122a">*</span></label>
+            <label>{{ 'auth.email' | transloco }} <span style="color:#92701F">*</span></label>
             <input type="email" name="regEmail" [(ngModel)]="registerData.email" placeholder="name@domain.com" required />
           </div>
 
           <div class="form-group">
-            <label>{{ 'auth.phone' | transloco }} <span style="color:#b3122a">*</span></label>
+            <label>{{ 'auth.phone' | transloco }} <span style="color:#92701F">*</span></label>
             <input type="tel" name="phone" [(ngModel)]="registerData.phoneNumber" placeholder="+1 647 952 5412" (blur)="onRegisterPhoneBlur()" required />
             <small class="auth-field-error" *ngIf="registerPhoneError()">{{ 'auth.phoneInvalid' | transloco }}</small>
           </div>
 
           <div class="form-group">
-            <label>{{ 'auth.password' | transloco }} <span style="color:#b3122a">*</span></label>
+            <label>{{ 'auth.password' | transloco }} <span style="color:#92701F">*</span></label>
             <div style="position:relative">
               <input #regPwd type="password" name="regPassword" [(ngModel)]="registerData.password" placeholder="••••••••••••" required style="width:100%;padding-inline-end:46px" />
               <button type="button" aria-label="Show password" (click)="regPwd.type = regPwd.type === 'password' ? 'text' : 'password'" style="position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);background:none;border:0;padding:4px;cursor:pointer;color:#64748b;display:flex">

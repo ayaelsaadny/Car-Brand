@@ -84,8 +84,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
     }
 
     .adm-ring-outer {
-      border-top-color: #b3122a;
-      border-right-color: rgba(179, 18, 42, 0.25);
+      border-top-color: #92701F;
+      border-right-color: rgba(146, 112, 31, 0.25);
       animation: admSpin 0.95s cubic-bezier(0.5, 0.1, 0.5, 0.9) infinite;
     }
 
