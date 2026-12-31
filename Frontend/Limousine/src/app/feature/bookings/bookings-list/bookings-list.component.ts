@@ -297,7 +297,7 @@ export class BookingsListComponent implements OnInit {
 
     if (event.type === 'quote') {
       this.bookingsService.sendQuote(booking.id, {
-        price: event.price!,
+        price: event.price,
         notes: event.notes,
         language: event.language ?? 'en',
         sendEmail: event.sendEmail ?? true

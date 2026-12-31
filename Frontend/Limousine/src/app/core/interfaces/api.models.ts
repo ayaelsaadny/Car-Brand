@@ -477,7 +477,7 @@ export interface SaveServicePackageRequest {
 }
 
 export interface SendQuoteRequest {
-  price: number;
+  price?: number;
   notes?: string;
   language: 'en' | 'fr';
   sendEmail: boolean;
@@ -500,7 +500,7 @@ export interface PublicQuote {
   dropoffLocation?: string | null;
   pickupDateTime: string;
   numberOfPassengers: number;
-  price: number;
+  price?: number | null;
   currency: string;
   state: 'ready' | 'expired' | 'confirmed' | 'closed';
   expiresAt?: string | null;

@@ -32,13 +32,20 @@ namespace Limousine.API.Services
             }
 
             var fr = string.Equals(language, "fr", StringComparison.OrdinalIgnoreCase);
-            var price = booking.EstimatedPrice.HasValue ? $"{booking.EstimatedPrice.Value:0.##} {currency}" : "-";
-            var subject = fr
-                ? $"Votre prix pour la r\u00e9servation {booking.BookingReference}"
-                : $"Your quote for booking {booking.BookingReference}";
+            var hasPrice = booking.EstimatedPrice.HasValue;
+            var price = hasPrice ? $"{booking.EstimatedPrice!.Value:0.##} {currency}" : "";
+            var subject = !hasPrice
+                ? (fr ? $"Confirmez votre r\u00e9servation {booking.BookingReference}" : $"Please confirm your booking {booking.BookingReference}")
+                : fr
+                    ? $"Votre prix pour la r\u00e9servation {booking.BookingReference}"
+                    : $"Your quote for booking {booking.BookingReference}";
 
             var html = BuildQuoteEmailHtml(booking, quoteUrl, fr, notes, price);
-            var text = fr
+            var text = !hasPrice
+                ? (fr
+                    ? $"Bonjour {booking.CustomerName}, pour confirmer votre r\u00e9servation : {quoteUrl}"
+                    : $"Hello {booking.CustomerName}, to confirm your booking: {quoteUrl}")
+                : fr
                 ? $"Bonjour {booking.CustomerName}, votre prix est de {price}. Pour confirmer votre r\u00e9servation : {quoteUrl}"
                 : $"Hello {booking.CustomerName}, your quote is {price}. To confirm your booking: {quoteUrl}";
 
@@ -113,9 +120,12 @@ namespace Limousine.API.Services
             var firstName = (b.CustomerName ?? string.Empty).Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? string.Empty;
 
             var hello = fr ? $"Bonjour {Enc(firstName)}," : $"Hello {Enc(firstName)},";
-            var intro = fr
-                ? "Merci pour votre demande. Voici le prix pour votre trajet :"
-                : "Thank you for your request. Here is the price for your trip:";
+            var hasPrice = !string.IsNullOrEmpty(price);
+            var intro = !hasPrice
+                ? (fr ? "Merci pour votre demande. Voici les d\u00e9tails de votre trajet :" : "Thank you for your request. Here are the details of your trip:")
+                : fr
+                    ? "Merci pour votre demande. Voici le prix pour votre trajet :"
+                    : "Thank you for your request. Here is the price for your trip:";
             var button = fr ? "Confirmer ma r\u00e9servation" : "Confirm my booking";
             var priceLabel = fr ? "Prix" : "Price";
             var lblRef = fr ? "R\u00e9f\u00e9rence" : "Reference";
@@ -136,6 +146,13 @@ namespace Limousine.API.Services
                 ? ""
                 : $@"<p style=""margin:16px 0 0;padding:12px 14px;background:#F7F8FA;border-radius:8px;"">{Enc(notes)}</p>";
 
+            var priceBlock = !hasPrice
+                ? ""
+                : $@"<div style=""text-align:center;margin:0 0 20px;padding:18px;background:#F7F8FA;border-radius:12px;"">
+        <div style=""font-size:12px;letter-spacing:2px;color:#5C677D;"">{priceLabel.ToUpperInvariant()}</div>
+        <div style=""font-size:30px;font-weight:700;color:#B0102F;"">{Enc(price)}</div>
+      </div>";
+
             var sb = new StringBuilder();
             sb.Append($@"<!DOCTYPE html>
 <html><head><meta charset=""utf-8""></head>
@@ -147,10 +164,7 @@ namespace Limousine.API.Services
     <tr><td style=""padding:26px 28px;font-size:15px;line-height:1.6;"">
       <p style=""margin:0 0 6px;"">{hello}</p>
       <p style=""margin:0 0 18px;"">{intro}</p>
-      <div style=""text-align:center;margin:0 0 20px;padding:18px;background:#F7F8FA;border-radius:12px;"">
-        <div style=""font-size:12px;letter-spacing:2px;color:#5C677D;"">{priceLabel.ToUpperInvariant()}</div>
-        <div style=""font-size:30px;font-weight:700;color:#B0102F;"">{Enc(price)}</div>
-      </div>
+      {priceBlock}
       <table role=""presentation"" width=""100%"" cellpadding=""8"" cellspacing=""0"" style=""border-collapse:collapse;font-size:14px;border:1px solid #E3E8F0;"">
         <tr style=""background:#F7F8FA;""><td style=""width:35%;font-weight:700;"">{lblRef}</td><td>{Enc(b.BookingReference)}</td></tr>
         <tr><td style=""font-weight:700;"">{lblService}</td><td>{service}</td></tr>

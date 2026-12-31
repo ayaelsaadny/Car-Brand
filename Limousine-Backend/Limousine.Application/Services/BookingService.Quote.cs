@@ -72,7 +72,7 @@ namespace Limousine.Application.Services
                 DropoffLocation = b.DropoffLocation,
                 PickupDateTime = b.PickupDateTime,
                 NumberOfPassengers = b.NumberOfPassengers,
-                Price = b.EstimatedPrice ?? 0m,
+                Price = b.EstimatedPrice,
                 Currency = currency,
                 State = GetPublicQuoteState(b),
                 ExpiresAt = b.QuoteTokenExpiresAt
@@ -101,7 +101,7 @@ namespace Limousine.Application.Services
 
             if (dto == null || dto.Price <= 0)
             {
-                throw new InvalidOperationException("Please enter a price greater than 0.");
+                throw new InvalidOperationException("The price must be greater than 0, or left empty.");
             }
 
             var booking = await _unitOfWork.BookingRequests.GetByIdWithDetailsAsync(id, cancellationToken);
@@ -126,7 +126,9 @@ namespace Limousine.Application.Services
             booking.UpdatedAt = now;
             _unitOfWork.BookingRequests.Update(booking);
 
-            var historyNotes = $"Quote of {dto.Price:0.##} sent to the customer.";
+            var historyNotes = dto.Price.HasValue
+                ? $"Quote of {dto.Price:0.##} sent to the customer."
+                : "Confirmation link sent to the customer without a price.";
             if (!string.IsNullOrWhiteSpace(dto.Notes))
             {
                 historyNotes += " " + dto.Notes.Trim();
@@ -147,8 +149,10 @@ namespace Limousine.Application.Services
                 await _unitOfWork.Repository<Notification>().AddAsync(new Notification
                 {
                     UserId = booking.Customer.UserId,
-                    Title = "Quote received",
-                    Message = $"We sent you a quote for booking {booking.BookingReference}.",
+                    Title = dto.Price.HasValue ? "Quote received" : "Please confirm your booking",
+                    Message = dto.Price.HasValue
+                        ? $"We sent you a quote for booking {booking.BookingReference}."
+                        : $"We sent you a confirmation link for booking {booking.BookingReference}.",
                     Type = "Booking",
                     IsRead = false,
                     CreatedAt = now
@@ -245,11 +249,6 @@ namespace Limousine.Application.Services
                 throw new InvalidOperationException("This quote is no longer available.");
             }
 
-            if (!(booking.EstimatedPrice > 0))
-            {
-                throw new InvalidOperationException("This quote has no price. Please contact us.");
-            }
-
             var now = DateTime.UtcNow;
             var oldStatus = booking.Status;
 
@@ -265,7 +264,9 @@ namespace Limousine.Application.Services
                 NewStatus = BookingStatus.Accepted,
                 ChangedAt = now,
                 ChangedBy = "Customer (quote link)",
-                Notes = $"Customer confirmed the quote of {booking.EstimatedPrice:0.##}."
+                Notes = booking.EstimatedPrice.HasValue
+                    ? $"Customer confirmed the quote of {booking.EstimatedPrice:0.##}."
+                    : "Customer confirmed the booking."
             }, cancellationToken);
 
             if (booking.Customer?.UserId != null)

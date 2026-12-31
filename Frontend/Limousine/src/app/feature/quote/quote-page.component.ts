@@ -124,12 +124,14 @@ const TEXTS = {
                   <span class="q-ref">{{ t.ref }} &middot; {{ q.bookingReference }}</span>
                 </div>
 
-                <section class="q-price" [attr.aria-label]="t.price">
-                  <span class="q-price-label">{{ t.price }}</span>
-                  <strong class="q-price-value">
-                    {{ q.price | number:'1.0-2' }}<span class="q-price-cur">{{ q.currency }}</span>
-                  </strong>
-                </section>
+                @if (q.price) {
+                  <section class="q-price" [attr.aria-label]="t.price">
+                    <span class="q-price-label">{{ t.price }}</span>
+                    <strong class="q-price-value">
+                      {{ q.price | number:'1.0-2' }}<span class="q-price-cur">{{ q.currency }}</span>
+                    </strong>
+                  </section>
+                }
 
                 <section class="q-route">
                   <div class="q-stop">

@@ -89,7 +89,7 @@
           <p class="confirm-prompt">
             @switch (actionType()) {
               @case ('accept') { {{ 'bookingsPage.acceptConfirm' | transloco }} }
-              @case ('quote') { Enter the price, then send it to the customer by email or on WhatsApp. The booking is confirmed only when the customer opens the link and confirms. }
+              @case ('quote') { Add a price if you want it in the message (leave it empty to send without one), then send to the customer by email or on WhatsApp. The booking is confirmed only when the customer opens the link and confirms. }
               @case ('reject') { {{ 'bookingsPage.rejectPrompt' | transloco }} }
               @case ('complete') { Confirm marking reservation #{{ b.bookingReference }} as completed? This will finalize the chauffeur itinerary. }
               @case ('cancel') { {{ 'bookingsPage.cancelPrompt' | transloco }} }
@@ -113,7 +113,11 @@
             <div class="form-group">
               <label class="form-label" for="actionPrice">
                 <span>Price ({{ currency() }})</span>
-                <span class="required-star">*</span>
+                @if (priceRequired) {
+                  <span class="required-star">*</span>
+                } @else {
+                  <span>- optional</span>
+                }
               </label>
               <input
                 id="actionPrice"
@@ -127,7 +131,7 @@
               @if (b.packageName) {
                 <small>Package: {{ b.packageName }}.</small>
               }
-              @if (form.get('price')?.touched && (form.get('price')?.invalid || !(form.get('price')?.value > 0))) {
+              @if (form.get('price')?.touched && (form.get('price')?.invalid || (priceRequired && !(form.get('price')?.value > 0)))) {
                 <small>Please enter a price greater than 0.</small>
               }
             </div>

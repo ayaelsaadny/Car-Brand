@@ -45,13 +45,13 @@ export class BookingActionModalComponent {
     sendEmail: [true]
   });
 
-  // A package booking cannot be accepted without a price, and a quote always needs one
+  // A package booking cannot be accepted without a price. On a quote the price is optional.
   get priceRequired(): boolean {
-    return this.actionType() === 'quote' || (this.actionType() === 'accept' && !!this.booking()?.packageId);
+    return this.actionType() === 'accept' && !!this.booking()?.packageId;
   }
 
   get showPriceField(): boolean {
-    return this.priceRequired;
+    return this.actionType() === 'quote' || this.priceRequired;
   }
 
   constructor() {
@@ -128,8 +128,13 @@ export class BookingActionModalComponent {
 
     const fr = this.form.value.language === 'fr';
     const name = (b.customerName || '').trim().split(' ')[0];
-    const price = `${r.booking?.estimatedPrice ?? b.estimatedPrice ?? ''} ${this.currency()}`;
-    const text = fr
+    const amount = r.booking?.estimatedPrice;
+    const price = `${amount} ${this.currency()}`;
+    const text = !amount
+      ? (fr
+        ? `Bonjour ${name}, pour confirmer votre r\u00e9servation ${b.bookingReference}, cliquez ici : ${r.quoteUrl}`
+        : `Hello ${name}, to confirm your booking ${b.bookingReference}, please open this link: ${r.quoteUrl}`)
+      : fr
       ? `Bonjour ${name}, voici votre prix pour la r\u00e9servation ${b.bookingReference} : ${price}. Pour confirmer, cliquez ici : ${r.quoteUrl}`
       : `Hello ${name}, here is your price for booking ${b.bookingReference}: ${price}. To confirm, please open this link: ${r.quoteUrl}`;
     return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
