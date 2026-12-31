@@ -738,7 +738,7 @@
             </div>
           </section>
         </ng-container>
-        <div class="svc-grid two" *ngIf="view() === 'montreal' && montrealSections().length === 0 && packageJourney().length === 0">
+        <div class="svc-grid two" *ngIf="view() === 'montreal' && montrealReady() && montrealSections().length === 0 && packageJourney().length === 0">
           <article *ngFor="let s of montrealServices(); let i = index" class="svc-card" reveal="zoom" revealTilt [revealDelay]="i * 120">
             <div class="svc-media" [style.background-image]="(s.imageUrl || s.image) ? 'url(' + (s.imageUrl || s.image) + ')' : null"></div>
             <div class="svc-shade"></div>
@@ -753,7 +753,8 @@
             </div>
           </article>
         </div>
-        <div *ngIf="view() === 'montreal' && montrealSections().length === 0 && montrealServices().length === 0 && packageJourney().length === 0" class="loading-state"><p>{{ 'servicesSection.noServices' | transloco }}</p></div>
+        <div *ngIf="view() === 'montreal' && !montrealReady()" class="loading-state"><p>{{ 'common.loading' | transloco }}</p></div>
+        <div *ngIf="view() === 'montreal' && montrealReady() && montrealSections().length === 0 && montrealServices().length === 0 && packageJourney().length === 0" class="loading-state"><p>{{ 'servicesSection.noServices' | transloco }}</p></div>
       </div>
     </section>
 

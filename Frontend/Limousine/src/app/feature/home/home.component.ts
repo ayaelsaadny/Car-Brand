@@ -433,6 +433,13 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   // ===== Packages (trips) of a service =====
   /** Active packages of the service of the current page (service pages and the Montreal page) */
   readonly servicePackages = signal<ServicePackage[]>([]);
+  /** Service id whose packages have arrived (null while loading) */
+  private readonly packagesLoadedFor = signal<number | null>(null);
+  /** False until the services and the packages of this page are loaded, so the fallback cards do not flash first */
+  readonly montrealReady = computed(() => {
+    const id = this.pageServiceId();
+    return !this.loadingServices() && (!id || this.packagesLoadedFor() === id);
+  });
   /** The package of a package page (/{lang}/package/{id}) and its loading state */
   readonly pagePackage = signal<ServicePackage | null>(null);
   readonly pagePackageState = signal<'loading' | 'ready' | 'missing'>('loading');
@@ -1175,9 +1182,13 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       this.langService.currentLang();
       const id = this.pageServiceId();
       this.servicePackages.set([]);
+      this.packagesLoadedFor.set(null);
       this.booking.packageId = null;
       if (!id) return;
-      this.publicService.getServicePackages(id).subscribe(list => this.servicePackages.set(list));
+      this.publicService.getServicePackages(id).subscribe(list => {
+        this.servicePackages.set(list);
+        this.packagesLoadedFor.set(id);
+      });
     });
 
     // Package page: loads the package from the URL
