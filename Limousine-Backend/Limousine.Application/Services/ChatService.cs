@@ -166,7 +166,7 @@ namespace Limousine.Application.Services
             sb.AppendLine();
             sb.AppendLine("BUSINESS");
             sb.AppendLine($"- Name: {company}");
-            sb.AppendLine("- Service area: Montreal, Quebec only");
+            sb.AppendLine("- Service area: Montreal, Quebec, plus city-to-city rides");
             if (phone != null) sb.AppendLine($"- Phone: {phone}");
             if (email != null) sb.AppendLine($"- Email: {email}");
             if (hours != null) sb.AppendLine($"- Business hours: {hours}");
@@ -192,8 +192,8 @@ namespace Limousine.Application.Services
             if (vehicles.Count == 0) sb.AppendLine("- (none available)");
             foreach (var v in vehicles)
             {
-                sb.AppendLine($"- {Clean(v.Name)} | {v.Make} {v.Model} {v.Year} | up to {v.PassengerCapacity} passengers | " +
-                              $"up to {v.LuggageCapacity} bags | {Clean(v.Features)} | {Clean(v.Description)}");
+                sb.AppendLine($"- {Clean(v.Name)} | {v.Make} {v.Model} {v.Year} | " +
+                              $"{Clean(v.Features)} | {Clean(v.Description)}");
             }
 
             var faq = await _knowledge.GetFaqAsync(ct);
