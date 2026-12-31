@@ -255,7 +255,7 @@
 }
 
 .ext-ico { opacity: 0.8; flex-shrink: 0; }
-.logout:hover { color: #FCA5A5; }
+.logout:hover { color: #B8903A; }
 
 /* Main & Sticky Header */
 .main {
@@ -606,8 +606,8 @@
 
 .profile-dd-item:hover { background: #F7F8FA; }
 .dd-divider { height: 1px; background: #E3E8F0; margin: 4px 6px; }
-.dd-logout { color: #B0102F; }
-.dd-logout:hover { background: rgba(176, 16, 47, 0.08); }
+.dd-logout { color: #92701F; }
+.dd-logout:hover { background: rgba(146, 112, 31, 0.1); }
 
 .menu-btn {
   position: relative;
