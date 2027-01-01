@@ -2968,3 +2968,6 @@
 .stats-grid .stat-label { font-size: 0.82rem !important; }
 @media (max-width: 992px) { .stats-grid .stat-item { flex-basis: 25%; } }
 @media (max-width: 600px) { .stats-grid .stat-item { flex-basis: 33.33%; } .stats-grid .stat-label { font-size: 0.72rem !important; } }
+
+/* Lighter stats overlay */
+.stats-section { background-image: linear-gradient(rgba(7, 22, 52, 0.65), rgba(7, 22, 52, 0.65)), url('/assets/bands/stats.jpg'), url('/assets/hero/hero-1.jpg') !important; }
