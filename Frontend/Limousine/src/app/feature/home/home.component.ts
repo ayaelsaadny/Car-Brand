@@ -948,12 +948,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   // PLACEHOLDER numbers: replace with Oudy's real figures.
   readonly stats = [
     { target: 10211, suffix: '', labelKey: 'stats.rides', decimals: false },
-    { target: 5, suffix: ' ★', labelKey: 'stats.rating', decimals: false },
-    { target: 98, suffix: '%', labelKey: 'stats.acceptance', decimals: false },
     { target: 0, suffix: '%', labelKey: 'stats.cancellation', decimals: false },
     { target: 99.8, suffix: '%', labelKey: 'stats.onTime', decimals: true },
-    { target: 53, suffix: '', labelKey: 'stats.tours', decimals: false },
-    { target: 17, suffix: '', labelKey: 'stats.crossCity', decimals: false }
   ];
 
   statValues = signal<number[]>(this.stats.map(s => s.target));

@@ -2958,3 +2958,5 @@
 .stats-grid .stat-label { font-size: 0.95rem !important; font-weight: 600 !important; margin-top: 8px; }
 .stats-grid .stat-label::before { margin-bottom: 8px; }
 @media (max-width: 768px) { .stats-grid .stat-label { font-size: 0.85rem !important; } }
+
+.stats-grid .stat-item { flex-basis: 33.33%; }
