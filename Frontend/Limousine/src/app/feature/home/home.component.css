@@ -2938,3 +2938,11 @@
 }
 
 .landing-page #choose .sec-title { font-size: clamp(1.6rem, 3.6vw, 2.6rem); text-transform: uppercase; }
+
+/* Seven stats, clear text */
+.stats-section { background-image: linear-gradient(rgba(7, 22, 52, 0.9), rgba(7, 22, 52, 0.9)), url('/assets/bands/stats.jpg'), url('/assets/hero/hero-1.jpg') !important; }
+.stats-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 44px 0; }
+.stats-grid .stat-item { flex: 0 0 25%; }
+.stats-grid .stat-number { font-size: clamp(2rem, 3.6vw, 3rem); }
+.stats-grid .stat-label { font-size: 1.15rem !important; }
+@media (max-width: 768px) { .stats-grid .stat-item { flex-basis: 50%; } .stats-grid .stat-label { font-size: 1rem !important; } }

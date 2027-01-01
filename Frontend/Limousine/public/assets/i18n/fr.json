@@ -277,9 +277,12 @@
     "welcomeClient": "Bienvenue"
   },
   "stats": {
+    "cancellation": "Taux d’annulation",
+    "acceptance": "Taux d’acceptation",
+    "rating": "Note en étoiles",
     "rides": "Trajets réalisés",
     "crossCity": "Trajets transfrontaliers",
-    "onTime": "Arrivées à l'heure",
+    "onTime": "Arrivées à l’heure",
     "tours": "Visites urbaines",
     "title": "Oudy en chiffres",
     "desc": "Les chiffres derrière chaque trajet."

@@ -277,9 +277,12 @@
     "welcomeClient": "Welcome"
   },
   "stats": {
-    "rides": "Rides Completed",
+    "cancellation": "Cancellation Rate",
+    "acceptance": "Acceptance Rate",
+    "rating": "Star Rating",
+    "rides": "Trips Completed",
     "crossCity": "Cross-Border Trips",
-    "onTime": "On-Time Arrivals",
+    "onTime": "On-Time Arrival",
     "tours": "City Tours",
     "title": "Oudy in numbers",
     "desc": "The numbers behind every ride we take."
