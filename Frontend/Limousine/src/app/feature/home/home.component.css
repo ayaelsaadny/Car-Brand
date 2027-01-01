@@ -2960,3 +2960,11 @@
 @media (max-width: 768px) { .stats-grid .stat-label { font-size: 0.85rem !important; } }
 
 .stats-grid .stat-item { flex-basis: 33.33%; }
+
+/* Seven small stats */
+.stats-grid { max-width: 1280px; }
+.stats-grid .stat-item { flex: 0 0 14.28%; }
+.stats-grid .stat-number { font-size: clamp(1.2rem, 1.8vw, 1.6rem); }
+.stats-grid .stat-label { font-size: 0.82rem !important; }
+@media (max-width: 992px) { .stats-grid .stat-item { flex-basis: 25%; } }
+@media (max-width: 600px) { .stats-grid .stat-item { flex-basis: 33.33%; } .stats-grid .stat-label { font-size: 0.72rem !important; } }
