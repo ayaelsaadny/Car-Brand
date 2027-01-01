@@ -2946,3 +2946,7 @@
 .stats-grid .stat-number { font-size: clamp(2rem, 3.6vw, 3rem); }
 .stats-grid .stat-label { font-size: 1.15rem !important; }
 @media (max-width: 768px) { .stats-grid .stat-item { flex-basis: 50%; } .stats-grid .stat-label { font-size: 1rem !important; } }
+
+/* Balanced choose heading */
+.landing-page #choose .sec-title { font-size: clamp(1.25rem, 2.4vw, 1.8rem); }
+.landing-page #choose .sec-desc { font-size: clamp(0.95rem, 1.3vw, 1.1rem); margin-top: 10px; }
