@@ -2936,3 +2936,5 @@
   .hero-slide.active .hero-bg { transform: none; }
   .hero-overlay { display: none; }
 }
+
+.landing-page #choose .sec-title { font-size: clamp(1.6rem, 3.6vw, 2.6rem); text-transform: uppercase; }
